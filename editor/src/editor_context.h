@@ -163,6 +163,11 @@ public:
     bool createPrefab(Entity root, const QString& path, QString* error = nullptr);   // root + caméras qui la suivent
     QString defaultPrefabPath(Entity root, const QString& dir = {});   // <dir ou projet/prefabs>/<Nom>.prefab, unique
 
+    // --- Presse-papiers (Ctrl+C / Ctrl+X / Ctrl+V) : l'entité sélectionnée, au format prefab ---
+    bool copySelection();
+    bool cutSelection();
+    std::vector<Entity> paste();   // chaque collage se décale d'une case pour ne pas cacher l'original
+
     // Glisser des entités d'un panneau à l'autre (Hierarchy -> Project = créer un prefab)
     static constexpr const char* kEntityMimeType = "application/x-angevault-entities";
     static QByteArray entitiesToMime(const std::vector<Entity>& entities);
@@ -254,6 +259,7 @@ private:
     TileMapData* mapOf(Entity tilemap);
     void layersEdited(TileMapData& map);
     void refreshActiveTilemap();   // émet tilemapChanged si la tilemap active change
+    int m_pasteCount = 0;   // collages depuis la dernière copie
     int m_brushSize = 1;
     BrushShape m_brushShape = BrushShape::Square;
     ResizeTarget m_resizeTarget = ResizeTarget::Both;

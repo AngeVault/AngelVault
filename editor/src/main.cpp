@@ -243,6 +243,10 @@ int main(int argc, char** argv) {
     QObject::connect(&ctx, &EditorContext::undoStateChanged, undoAction, syncUndo);
     syncUndo();
     edit->addSeparator();
+    QObject::connect(addAction(edit, "Couper", QKeySequence::Cut), &QAction::triggered, &ctx, &EditorContext::cutSelection);
+    QObject::connect(addAction(edit, "Copier", QKeySequence::Copy), &QAction::triggered, &ctx, &EditorContext::copySelection);
+    QObject::connect(addAction(edit, "Coller", QKeySequence::Paste), &QAction::triggered, &ctx, &EditorContext::paste);
+    edit->addSeparator();
     addAction(edit, "Préférences...", QKeySequence(Qt::CTRL | Qt::Key_Comma));
     QAction* inputSettings = addAction(edit, "Input Manager...");   // actions d'entrée du projet (assets/input.cfg)
     QAction* gameSettings = addAction(edit, "Paramètres du jeu...");   // assets/settings.cfg du projet
