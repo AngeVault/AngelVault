@@ -28,6 +28,8 @@
 #include "components/steering_component.h"
 #include "components/steeringSeek_component.h"
 #include "components/steeringFlee_component.h"
+#include "components/steeringWander_component.h"
+#include "components/wanderZone_component.h"
 
 #include <QColor>
 #include <algorithm>
@@ -905,6 +907,19 @@ std::vector<ComponentDesc> build() {
 
     // ---------------------------------------------------------------- Steering
     {
+    ComponentDesc d{ "wanderZone" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<WanderZoneComponent>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<WanderZoneComponent>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<WanderZoneComponent>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(boolRef<WanderZoneComponent>(r, e, QObject::tr("x"), [](WanderZoneComponent& s) -> bool& { return s.x; } , 0 ));
+            return f;
+        };
+        list.push_back(d);
+    }
+
+    {
         ComponentDesc d{ "Steering" };
         d.has = [](Registry& r, Entity e) { return r.hasComponent<SteeringComponent>(e); };
         d.add = [](Registry& r, Entity e) { r.addComponent<SteeringComponent>(e); };
@@ -940,6 +955,21 @@ std::vector<ComponentDesc> build() {
         d.fields = [](Registry& r, Entity e) {
             std::vector<FieldDesc> f;
             f.push_back(boolRef<SteeringFleeComponent>(r, e, QObject::tr("is actif"), [](SteeringFleeComponent& s) -> bool& { return s.isActif; } ,0));
+            return f;
+        };
+        list.push_back(d);
+    }
+
+    {
+        ComponentDesc d{ "SteeringWander" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<SteeringWanderComponent>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<SteeringWanderComponent>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<SteeringWanderComponent>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(boolRef<SteeringWanderComponent>(r, e, QObject::tr("is actif"), [](SteeringWanderComponent& s) -> bool& { return s.isActif; } ,0));
+            f.push_back(boolRef<SteeringWanderComponent>(r, e, QObject::tr("lokable"), [](SteeringWanderComponent& s) -> bool& { return s.lockable; } ,0));
+            f.push_back(stringRef<SteeringWanderComponent>(r, e, QObject::tr("name Zone"), [](SteeringWanderComponent& s) -> std::string& { return s.nameZone; }));
             return f;
         };
         list.push_back(d);

@@ -21,6 +21,7 @@
 #include "components/rigid_body2d.h"
 #include "components/script_component.h"
 #include "components/transform2d.h"
+#include "components/wanderZone_component.h"
 #include "components/steering_component.h"
 #include "components/steeringSeek_component.h"
 #include "components/steeringFlee_component.h"
@@ -34,6 +35,7 @@
 #include <cstdlib>
 
 #include "components/Dialog.h"
+#include "components/steeringWander_component.h"
 
 using namespace SceneJson;
 
@@ -328,6 +330,15 @@ void registerBuiltins(SerializerRegistry& reg) {
             t.data.reset();   // rechargée par loadTilemaps()
         });
 
+    reg.add<WanderZoneComponent>("wanderZone",
+    [](WanderZoneComponent& s, const SaveContext&){
+        return Json{ { "w", s.x }};
+    },
+    [](WanderZoneComponent& s, const Json& j, const LoadContext&){
+        s.x = value(j, "x", s.x);
+    });
+
+
     reg.add<SteeringComponent>("Steering",
         [](SteeringComponent& s, const SaveContext&) {
             return Json{ { "direction", vec2(s.direction) }, { "rapidite", s.rapidite } };
@@ -350,6 +361,15 @@ void registerBuiltins(SerializerRegistry& reg) {
         },
         [](SteeringFleeComponent& s, const Json& j, const LoadContext&) {
             s.isActif  = value(j, "isActif", s.isActif);
+        });
+
+    reg.add<SteeringWanderComponent>("SteeringWander",[](SteeringWanderComponent& s, const SaveContext&) {
+            return Json{ { "isActif",  s.isActif }, { "lockable",  s.lockable }, { "nameZone",  s.nameZone } };
+        },
+        [](SteeringWanderComponent& s, const Json& j, const LoadContext&) {
+            s.isActif  = value(j, "isActif", s.isActif);
+            s.isActif  = value(j, "isActif", s.isActif);
+            s.nameZone  = value(j, "nameZone", s.nameZone);
         });
 
     reg.add<UIText>("UIText",
