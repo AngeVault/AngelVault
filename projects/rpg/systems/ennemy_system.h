@@ -76,7 +76,7 @@ public:
                                             }
                                             if (registry.hasComponent<Life>(i))
                                             {
-                                                if (sqrtf(distance.x + distance.y) < 20)
+                                                if (sqrtf(distance.x + distance.y) < 50)
                                                 {
                                                     auto&  life = registry.getComponent<Life>(i);
                                                     life.actualLife -= stats.force*10*dt;
@@ -169,7 +169,7 @@ public:
                                                     steeringFlee.substractCible(steeringFlee.listeCible->id);
                                                 }
                                             }
-                                            if (sqrtf(distance.x + distance.y) < 20)
+                                            if (sqrtf(distance.x + distance.y) < 50)
                                             {
                                                 if (registry.hasComponent<Life>(i))
                                                 {
