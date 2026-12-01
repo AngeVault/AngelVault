@@ -4,7 +4,9 @@
 #include <SFML/Graphics/View.hpp>
 #include <SFML/System/Time.hpp>
 
+#include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -86,7 +88,10 @@ void PostProcess::draw(const sf::Texture& source, sf::RenderTarget& target) {
     const sf::Vector2u size = target.getSize();
     target.setView(sf::View(sf::FloatRect({ 0.f, 0.f }, sf::Vector2f(size))));
     sf::Sprite sprite(source);
-    sprite.setScale({ float(size.x) / source.getSize().x, float(size.y) / source.getSize().y });
+    const sf::Vector2f src(source.getSize());
+    const float scale = std::min(size.x / src.x, size.y / src.y);
+    sprite.setScale({ scale, scale });
+    sprite.setPosition({ std::round((size.x - src.x * scale) / 2.f), std::round((size.y - src.y * scale) / 2.f) });
 
     if (!m_shader) {
         target.draw(sprite);

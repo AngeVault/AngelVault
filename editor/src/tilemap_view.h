@@ -8,6 +8,7 @@
 #include "shape_edit.h"
 
 #include <QPoint>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/View.hpp>
 #include <SFML/System/Clock.hpp>
 #include <memory>
@@ -31,6 +32,7 @@ class RenderSystem;
 // Vue scène de l'éditeur : la tilemap + les entités de la scène (EditorContext).
 //  - molette : zoom (centré sur la souris)     - clic droit / clic molette + glisser : déplacer la vue
 //  - outil Sélection : clic = sélectionner, glisser = déplacer l'entité (Ctrl = aligner sur la grille)
+//    anneau du gizmo : tourner l'entité (Ctrl = pas de 15°)
 //  - outil Taille (R) : poignées sur l'entité sélectionnée pour agrandir sa forme (Geometry) et / ou sa
 //    collision (Collider2D) ; Maj = garder les proportions, Ctrl = arrondir à la demi-case
 //  - Affichage > Collisions : contours des Collider2D (vert ; déclencheurs en jaune)
@@ -53,6 +55,7 @@ public:
     void setCollidersVisible(bool visible) { m_showColliders = visible; }
     bool areCollidersVisible() const { return m_showColliders; }
     void fitToMap();
+    void setFont(const std::string& path);   // police des UIText (settings.cfg), vide = aucune
 
 signals:
     void hoveredTileChanged(int x, int y, const QString& type);
@@ -78,8 +81,10 @@ private:
     void drawScreenIcon(sf::RenderTarget& target, const sf::Texture& icon, sf::Vector2f at, sf::Vector2f origin);
     void drawSelection(sf::RenderTarget& target);
     void drawGizmo(sf::RenderTarget& target);
+    void drawRotateRing(sf::RenderTarget& target, sf::Vector2f o, bool hot, float rotation);
     void drawBrush(sf::RenderTarget& target);
     void drawColliders(sf::RenderTarget& target);
+    void drawTexts(sf::RenderTarget& target);
     void drawResizeGizmo(sf::RenderTarget& target);
 
     // ---- Outil Taille ----
@@ -112,8 +117,8 @@ private:
     float snapStep();
 
     // Gizmo de déplacement sur l'entité sélectionnée (outil Sélection) :
-    // flèche rouge = X seulement, flèche verte = Y seulement, carré central = libre.
-    enum class GizmoHandle { None, X, Y, Free };
+    // flèche rouge = X seulement, flèche verte = Y seulement, carré central = libre, anneau = rotation.
+    enum class GizmoHandle { None, X, Y, Free, Rotate };
     GizmoHandle gizmoHandleAt(sf::Vector2f world) const;
     // Peinture (Pinceau / Gomme / Remplir / Pipette)
     void beginStroke(sf::Vector2i cell);
@@ -130,6 +135,7 @@ private:
     LooseFileLoader m_textures;                // PNG, chemins relatifs au projet
     std::optional<sf::Texture> m_cameraIcon;   // assets/icons/scene/ (chargées dans init)
     std::optional<sf::Texture> m_lockIcon;
+    std::optional<sf::Font> m_font;
     std::unique_ptr<TilemapRenderSystem> m_tilemapRenderer;   // dessine les entités Tilemap
     std::unique_ptr<RenderSystem> m_entityRenderer;
     sf::Clock m_clock;
@@ -148,6 +154,10 @@ private:
     sf::Vector2f m_dragStart;                       // position de l'entité au début du glisser
     GizmoHandle m_dragHandle = GizmoHandle::None;   // poignée du gizmo tenue (None : glisser libre sur le sprite)
     GizmoHandle m_hoverHandle = GizmoHandle::None;  // poignée sous la souris (surbrillance)
+    float m_rotateStart = 0.f;   // rotation de l'entité au début du glisser (degrés)
+    float m_rotateGrab = 0.f;    // angle de la souris au clic, autour de l'entité
+    float m_rotateLast = 0.f;
+    float m_rotateDelta = 0.f;   // angle cumulé depuis le clic (plusieurs tours possibles)
 
     sf::Vector2i m_hoveredTile{ 0, 0 };
     bool m_hoverValid = false;

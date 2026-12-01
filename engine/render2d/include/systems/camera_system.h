@@ -27,6 +27,7 @@ public:
     // quelle que soit la taille du panneau (bandes sur les côtés si le format n'est pas le même).
     static void setReferenceSize(sf::Vector2u size) { s_referenceSize = size; }
     static sf::Vector2u referenceSize() { return s_referenceSize; }
+    static void setWindowSize(sf::Vector2u size) { s_windowSize = size; }
     // Taille d'écran vue par les caméras : la référence, sinon la cible
     static sf::Vector2u screenSize(const sf::RenderTarget& target);
     // Zone de la fenêtre (en 0..1) qui garde le format de l'écran de référence, centrée
@@ -57,4 +58,5 @@ private:
     inline static sf::Vector2u s_referenceSize{ 0u, 0u };
     inline static sf::View s_view;
     inline static sf::Vector2u s_targetSize{ 0u, 0u };
+    inline static sf::Vector2u s_windowSize{ 0u, 0u };
 };
