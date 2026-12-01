@@ -1,0 +1,168 @@
+{
+  "format": "angeVault.scene",
+  "version": 1,
+  "name": "menu",
+  "map": null,
+  "entities": [
+    {
+      "id": 17048811644190208951,
+      "components": {
+        "Name": {
+          "name": "background"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": -2,
+          "shape": "Box",
+          "halfSize": [
+            960.0,
+            540.0
+          ],
+          "style": {
+            "fill": "#FFFFFFFF",
+            "outline": "#00000000",
+            "outlineThickness": 0.0,
+            "texture": "assets/menu/background/1.png"
+          }
+        },
+        "background_menu": {
+          "path": "assets/menu/background/",
+          "min": 1,
+          "current": 1,
+          "max": 7,
+          "frameRate": 3.0,
+          "transitionSpeed": 0.30000001192092896
+        }
+      }
+    },
+    {
+      "id": 11902169910770324464,
+      "components": {
+        "Name": {
+          "name": "camera"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Camera2d": {
+          "zoom": 1.0,
+          "minZoom": 0.25,
+          "maxZoom": 4.0,
+          "rotation": 0.0,
+          "priority": 0,
+          "active": true,
+          "blendTime": 0.0
+        }
+      }
+    },
+    {
+      "id": 9030160103142735576,
+      "components": {
+        "Name": {
+          "name": "buton"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "shape": "Box",
+          "halfSize": [
+            155.25912475585938,
+            31.990264892578125
+          ],
+          "style": {
+            "fill": "#AAAA7F64",
+            "outline": "#00000000",
+            "outlineThickness": 0.0
+          }
+        },
+        "MapTransition": {
+          "scene": "scenes/main.scene",
+          "spawn": ""
+        },
+        "UIButton": {
+          "With": 70,
+          "Height": 40
+        }
+      }
+    },
+    {
+      "id": 15163579350587055319,
+      "components": {
+        "Name": {
+          "name": "text"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            -31.571060180664063
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "UIText": {
+          "text": "Play",
+          "HUD": false,
+          "offset": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "editor": {
+    "categories": [
+      "camera",
+      "menu",
+      "background",
+      "bouton",
+      "Play"
+    ],
+    "categoryParent": {
+      "Play": "bouton",
+      "background": "menu",
+      "bouton": "menu"
+    },
+    "entityCategory": {
+      "17048811644190208951": "background",
+      "11902169910770324464": "camera",
+      "9030160103142735576": "Play",
+      "15163579350587055319": "Play"
+    }
+  }
+}

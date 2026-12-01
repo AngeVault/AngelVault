@@ -9,7 +9,8 @@
     "scenes/nouvelle.scene",
     "scenes/donjon.scene",
     "scenes/montagne.scene",
-    "scenes/donjonSam.scene"
+    "scenes/donjonSam.scene",
+    "scenes/menu.scene"
   ],
   "paths": {
     "assets": "assets",
@@ -24,6 +25,7 @@
     ]
   },
   "systems": {
-    "ForceDebugSystem": false
+    "ForceDebugSystem": false,
+    "RenderCollisionSystem": false
   }
 }
