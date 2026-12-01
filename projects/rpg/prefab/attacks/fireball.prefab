@@ -1,0 +1,58 @@
+{
+  "format": "angeVault.prefab",
+  "version": 1,
+  "name": "Fireball",
+  "entities": [
+    {
+      "id": 6244839596943952461,
+      "components": {
+        "Name": {
+          "name": "Fireball"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "shape": "Circle",
+          "radius": 8.0,
+          "style": {
+            "fill": "#FF8A1EFF",
+            "outline": "#FFE08AFF",
+            "outlineThickness": 2.0
+          }
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Circle",
+          "radius": 10.0
+        },
+        "Damage": {
+          "amount": 20.0,
+          "knockback": 150.0,
+          "lifetime": 1.5,
+          "speed": 400.0,
+          "spawnDistance": 30.0,
+          "followOwner": false,
+          "pierce": false,
+          "shake": 0.1
+        }
+      }
+    }
+  ]
+}

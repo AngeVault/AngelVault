@@ -78,6 +78,10 @@ inline void defaultRpgInput(InputManager& input) {
     auto& camY = input.addAction("CameraY", InputAction::Type::Axis);
     camY.bindings = { { Src::Key, int(Key::I), -1.f }, { Src::Key, int(Key::K), 1.f } };
 
+    auto& attack = input.addAction("attaque", InputAction::Type::Button);
+    attack.bindings = { { Src::MouseButton, int(sf::Mouse::Button::Left), 1.f }, { Src::Key, int(Key::X), 1.f } };
+    auto& magic = input.addAction("magie", InputAction::Type::Button);
+    magic.bindings = { { Src::MouseButton, int(sf::Mouse::Button::Right), 1.f }, { Src::Key, int(Key::C), 1.f } };
     auto& interact = input.addAction("interagir", InputAction::Type::Button);
     interact.bindings = { { Src::Key, int(Key::E), 1.f } };
     auto& inventory = input.addAction("inventaire", InputAction::Type::Button);

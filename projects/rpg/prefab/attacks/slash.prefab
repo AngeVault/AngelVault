@@ -1,0 +1,48 @@
+{
+  "format": "angeVault.prefab",
+  "version": 1,
+  "name": "Slash",
+  "entities": [
+    {
+      "id": 2500086687431106205,
+      "components": {
+        "Name": {
+          "name": "Slash"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Circle",
+          "radius": 30.0
+        },
+        "Damage": {
+          "amount": 25.0,
+          "knockback": 300.0,
+          "lifetime": 0.15,
+          "speed": 0.0,
+          "spawnDistance": 35.0,
+          "followOwner": true,
+          "pierce": true,
+          "shake": 0.15
+        }
+      }
+    }
+  ]
+}

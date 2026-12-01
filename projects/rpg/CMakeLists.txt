@@ -2,8 +2,9 @@
 #   behaviors/*.h   comportements (REGISTER_BEHAVIOR)
 #   components/*.h  composants de jeu (REGISTER_COMPONENT)
 #   systems/*.h     systèmes de jeu (REGISTER_SYSTEM)
+# sous-dossiers acceptés (ex : systems/combat/)
 # Pour en ajouter : créez le fichier (ou clic droit dans le panneau Project > Créer...), puis recompilez.
-file(GLOB AV_RPG_GAME_FILES CONFIGURE_DEPENDS
+file(GLOB_RECURSE AV_RPG_GAME_FILES CONFIGURE_DEPENDS
      ${CMAKE_CURRENT_SOURCE_DIR}/components/*.h ${CMAKE_CURRENT_SOURCE_DIR}/components/*.hpp
      ${CMAKE_CURRENT_SOURCE_DIR}/behaviors/*.h ${CMAKE_CURRENT_SOURCE_DIR}/behaviors/*.hpp
      ${CMAKE_CURRENT_SOURCE_DIR}/systems/*.h ${CMAKE_CURRENT_SOURCE_DIR}/systems/*.hpp)
@@ -26,6 +27,10 @@ if(AV_BUILD_RPG)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/rpg.angproj)
     add_custom_command(TARGET rpg POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/rpg.angproj $<TARGET_FILE_DIR:rpg>/rpg.angproj)
+  endif()
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/prefab)
+    add_custom_command(TARGET rpg POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different ${CMAKE_CURRENT_SOURCE_DIR}/prefab $<TARGET_FILE_DIR:rpg>/prefab)
   endif()
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/scenes)
     add_custom_command(TARGET rpg POST_BUILD
