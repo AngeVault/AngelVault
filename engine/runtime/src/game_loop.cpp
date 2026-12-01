@@ -1,4 +1,5 @@
 #include "game_loop.h"
+#include "systems/camera_system.h"
 #include "systems/render_system.h"
 #include "systems/tilemap_render_system.h"
 #include "systems/day_night_system.h"
@@ -20,6 +21,7 @@ Game::Game() : Game({ 1920u, 1080u }, "AngeVault") {}
 
 Game::Game(sf::Vector2u size, const std::string& title, const GameSettings& settings)
     : m_size(size), m_title(title), m_settings(settings) {
+    CameraSystem::setReferenceSize(size);   // taille du .angproj : même image et même hud en plein écran
     m_ownWindow.emplace();
     m_window = &*m_ownWindow;
     createWindow(settings);
@@ -113,7 +115,8 @@ void Game::createWindow(const GameSettings& settings) {
 // l'image du jeu suit la taille de la fenêtre (widget redimensionné, plein écran) et l'antialiasing
 // resize() garde le même objet : les systèmes gardent leur référence
 void Game::syncScene() {
-    const sf::Vector2u size = m_window->getSize();
+    CameraSystem::setWindowSize(m_window->getSize());
+    const sf::Vector2u size = CameraSystem::screenSize(*m_window);
     const unsigned aa = std::min(m_settings.antialiasing, sf::RenderTexture::getMaximumAntiAliasingLevel());
     if (m_scene.getSize() == size && m_sceneAA == aa) return;
     sf::ContextSettings context;

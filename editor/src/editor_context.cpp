@@ -1,4 +1,5 @@
 #include "editor_context.h"
+#include "component_descriptors.h"
 
 #include "components/camera2d.h"
 #include "components/camera_follow.h"
@@ -11,7 +12,10 @@
 #include "scene/tilemaps.h"
 #include "components/transform2d.h"
 
+#include <QClipboard>
 #include <QCoreApplication>
+#include <QGuiApplication>
+#include <QMimeData>
 #include <QDir>
 #include <QFileInfo>
 #include <QSettings>
@@ -594,6 +598,30 @@ bool EditorContext::addBehavior(Entity e, const std::string& name) {
     return true;
 }
 
+bool EditorContext::addComponent(Entity e, const QString& key) {
+    if (!isValid(e)) return false;
+    const QString name = key.section(':', 1);
+    if (key.startsWith("behavior:")) return addBehavior(e, name.toStdString());
+    for (const ComponentDesc& d : componentDescriptors()) {
+        if (d.name != name) continue;
+        if (!d.add || d.has(m_scene, e)) return false;
+        d.add(m_scene, e);
+        emit entityModified(e, nullptr);
+        emit componentsChanged(e);
+        return true;
+    }
+    return false;
+}
+
+// un comportement peut être mis plusieurs fois : jamais « déjà présent »
+bool EditorContext::hasComponent(Entity e, const QString& key) {
+    if (!isValid(e) || key.startsWith("behavior:")) return false;
+    const QString name = key.section(':', 1);
+    for (const ComponentDesc& d : componentDescriptors())
+        if (d.name == name) return d.has(m_scene, e);
+    return false;
+}
+
 void EditorContext::removeBehavior(Entity e, std::size_t index) {
     if (!isValid(e) || !m_scene.hasComponent<Script>(e)) return;
     Script& script = m_scene.getComponent<Script>(e);
@@ -652,6 +680,51 @@ std::vector<Entity> EditorContext::instantiatePrefab(const QString& path, std::o
     snapAllFollowers();
     emit sceneChanged();
     if (!r.entities.empty()) select(r.entities.front());
+    return r.entities;
+}
+
+namespace {
+constexpr const char* kClipboardMime = "application/x-angevault-prefab";
+}
+
+bool EditorContext::copySelection() {
+    if (!hasSelection()) return false;
+    Json j = prefabToJson(m_scene, { m_selected }, toUtf8(displayName(m_selected)));
+    j["category"] = toUtf8(categoryOf(m_selected));   // éditeur seulement : le collage reste dans le même dossier
+    auto* mime = new QMimeData;
+    mime->setData(kClipboardMime, QByteArray::fromStdString(j.dump()));
+    QGuiApplication::clipboard()->setMimeData(mime);
+    m_pasteCount = 1;
+    return true;
+}
+
+bool EditorContext::cutSelection() {
+    if (!copySelection()) return false;
+    m_pasteCount = 0;   // collé à sa place d'origine
+    destroyEntity(m_selected);
+    return true;
+}
+
+std::vector<Entity> EditorContext::paste() {
+    const QMimeData* mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime || !mime->hasFormat(kClipboardMime)) return {};
+    const Json j = Json::parse(mime->data(kClipboardMime).toStdString(), nullptr, false);
+    const SceneLoadResult r = ::instantiatePrefab(m_scene, j, std::nullopt);
+    if (!r.ok || r.entities.empty()) return {};
+
+    const TileMapData* map = activeMap();
+    const sf::Vector2f step = map ? map->tileSize : sf::Vector2f{ 16.f, 16.f };
+    for (Entity e : r.entities)
+        if (m_scene.hasComponent<Transform2D>(e)) m_scene.getComponent<Transform2D>(e).move(step * float(m_pasteCount));
+    ++m_pasteCount;
+
+    const QString category = fromUtf8(j.value("category", std::string()));
+    if (m_categories.contains(category))
+        for (Entity e : r.entities) setCategory(e, category);
+    loadTilemaps(m_scene, toUtf8(projectDir()));
+    snapAllFollowers();
+    emit sceneChanged();
+    select(r.entities.front());
     return r.entities;
 }
 
