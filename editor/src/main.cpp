@@ -452,6 +452,20 @@ int main(int argc, char** argv) {
         if (!ctx.hasProject()) return projectDir() + "/assets/settings.cfg";
         return QString::fromStdString(ctx.project().resolve(ctx.project().settingsPath));
     };
+    auto applySceneFont = [&](const GameSettings& settings) {
+        if (settings.font.empty()) { tilemapView->setFont({}); return; }
+        QString path = QString::fromStdString(settings.font);
+        if (QFileInfo(path).isRelative()) path = (ctx.hasProject() ? ctx.projectDir() : projectDir()) + "/" + path;
+        tilemapView->setFont(QDir::cleanPath(path).toUtf8().toStdString());
+    };
+    auto reloadSceneFont = [&] {
+        GameSettings settings;
+        if (QFile f(settingsPath()); f.open(QIODevice::ReadOnly)) settings.loadFromString(f.readAll().toStdString());
+        applySceneFont(settings);
+    };
+    reloadSceneFont();
+    QObject::connect(&ctx, &EditorContext::documentChanged, tilemapView, reloadSceneFont);
+
     // Édition > Paramètres du jeu... : non modale, le jeu lancé suit les curseurs en direct
     QPointer<GameSettingsDialog> settingsDialog;
     QObject::connect(gameSettings, &QAction::triggered, [&] {
@@ -460,6 +474,7 @@ int main(int argc, char** argv) {
             settingsDialog->setAttribute(Qt::WA_DeleteOnClose);
             QObject::connect(settingsDialog, &GameSettingsDialog::saved, [&](const GameSettings& settings) {
                 if (gameView) gameView->applySettings(settings);
+                applySceneFont(settings);
             });
         }
         settingsDialog->show();

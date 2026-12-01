@@ -8,6 +8,7 @@
 #include "shape_edit.h"
 
 #include <QPoint>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/View.hpp>
 #include <SFML/System/Clock.hpp>
 #include <memory>
@@ -54,6 +55,7 @@ public:
     void setCollidersVisible(bool visible) { m_showColliders = visible; }
     bool areCollidersVisible() const { return m_showColliders; }
     void fitToMap();
+    void setFont(const std::string& path);   // police des UIText (settings.cfg), vide = aucune
 
 signals:
     void hoveredTileChanged(int x, int y, const QString& type);
@@ -82,6 +84,7 @@ private:
     void drawRotateRing(sf::RenderTarget& target, sf::Vector2f o, bool hot, float rotation);
     void drawBrush(sf::RenderTarget& target);
     void drawColliders(sf::RenderTarget& target);
+    void drawTexts(sf::RenderTarget& target);
     void drawResizeGizmo(sf::RenderTarget& target);
 
     // ---- Outil Taille ----
@@ -132,6 +135,7 @@ private:
     LooseFileLoader m_textures;                // PNG, chemins relatifs au projet
     std::optional<sf::Texture> m_cameraIcon;   // assets/icons/scene/ (chargées dans init)
     std::optional<sf::Texture> m_lockIcon;
+    std::optional<sf::Font> m_font;
     std::unique_ptr<TilemapRenderSystem> m_tilemapRenderer;   // dessine les entités Tilemap
     std::unique_ptr<RenderSystem> m_entityRenderer;
     sf::Clock m_clock;

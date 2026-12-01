@@ -4,7 +4,9 @@
 #include "components/camera_bounds.h"
 #include "components/collider2d.h"
 #include "components/geometry.h"
+#include "components/UIText.h"
 #include "components/transform2d.h"
+#include "systems/camera_system.h"
 #include "systems/render_system.h"
 #include "systems/tilemap_render_system.h"
 #include "brush_footprint.h"
@@ -18,8 +20,10 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <SFML/Graphics/Sprite.hpp>
+#include <SFML/Graphics/Text.hpp>
 
 #include <algorithm>
+#include <filesystem>
 #include <cmath>
 #include <queue>
 
@@ -139,6 +143,7 @@ void TilemapView::frame(sf::RenderWindow& target) {
     m_tilemapRenderer->onUpdate(m_ctx.scene(), dt);   // toutes les entités Tilemap (aucune = pas de carte)
     if (m_showGrid) drawGrid(target);
     m_entityRenderer->onUpdate(m_ctx.scene(), dt);
+    drawTexts(target);
     drawColliders(target);
     drawCameras(target);
     drawSelection(target);
@@ -164,6 +169,40 @@ void TilemapView::drawGrid(sf::RenderTarget& target) {
     for (int x = 0; x <= map->width(); ++x) { lines.append({ vertex(x, 0), c }); lines.append({ vertex(x, map->height()), c }); }
     for (int y = 0; y <= map->height(); ++y) { lines.append({ vertex(0, y), c }); lines.append({ vertex(map->width(), y), c }); }
     target.draw(lines);
+}
+
+void TilemapView::setFont(const std::string& path) {
+    m_font.reset();
+    if (path.empty()) return;
+    sf::Font font;
+    if (font.openFromFile(std::filesystem::path(std::u8string(path.begin(), path.end())))) m_font = std::move(font);
+}
+
+void TilemapView::drawTexts(sf::RenderTarget& target) {
+    if (!m_font) return;
+    Registry& reg = m_ctx.scene();
+    const Entity cam = CameraSystem::activeCamera(reg);
+    sf::Text text(*m_font, "", 50);
+    reg.view<UIText, Transform2D>([&](Entity, UIText& ui, Transform2D& t) {
+        text.setString(sf::String::fromUtf8(ui.text.begin(), ui.text.end()));
+        if (ui.isHUD) {
+            if (cam == NULL_ENTITY) return;
+            const Camera2d& c = reg.getComponent<Camera2d>(cam);
+            const float zoom = c.zoom > 0.f ? c.zoom : 1.f;
+            sf::Transform m;
+            m.translate(reg.getComponent<Transform2D>(cam).getPosition());
+            m.rotate(sf::degrees(c.rotation));
+            m.scale({ 1.f / zoom, 1.f / zoom });
+            m.translate(-sf::Vector2f(m_ctx.gameScreenSize()) / 2.f);
+            Transform2D local = t;
+            local.setPosition(t.getPosition() + ui.offset);
+            target.draw(text, m * local.getLocalMatrix());
+            return;
+        }
+        Transform2D local = t;
+        local.setPosition(t.getPosition() + ui.offset - sf::Vector2f{ text.getGlobalBounds().size.x / 2.f, 0.f });
+        target.draw(text, local.getLocalMatrix());
+    });
 }
 
 // Cadre de ce que voit chaque caméra du jeu (entité avec Camera2d) + petite icône à sa position
