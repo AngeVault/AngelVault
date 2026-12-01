@@ -81,12 +81,16 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
     registry.view<UIText, Transform2D>([&](Entity e, UIText& ui, Transform2D& transform) {
 
         m_text->setString(ui.text);
-        if (ui.drawAsHUD)
-        {
+        if (ui.drawAsHUD) {
             m_renderTarget.setView(worldView);
-            m_text->setPosition({static_cast<float>(worldView.getCenter().x-ui.HUDOffset*7.5), 300});
-            m_renderTarget.draw(*m_text);
-            m_text->setPosition({0,0});
+            if (!ui.isHUD)
+            {
+                m_text->setPosition({static_cast<float>(worldView.getCenter().x-ui.HUDOffset*static_cast<float>(m_text->getCharacterSize())*0.15), 900});
+                m_renderTarget.draw(*m_text);
+                m_text->setPosition({0,0});
+                ui.drawAsHUD = ui.isHUD;
+                return;
+            }
         }
         transform.setPosition({transform.getPosition().x+ui.offset.x-(m_text->getGlobalBounds().size.x/2*!ui.drawAsHUD), transform.getPosition().y+ui.offset.y});
         m_renderTarget.draw(*m_text, transform.getLocalMatrix());

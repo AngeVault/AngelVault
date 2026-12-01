@@ -267,7 +267,7 @@
           ]
         },
         "Dialog": {
-          "json": "dialog.dialog",
+          "json": "/dialogs/dialog.dialog",
           "speed": 0.03999999910593033
         }
       }
@@ -1460,6 +1460,42 @@
           ]
         }
       }
+    },
+    {
+      "id": 10533029516789649276,
+      "components": {
+        "Name": {
+          "name": "Nouvelle entité"
+        },
+        "Transform2D": {
+          "position": [
+            68.31727600097656,
+            280.85986328125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "shape": "Box",
+          "halfSize": [
+            16.0,
+            16.0
+          ],
+          "style": {
+            "fill": "#0B40FFFF",
+            "outline": "#00000000",
+            "outlineThickness": 0.0
+          }
+        },
+        "UIButton": {
+          "clickedColor": "#05530A63"
+        }
+      }
     }
   ],
   "editor": {
@@ -1474,8 +1510,8 @@
       "colectible"
     ],
     "categoryParent": {
-      "colectible": "histoir",
-      "pnj": "histoir"
+      "pnj": "histoir",
+      "colectible": "histoir"
     },
     "entityCategory": {
       "13387537356817628666": "colision",
