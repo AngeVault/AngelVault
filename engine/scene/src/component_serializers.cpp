@@ -353,7 +353,8 @@ void registerBuiltins(SerializerRegistry& reg) {
         });
 
     reg.add<UIText>("UIText",
-        [](UIText& t, const SaveContext&) { return Json{ { "text", t.text },{"HUD", t.isHUD}, {"offset", vec2(t.offset)} };
+        [](UIText& t, const SaveContext&) { return Json{ { "text", t.text },
+{"HUD", t.isHUD},{"offset", vec2(t.offset)} };
         },[](UIText& t, const Json& j, const LoadContext&) {
             t.text = j.value("text", std::string());
             t.defaultText = j.value("text", std::string());
@@ -362,10 +363,9 @@ void registerBuiltins(SerializerRegistry& reg) {
         });
 
     reg.add<UIButton>("UIButton",
-        [](UIButton& t, const SaveContext&) { return Json{ { "With", t.with}, { "Height", t.height } };
+        [](UIButton& t, const SaveContext&) { return Json{ { "clickedColor", color(t.clickedColor)} };
         },[](UIButton& t, const Json& j, const LoadContext&) {
-            t.with = j.value("With", 70);
-            t.height = j.value("Height", 40);
+            t.clickedColor = color(j.value("clickedColor", color(sf::Color())));
     });
     //
     reg.add<Dialog>("Dialog",

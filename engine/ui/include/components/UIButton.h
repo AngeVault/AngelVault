@@ -3,18 +3,18 @@
 
 
 struct UIButton {
+    sf::Color clickedColor = sf::Color(255, 255, 255, 200);
+    sf::Color defaultColor = sf::Color(255, 255, 255, 255);
     bool isTrigered = false;
     bool triggerEvent = false;
-    int with = 70;
-    int height = 40;
+    bool colorLoaded = false;
     void Render(Registry& registry, sf::RenderWindow& window);
 };
 
 template<>
-inline ReflectedComponent reflectComponent<UIButton>(UIButton& n) {
+inline ReflectedComponent reflectComponent<UIButton>(UIButton& b) {
     return { "UIButton", {
-        {"With", PropertyInfo::Type::Int, &n.with },
-        {"Height", PropertyInfo::Type::Int, &n.height },
+        // {"clickedColor", PropertyInfo::Type::Color, &b.clickedColor },
         }
     };
 }

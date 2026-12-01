@@ -575,8 +575,7 @@ std::vector<ComponentDesc> build() {
         d.remove = [](Registry& r, Entity e) { r.removeComponent<UIButton>(e); };
         d.fields = [](Registry& r, Entity e) {
             std::vector<FieldDesc> f;
-            f.push_back(intRef<UIButton>(r,e, QObject::tr("With"), [](UIButton& t) -> int& {return t.with;}));
-            f.push_back(intRef<UIButton>(r,e, QObject::tr("Height"), [](UIButton& t) -> int& {return t.height;}));
+            f.push_back(colorRef<UIButton>(r,e, QObject::tr("ClickedColor"), [](UIButton& t) -> sf::Color& {return t.clickedColor;}));
             return f;
         };
         list.push_back(d);
