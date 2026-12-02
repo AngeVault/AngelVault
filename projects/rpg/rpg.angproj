@@ -2,7 +2,7 @@
   "format": "angeVault.project",
   "version": 1,
   "name": "RPG",
-  "startScene": "scenes/main.scene",
+  "startScene": "scenes/menu.scene",
   "scenes": [
     "scenes/main.scene",
     "scenes/iso_demo.scene",
@@ -25,7 +25,6 @@
     ]
   },
   "systems": {
-    "ForceDebugSystem": false,
-    "RenderCollisionSystem": false
+    "ForceDebugSystem": false
   }
 }

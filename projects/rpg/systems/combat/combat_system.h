@@ -14,21 +14,23 @@
 #include <iostream>
 #include <cmath>
 
-// attaques (composant Damage) : déplacement, durée de vie, dégâts au contact
+// attaques (composant Damage) : deplacement, durée de vie, dégâts au contact
 class CombatSystem : public ISystem {
 public:
-    explicit CombatSystem(Game& game) : m_game(game) {
+    explicit CombatSystem(Game& game) : m_game(&game) {
         priority = 4;   // après les collisions (1) et les scripts (2)
         s_game = &game;
     }
-    ~CombatSystem() override { if (s_game == &m_game) s_game = nullptr; }
+    // sans Game (tests) : prefabs lus depuis le dossier courant
+    explicit CombatSystem(CollisionSystem& collision) : m_collision(&collision) { priority = 4; }
+    ~CombatSystem() override { if (m_game && s_game == m_game) s_game = nullptr; }
 
     // crée l'attaque du prefab devant `owner`, tournée vers `direction`
     static Entity spawn(Registry& registry, Entity owner, const std::string& prefab, sf::Vector2f direction) {
-        if (!s_game || prefab.empty() || !registry.hasComponent<Transform2D>(owner)) return NULL_ENTITY;
+        if (prefab.empty() || !registry.hasComponent<Transform2D>(owner)) return NULL_ENTITY;
         const float len = std::hypot(direction.x, direction.y);
         const sf::Vector2f dir = len > 0.f ? direction / len : sf::Vector2f{ 0.f, 1.f };
-        const std::string path = s_game->assetDir().empty() ? prefab : s_game->assetDir() + "/" + prefab;
+        const std::string path = !s_game || s_game->assetDir().empty() ? prefab : s_game->assetDir() + "/" + prefab;
         const SceneLoadResult r = instantiatePrefabFile(registry, path);
         if (!r.ok || r.entities.empty()) { std::cerr << "[Combat] prefab illisible : " << prefab << "\n"; return NULL_ENTITY; }
         const Entity e = r.entities.front();
@@ -45,8 +47,8 @@ public:
     }
 
     void onUpdate(Registry& registry, float dt) override {
-        if (!m_collision)
-            for (ISystem* s : m_game.systems().list())
+        if (!m_collision && m_game)
+            for (ISystem* s : m_game->systems().list())
                 if ((m_collision = dynamic_cast<CollisionSystem*>(s))) break;
         if (m_collision)
             for (const CollisionInfo& c : m_collision->contacts()) {
@@ -92,7 +94,7 @@ private:
         if (!d.pierce) d.age = d.lifetime;   // disparaît à la prochaine image
     }
 
-    Game& m_game;
+    Game* m_game = nullptr;
     CollisionSystem* m_collision = nullptr;
     inline static Game* s_game = nullptr;
 };

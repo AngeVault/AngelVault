@@ -4,15 +4,15 @@
   "name": "Slash",
   "entities": [
     {
-      "id": 2500086687431106205,
+      "id": 3862687997827330702,
       "components": {
         "Name": {
           "name": "Slash"
         },
         "Transform2D": {
           "position": [
-            0.0,
-            0.0
+            251.47079467773438,
+            879.5224609375
           ],
           "rotation": 0.0,
           "scale": [
@@ -29,18 +29,21 @@
           "isTrigger": true,
           "restitution": 0.0,
           "friction": 0.0,
-          "shape": "Circle",
-          "radius": 30.0
+          "shape": "Box",
+          "halfSize": [
+            20.0,
+            20.0
+          ]
         },
         "Damage": {
           "amount": 25.0,
           "knockback": 300.0,
-          "lifetime": 0.15,
+          "lifetime": 0.15000000596046448,
           "speed": 0.0,
           "spawnDistance": 35.0,
           "followOwner": true,
           "pierce": true,
-          "shake": 0.15
+          "shake": 0.15000000596046448
         }
       }
     }

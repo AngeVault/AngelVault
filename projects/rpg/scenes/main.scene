@@ -705,7 +705,15 @@
                 "speed": 120.0,
                 "shakeOnJump": 0.4000000059604645,
                 "idleClip": "Idle",
-                "moveClip": "Run"
+                "moveClip": "Run",
+                "attackPrefab": "prefab/attacks/slash.prefab",
+                "attackClip": "Attack1",
+                "attackDuration": 0.5,
+                "attackHitTime": 0.20000000298023224,
+                "magicPrefab": "prefab/attacks/fireball.prefab",
+                "magicClip": "Special1",
+                "magicDuration": 0.6000000238418579,
+                "magicHitTime": 0.3499999940395355
               }
             }
           ]
@@ -1428,6 +1436,123 @@
           ]
         }
       }
+    },
+    {
+      "id": 15050579549564677396,
+      "components": {
+        "Name": {
+          "name": "tree"
+        },
+        "Transform2D": {
+          "position": [
+            474.8758544921875,
+            411.1042785644531
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "shape": "Sprite",
+          "texture": "assets/tilesets/fantasy_iso/tree_a.png",
+          "rect": [
+            0,
+            0,
+            155,
+            204
+          ],
+          "tint": "#FFFFFFFF"
+        },
+        "RigidBody2D": {
+          "mass": 1.0,
+          "linearDrag": 0.05000000074505806,
+          "friction": 0.4000000059604645,
+          "isStatic": true,
+          "useGravity": false,
+          "inertia": 0.0,
+          "fixedRotation": true
+        },
+        "Collider2D": {
+          "offset": [
+            0.4004364013671875,
+            77.60932922363281
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            9.623062133789063,
+            14.94502067565918
+          ]
+        },
+        "Life": {
+          "actualLife": 100.0,
+          "maxLife": 100.0,
+          "regenlLife": 0.0
+        },
+        "Npc": {
+          "ennemies": true,
+          "vision": 0.0
+        },
+        "Stats": {
+          "force": 1.0,
+          "agilite": 1.0,
+          "constitution": 1.0,
+          "intelligence": 1.0,
+          "sagesse": 1.0,
+          "Volonte": 1.0,
+          "charisme": 1.0
+        }
+      }
+    },
+    {
+      "id": 8864068809572306625,
+      "components": {
+        "Name": {
+          "name": "Slash"
+        },
+        "Transform2D": {
+          "position": [
+            292.06146240234375,
+            505.8075256347656
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Box",
+          "halfSize": [
+            20.0,
+            20.0
+          ]
+        },
+        "Damage": {
+          "amount": 25.0,
+          "knockback": 300.0,
+          "lifetime": 0.15000000596046448,
+          "speed": 0.0,
+          "spawnDistance": 35.0,
+          "followOwner": true,
+          "pierce": true,
+          "shake": 0.15000000596046448
+        }
+      }
     }
   ],
   "editor": {
@@ -1442,19 +1567,41 @@
       "colectible"
     ],
     "categoryParent": {
-      "colectible": "histoir",
-      "pnj": "histoir"
+      "pnj": "histoir",
+      "colectible": "histoir"
     },
     "entityCategory": {
       "13387537356817628666": "colision",
+      "15064256764930773535": "colision",
       "3519654320871331384": "map",
       "7001000000000000003": "colectible",
       "3642113923053432003": "pnj",
+      "2868801888635660043": "colision",
+      "10802596207832536904": "colision",
+      "239666870656339094": "colision",
+      "8332455512482867600": "colision",
+      "7652562273939706333": "colision",
+      "7610683873145555539": "colision",
+      "13426700980117457759": "colision",
+      "6034884562892542964": "colision",
       "18092514487157541069": "Personnages",
       "9932720423414607161": "jours nuit",
       "7001000000000000001": "transi",
       "7001000000000000002": "transi",
-      "13309049471880819483": "colision"
+      "13309049471880819483": "colision",
+      "17423859976657690407": "colision",
+      "12220955609315895521": "colision",
+      "6507767697624391140": "colision",
+      "3872778899248284483": "colision",
+      "1553782563797223698": "colision",
+      "9688577781255024602": "colision",
+      "14423640692354596592": "colision",
+      "2882126218618816288": "colision",
+      "2341437238599285304": "colision",
+      "12223065646858519876": "colision",
+      "18107735807509907709": "colision",
+      "14016388743315146722": "colision",
+      "15050579549564677396": "map"
     }
   }
 }
