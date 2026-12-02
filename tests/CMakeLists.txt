@@ -53,3 +53,7 @@ add_test(NAME test_chest COMMAND test_chest)
 add_executable(test_quest test_quest.cpp)
 target_link_libraries(test_quest PRIVATE AngeVault::Gameplay)
 add_test(NAME test_quest COMMAND test_quest)
+
+add_executable(test_steering test_steering.cpp)
+target_link_libraries(test_steering PRIVATE AngeVault::Ai)
+add_test(NAME test_steering COMMAND test_steering)

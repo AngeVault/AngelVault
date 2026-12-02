@@ -332,7 +332,7 @@ void registerBuiltins(SerializerRegistry& reg) {
 
     reg.add<WanderZoneComponent>("wanderZone",
     [](WanderZoneComponent& s, const SaveContext&){
-        return Json{ { "w", s.x }};
+        return Json{ { "x", s.x }};
     },
     [](WanderZoneComponent& s, const Json& j, const LoadContext&){
         s.x = value(j, "x", s.x);
