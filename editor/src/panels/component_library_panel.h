@@ -25,6 +25,7 @@ public:
     struct Entry { QString key, name, category, icon; };
     bool isFavorite(const QString& key) const { return m_favorites.contains(key); }
     bool inFolderView() const { return m_view.startsWith(kFolderPrefix); }
+    void reveal();   // curseur dans la recherche + clignotement
 
 protected:
     void resizeEvent(QResizeEvent* e) override;

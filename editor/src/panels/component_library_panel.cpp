@@ -28,8 +28,10 @@
 #include <QStyledItemDelegate>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QVariantAnimation>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <functional>
 
@@ -634,4 +636,51 @@ QString ComponentLibraryPanel::uniqueFolderName(const QString& base) const {
     QString name = base;
     for (int n = 2; folderIndex(name) >= 0; ++n) name = QString("%1 %2").arg(base).arg(n);
     return name;
+}
+
+namespace {
+// voile de la couleur d'accent qui pulse deux fois puis se retire
+class FlashOverlay : public QWidget {
+public:
+    FlashOverlay(QWidget* parent, QColor color) : QWidget(parent), m_color(color) {
+        setObjectName("flashOverlay");
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setGeometry(parent->rect());
+        raise();
+        show();
+        auto* anim = new QVariantAnimation(this);
+        anim->setDuration(700);
+        anim->setStartValue(0.0);
+        anim->setEndValue(1.0);
+        connect(anim, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+            m_alpha = std::abs(std::sin(v.toDouble() * 2.0 * 3.14159265)) * 0.28;
+            update();
+        });
+        connect(anim, &QVariantAnimation::finished, this, &QObject::deleteLater);
+        anim->start();
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        QColor c = m_color;
+        c.setAlphaF(m_alpha);
+        p.fillRect(rect(), c);
+        QColor border = m_color;
+        border.setAlphaF(std::min(1.0, m_alpha * 3.0));
+        p.setPen(QPen(border, 2));
+        p.drawRect(rect().adjusted(1, 1, -1, -1));
+    }
+
+private:
+    QColor m_color;
+    double m_alpha = 0.0;
+};
+}
+
+void ComponentLibraryPanel::reveal() {
+    m_search->setFocus(Qt::OtherFocusReason);
+    m_search->selectAll();
+    for (QWidget* old : findChildren<QWidget*>("flashOverlay", Qt::FindDirectChildrenOnly)) old->deleteLater();
+    new FlashOverlay(this, m_accent);
 }

@@ -19,7 +19,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QMenu>
 #include <QPointF>
 #include <QPushButton>
 #include <QScrollArea>
@@ -164,7 +163,7 @@ void InspectorPanel::rebuild() {
 
     m_dropZone = new ComponentDropZone;
     v->addWidget(m_dropZone);
-    v->addWidget(buildAddButton(e));
+    v->addWidget(buildAddButton());
     v->addStretch();
     m_scroll->setWidget(content);   // l'ancien contenu est détruit
 }
@@ -243,37 +242,12 @@ QWidget* InspectorPanel::buildSection(const QString& title, bool removable, cons
     return section;
 }
 
-QWidget* InspectorPanel::buildAddButton(Entity e) {
-    auto* button = new QPushButton(tr("Ajouter un composant"));
+// l'ajout se fait dans le panneau composants (double-clic ou glisser)
+QWidget* InspectorPanel::buildAddButton() {
+    auto* button = new QPushButton(QIcon(":/resources/icons/buttons/add.png"), tr("Composant"));
     button->setObjectName("addComponentButton");
-    auto* menu = new QMenu(button);
-    Registry& reg = m_ctx.scene();
-    for (const ComponentDesc& desc : componentDescriptors()) {
-        if (!desc.add || desc.has(reg, e)) continue;
-        QAction* a = menu->addAction(desc.name);
-        connect(a, &QAction::triggered, this, [this, e, add = desc.add] {
-            if (!m_ctx.isValid(e)) return;
-            add(m_ctx.scene(), e);
-            m_ctx.notifyEntityModified(e, this);
-            QMetaObject::invokeMethod(this, &InspectorPanel::rebuild, Qt::QueuedConnection);
-        });
-    }
-    // Comportements enregistrés (REGISTER_BEHAVIOR) : on peut en mettre plusieurs
-    const std::vector<std::string> behaviors = BehaviorFactory::get().names();
-    if (!behaviors.empty()) {
-        if (!menu->isEmpty()) menu->addSeparator();
-        QMenu* sub = menu->addMenu(tr("Comportement"));
-        for (const std::string& name : behaviors) {
-            QAction* a = sub->addAction(QString::fromStdString(name));
-            a->setToolTip(QString::fromStdString(BehaviorFactory::get().fileOf(name)));
-            connect(a, &QAction::triggered, this, [this, e, name] { m_ctx.addBehavior(e, name); });
-        }
-        sub->setToolTipsVisible(true);
-    }
-    if (menu->isEmpty()) {
-        menu->addAction(tr("Tous les composants sont déjà présents"))->setEnabled(false);
-    }
-    button->setMenu(menu);
+    button->setToolTip(tr("composants"));
+    connect(button, &QPushButton::clicked, this, &InspectorPanel::componentsRequested);
     return button;
 }
 

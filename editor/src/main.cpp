@@ -1,6 +1,7 @@
 #include "customWindow.h"
 #include "DockAreaWidget.h"
 #include "DockManager.h"
+#include "AutoHideDockContainer.h"
 #include "DockWidget.h"
 #include "IconProvider.h"
 #include "editor_context.h"
@@ -342,12 +343,21 @@ int main(int argc, char** argv) {
     auto* palettePanel = new TilePalettePanel(ctx);
     auto* projectPanel = new ProjectPanel(ctx.hasProject() ? ctx.projectDir() : projectDir());
     ads::CDockWidget* hierarchyDock = makeDock(docks, "Hierarchy", "dockHierarchy", new HierarchyPanel(ctx));
-    ads::CDockWidget* inspectorDock = makeDock(docks, "Inspector", "dockInspector", new InspectorPanel(ctx));
+    auto* inspectorPanel = new InspectorPanel(ctx);
+    ads::CDockWidget* inspectorDock = makeDock(docks, "Inspector", "dockInspector", inspectorPanel);
     ads::CDockWidget* projectDock   = makeDock(docks, "Project", "dockProject", projectPanel);
     ads::CDockWidget* consoleDock   = makeDock(docks, "Console", "dockConsole", new ConsolePanel);
     auto* libraryPanel = new ComponentLibraryPanel(ctx);
     ads::CDockWidget* libraryDock   = makeDock(docks, "Composants", "dockComponents", libraryPanel);
     QObject::connect(libraryPanel, &ComponentLibraryPanel::createCodeRequested, projectPanel, &ProjectPanel::createCode);
+    // + de l'inspecteur : ouvre le panneau composants où qu'il soit (fermé, en onglet, flottant, replié)
+    QObject::connect(inspectorPanel, &InspectorPanel::componentsRequested, libraryDock, [libraryDock, libraryPanel] {
+        libraryDock->toggleView(true);
+        if (libraryDock->isAutoHide() && libraryDock->autoHideDockContainer()) libraryDock->autoHideDockContainer()->collapseView(false);
+        else libraryDock->setAsCurrentTab();
+        if (QWidget* top = libraryDock->window()) { top->raise(); top->activateWindow(); }
+        QTimer::singleShot(0, libraryPanel, &ComponentLibraryPanel::reveal);   // une fois le dock affiché et à sa taille
+    });
     ads::CDockWidget* paletteDock   = makeDock(docks, "Tile Palette", "dockTilePalette", palettePanel);
     window.addActions(palettePanel->toolActions());   // V / B / E / G / I et taille du pinceau partout dans la fenêtre
 
