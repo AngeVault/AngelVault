@@ -25,6 +25,8 @@
     ]
   },
   "systems": {
-    "ForceDebugSystem": false
+    "CollisionSystem": false,
+    "ForceDebugSystem": false,
+    "RenderCollisionSystem": false
   }
 }
