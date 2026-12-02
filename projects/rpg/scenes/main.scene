@@ -871,38 +871,6 @@
       }
     },
     {
-      "id": 9654407648574177128,
-      "components": {
-        "Name": {
-          "name": "skill issue"
-        },
-        "Transform2D": {
-          "position": [
-            5.8263702392578125,
-            1909.4124755859375
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "UIText": {
-          "text": "Skill issue",
-          "HUD": false,
-          "offset": [
-            0.0,
-            0.0
-          ]
-        },
-        "Spin": {
-          "degreesPerSecond": 1500.0,
-          "clockwise": true
-        }
-      }
-    },
-    {
       "id": 13309049471880819483,
       "components": {
         "Name": {
@@ -1522,7 +1490,6 @@
       "9932720423414607161": "jours nuit",
       "7001000000000000001": "transi",
       "7001000000000000002": "transi",
-      "9654407648574177128": "colectible",
       "13309049471880819483": "colision"
     }
   }
