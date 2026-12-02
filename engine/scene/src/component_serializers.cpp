@@ -25,6 +25,7 @@
 #include "components/steering_component.h"
 #include "components/steeringSeek_component.h"
 #include "components/steeringFlee_component.h"
+#include "components/steeringWander_component.h"
 #include "components/UIText.h"
 #include "components/UIButton.h"
 #include "tilemap/tilemap.h"
@@ -35,7 +36,7 @@
 #include <cstdlib>
 
 #include "components/Dialog.h"
-#include "components/steeringWander_component.h"
+
 
 using namespace SceneJson;
 
@@ -368,7 +369,7 @@ void registerBuiltins(SerializerRegistry& reg) {
         },
         [](SteeringWanderComponent& s, const Json& j, const LoadContext&) {
             s.isActif  = value(j, "isActif", s.isActif);
-            s.isActif  = value(j, "isActif", s.isActif);
+            s.lockable  = value(j, "lockable", s.lockable);
             s.nameZone  = value(j, "nameZone", s.nameZone);
         });
 

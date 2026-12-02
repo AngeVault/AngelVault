@@ -24,8 +24,8 @@ bool pointInShape(const sf::Vector2f& point,const Collider2D& collider2D,const T
     case Collider2D::ShapeType::Box:
         {
             Collider2D::Box shape = std::get<Collider2D::Box>(collider2D.shape);
-            if (point.x > position.x - shape.halfSize.x && point.x < position.x + shape.halfSize.x &&
-                point.y > position.y - shape.halfSize.y && point.y < position.y + shape.halfSize.y )
+            if (point.x > position.x - shape.halfSize.x + collider2D.offset.x && point.x < position.x + shape.halfSize.x + collider2D.offset.x &&
+                point.y > position.y - shape.halfSize.y +collider2D.offset.y && point.y < position.y + shape.halfSize.y + collider2D.offset.y )
             {
                 return true;
             }
@@ -38,7 +38,7 @@ bool pointInShape(const sf::Vector2f& point,const Collider2D& collider2D,const T
     case Collider2D::ShapeType::Circle:
         {
             Collider2D::Circle shape = std::get<Collider2D::Circle>(collider2D.shape);
-            if ( sqrtf((position.x*position.x) + (position.y*position.y)) < shape.radius)
+            if ( sqrtf(((position.x + collider2D.offset.x)*(position.x+ collider2D.offset.x)) + ((position.y+ collider2D.offset.y)*(position.y + collider2D.offset.y))) < shape.radius)
             {
                 return true;
             }
@@ -99,8 +99,8 @@ sf::Vector2f randompointInShape(const Collider2D& collider2D,const Transform2D& 
             Collider2D::Box shape = std::get<Collider2D::Box>(collider2D.shape);
             do
             {
-                position.x = (rand()%static_cast<int>((shape.halfSize.x*2)+1)) + transform2D.getPosition().x - shape.halfSize.x;
-                position.y = (rand()%static_cast<int>((shape.halfSize.y*2)+1)) + transform2D.getPosition().y - shape.halfSize.y;
+                position.x = (rand()%static_cast<int>((shape.halfSize.x*2)+1)) + transform2D.getPosition().x - shape.halfSize.x + collider2D.offset.x;
+                position.y = (rand()%static_cast<int>((shape.halfSize.y*2)+1)) + transform2D.getPosition().y - shape.halfSize.y + collider2D.offset.x;
             }
             while (!pointInShape(position,collider2D,transform2D));
             return position;
@@ -147,27 +147,27 @@ void SteeringWanderSystem::onUpdate(Registry& registry, float dt)
     {
         if (steeringWanderComponent.isActif)
         {
-            registry.view<NameComponent, WanderZoneComponent, Transform2D, Collider2D>([&](Entity i, NameComponent& nameComponent, WanderZoneComponent& wanderZoneComponent, Transform2D& transform2D, Collider2D& collider2D)
+            std::unordered_map<std::string, Entity>::iterator found = WanderZoneComponent::zones.find(steeringWanderComponent.nameZone);
+            if (found != WanderZoneComponent::zones.end())
             {
-                if (nameComponent.name == steeringWanderComponent.nameZone)
+                const Collider2D& collider2D = registry.getComponent<Collider2D>(found->second);
+                const Transform2D& transform2D = registry.getComponent<Transform2D>(found->second);
+                if (steeringSeekComponent.isActif)
                 {
-                    if (steeringSeekComponent.isActif)
+                    if (steeringWanderComponent.lockable)
                     {
-                        if (steeringWanderComponent.lockable)
+                        if (!pointInShape(steeringSeekComponent.positionCible, collider2D, transform2D))
                         {
-                            if (pointInShape(steeringSeekComponent.positionCible, collider2D, transform2D))
-                            {
-                                steeringSeekComponent.positionCible = randompointInShape(collider2D,transform2D);
-                            }
+                            steeringSeekComponent.positionCible = randompointInShape(collider2D,transform2D);
                         }
                     }
-                    else
-                    {
-                        steeringSeekComponent.isActif = true;
-                        steeringSeekComponent.positionCible = randompointInShape(collider2D,transform2D); // emplacement aléatoire dans se collideur
-                    }
-                };
-            });
+                }
+                else
+                {
+                    steeringSeekComponent.isActif = true;
+                    steeringSeekComponent.positionCible = randompointInShape(collider2D,transform2D); // emplacement aléatoire dans se collideur
+                }
+            }
         }
     });
 }

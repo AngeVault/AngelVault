@@ -47,6 +47,7 @@ void SteeringSeekSystem::onUpdate(Registry& registry, float dt)
 
                     steeringCoponent.direction.x = pos.x;
                     steeringCoponent.direction.y = pos.y;
+                    if (norme < 10.f) steeringSeekComponent.isActif = false;
                 }
             }else
             {

@@ -10,7 +10,7 @@
 class SteeringWanderSystem : public ISystem
 {
 public:
-    SteeringWanderSystem(){priority = 4;};
+    SteeringWanderSystem(){priority = 7;};
     void onStart(Registry& registry) override;
     void onUpdate(Registry& registry, float dt) override;
 private:
