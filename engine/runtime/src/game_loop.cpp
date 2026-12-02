@@ -7,6 +7,8 @@
 #include "systems/steering_system.h"
 #include "systems/steeringSeek_system.h"
 #include "systems/steeringFlee_system.h"
+#include "systems/steeringWander_system.h"
+#include "systems/wanderZone_system.h"
 #include "system/UI.h"
 #include "system/dialog_system.h"
 #include "systems/sprite_animation_system.h"
@@ -43,9 +45,11 @@ void Game::init() {
     m_systems.addSystem<DayNightSystem>(m_scene);   // composant DayNightCycle : heure + teinte de l'écran
     m_systems.addSystem<RenderCollisionSystem>(m_scene);
     m_systems.addSystem<ForceDebugSystem>(m_scene);
+    m_systems.addSystem<WanderZoneSystem>();
     m_systems.addSystem<SteeringSystem>();
     m_systems.addSystem<SteeringSeekSystem>();
     m_systems.addSystem<SteeringFleeSystem>();
+    m_systems.addSystem<SteeringWanderSystem>();
     m_systems.addSystem<SystemUI>(m_scene, *this, *m_window);   // boutons et texte (UIButton + UIText)
     // Systèmes de jeu du projet (REGISTER_SYSTEM, dossier systems/ du projet)
     for (const GameSystemInfo& info : GameSystemRegistry::get().all()) m_systems.add(info.create(*this, m_scene));

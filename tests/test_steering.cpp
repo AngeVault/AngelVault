@@ -8,6 +8,15 @@
 #include "components/steering_component.h"
 #include "components/steeringFlee_component.h"
 #include "components/steeringSeek_component.h"
+#include "components/wanderZone_component.h"
+#include "../../physics2d/include/components/collider2d.h"
+#include "../../core/include/components/name.h"
+
+#include "systems/steeringWander_system.h"
+#include "systems/steering_system.h"
+#include "systems/steeringSeek_system.h"
+#include "systems/steeringFlee_system.h"
+#include "systems/wanderZone_system.h"
 
 static int g_failures = 0;
 #define CHECK(cond) do { if (!(cond)) { std::printf("ECHEC ligne %d : %s\n", __LINE__, #cond); ++g_failures; } } while (0)
@@ -16,6 +25,7 @@ static Entity makeSteering(Registry& r, sf::Vector2f pos = {}) {
     const Entity e = r.createEntity();
     r.addComponent<Transform2D>(e).setPosition(pos);
     r.addComponent<SteeringComponent>(e);
+    r.addComponent<Collider2D>(e);
     return e;
 }
 
@@ -25,5 +35,20 @@ int main()
     Registry r;
     const Entity mob = makeSteering(r, sf::Vector2f(0, 0));
     const Entity player = makeSteering(r,sf::Vector2f(100, 100));
-    CHECK(r.getComponent<Transform2D>(mob).getPosition(), == sf::Vector2f(0, 0));
+    const Entity zoneTest = makeSteering(r, sf::Vector2f(50, 50));
+    CHECK(r.getComponent<Transform2D>(mob).getPosition() == sf::Vector2f(0, 0));
+    SteeringSystem steering;
+    SteeringSeekSystem steeringSeek;
+    WanderZoneSystem wanderZone;
+    r.addComponent<WanderZoneComponent>(zoneTest);
+    r.addComponent<NameComponent>(zoneTest).name = " test ";
+    r.addComponent<SteeringSeekComponent>(mob);
+    r.getComponent<SteeringSeekComponent>(mob).positionCible = r.getComponent<Transform2D>(player).getPosition();
+    steering.onUpdate(r, 0.5f);
+    steeringSeek.onUpdate(r,0.5f);
+    CHECK(static_cast<int>( atan2f(r.getComponent<SteeringComponent>(mob).direction.y, r.getComponent<SteeringComponent>(mob).direction.x )* (180.f/3.14156f)) == 45);
+    wanderZone.onUpdate(r, 0.5f);
+    CHECK(WanderZoneComponent::zones.size() == 1);
+    CHECK(WanderZoneComponent::zones.at(" test ") == zoneTest);
+
 }
