@@ -20,7 +20,6 @@ SystemUI::SystemUI(sf::RenderTarget& renderTarget, Game& game, sf::RenderWindow&
 {
     m_text->setCharacterSize(50);
     priority = 13;
-    // collision.onCollision = [this](const CollisionInfo& info) { onTrigger(m_game.registry(), info); };
 }
 
 

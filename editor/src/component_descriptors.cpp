@@ -474,6 +474,7 @@ std::vector<ComponentDesc> build() {
         d.fields = [](Registry& r, Entity e) {
             std::vector<FieldDesc> f;
             f.push_back(intRef<Geometry>(r, e, QObject::tr("Calque"), [](Geometry& g) -> int& { return g.layer; }));
+            f.push_back(boolRef<Geometry>(r, e, QObject::tr("afiché en HUD"), [](Geometry& g) -> bool& { return g.isHUD; }));
             Geometry& geo = r.getComponent<Geometry>(e);
 
             // Forme : liste déroulante (même ordre que le std::variant Geometry::GeoData)

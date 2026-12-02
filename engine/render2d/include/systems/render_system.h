@@ -75,11 +75,15 @@ public:
             m_drawList.push_back({ YSortQueue::kEntityLayer, item.y, nullptr, sf::Transform::Identity, &item.sprite });
 
         std::stable_sort(m_drawList.begin(), m_drawList.end(), [](const Entry& a, const Entry& b) {
-            return a.layer != b.layer ? a.layer < b.layer : a.y < b.y;
+            return (a.layer != b.layer ? a.layer < b.layer : a.y < b.y)&&!(a.geo!=nullptr && a.geo->isHUD);
         });
 
         for (const Entry& entry : m_drawList) {
             if (entry.tile) { m_target.draw(*entry.tile); continue; }
+       if (entry.geo->isHUD) {
+                sf::View worldView = m_target.getDefaultView();
+                m_target.setView(worldView);
+            }
             std::visit([&](const auto& d) { drawShape(d, entry.transform); }, entry.geo->data);
         }
         for (const auto& overlay : queue.overlays) overlay();
@@ -113,6 +117,7 @@ private:
     }
 
     void drawShape(const Geometry::BoxData& d, const sf::Transform& tf) {
+
         m_rect.setSize(d.halfSize * 2.f);
         m_rect.setOrigin(d.halfSize);
         applyStyle(m_rect, d.style);
