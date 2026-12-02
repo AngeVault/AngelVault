@@ -4,7 +4,9 @@
 #include "components/camera_bounds.h"
 #include "components/collider2d.h"
 #include "components/geometry.h"
+#include "components/UIText.h"
 #include "components/transform2d.h"
+#include "systems/camera_system.h"
 #include "systems/render_system.h"
 #include "systems/tilemap_render_system.h"
 #include "brush_footprint.h"
@@ -18,8 +20,10 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <SFML/Graphics/Sprite.hpp>
+#include <SFML/Graphics/Text.hpp>
 
 #include <algorithm>
+#include <filesystem>
 #include <cmath>
 #include <queue>
 
@@ -139,6 +143,7 @@ void TilemapView::frame(sf::RenderWindow& target) {
     m_tilemapRenderer->onUpdate(m_ctx.scene(), dt);   // toutes les entités Tilemap (aucune = pas de carte)
     if (m_showGrid) drawGrid(target);
     m_entityRenderer->onUpdate(m_ctx.scene(), dt);
+    drawTexts(target);
     drawColliders(target);
     drawCameras(target);
     drawSelection(target);
@@ -164,6 +169,40 @@ void TilemapView::drawGrid(sf::RenderTarget& target) {
     for (int x = 0; x <= map->width(); ++x) { lines.append({ vertex(x, 0), c }); lines.append({ vertex(x, map->height()), c }); }
     for (int y = 0; y <= map->height(); ++y) { lines.append({ vertex(0, y), c }); lines.append({ vertex(map->width(), y), c }); }
     target.draw(lines);
+}
+
+void TilemapView::setFont(const std::string& path) {
+    m_font.reset();
+    if (path.empty()) return;
+    sf::Font font;
+    if (font.openFromFile(std::filesystem::path(std::u8string(path.begin(), path.end())))) m_font = std::move(font);
+}
+
+void TilemapView::drawTexts(sf::RenderTarget& target) {
+    if (!m_font) return;
+    Registry& reg = m_ctx.scene();
+    const Entity cam = CameraSystem::activeCamera(reg);
+    sf::Text text(*m_font, "", 50);
+    reg.view<UIText, Transform2D>([&](Entity, UIText& ui, Transform2D& t) {
+        text.setString(sf::String::fromUtf8(ui.text.begin(), ui.text.end()));
+        if (ui.isHUD) {
+            if (cam == NULL_ENTITY) return;
+            const Camera2d& c = reg.getComponent<Camera2d>(cam);
+            const float zoom = c.zoom > 0.f ? c.zoom : 1.f;
+            sf::Transform m;
+            m.translate(reg.getComponent<Transform2D>(cam).getPosition());
+            m.rotate(sf::degrees(c.rotation));
+            m.scale({ 1.f / zoom, 1.f / zoom });
+            m.translate(-sf::Vector2f(m_ctx.gameScreenSize()) / 2.f);
+            Transform2D local = t;
+            local.setPosition(t.getPosition() + ui.offset);
+            target.draw(text, m * local.getLocalMatrix());
+            return;
+        }
+        Transform2D local = t;
+        local.setPosition(t.getPosition() + ui.offset - sf::Vector2f{ text.getGlobalBounds().size.x / 2.f, 0.f });
+        target.draw(text, local.getLocalMatrix());
+    });
 }
 
 // Cadre de ce que voit chaque caméra du jeu (entité avec Camera2d) + petite icône à sa position
@@ -242,6 +281,20 @@ const sf::Color kGizmoX(235, 75, 75);
 const sf::Color kGizmoY(95, 205, 95);
 const sf::Color kGizmoFree(90, 160, 255, 150);
 const sf::Color kGizmoHot(255, 215, 60);
+constexpr float kGizmoRing = 100.f;   // rayon de l'anneau de rotation
+constexpr float kGizmoRingGrab = 6.f;
+constexpr float kRotateSnap = 15.f;
+const sf::Color kGizmoRot(110, 175, 255);
+
+// angle de `d` autour de l'origine, en degrés (y vers le bas : sens horaire à l'écran)
+float angleOf(sf::Vector2f d) { return std::atan2(d.y, d.x) * 180.f / 3.14159265f; }
+
+float wrapDegrees(float a) { return std::remainder(a, 360.f); }
+
+sf::Vector2f onCircle(sf::Vector2f o, float radius, float degrees) {
+    const float r = degrees * 3.14159265f / 180.f;
+    return o + sf::Vector2f{ std::cos(r), std::sin(r) } * radius;
+}
 }
 
 TilemapView::GizmoHandle TilemapView::gizmoHandleAt(sf::Vector2f world) const {
@@ -255,6 +308,7 @@ TilemapView::GizmoHandle TilemapView::gizmoHandleAt(sf::Vector2f world) const {
     if (std::abs(d.x) <= kGizmoBox && std::abs(d.y) <= kGizmoBox) return GizmoHandle::Free;
     if (std::abs(d.y) <= kGizmoGrab && d.x > kGizmoBox && d.x <= kGizmoLength + kGizmoHead) return GizmoHandle::X;
     if (std::abs(d.x) <= kGizmoGrab && d.y > kGizmoBox && d.y <= kGizmoLength + kGizmoHead) return GizmoHandle::Y;
+    if (std::abs(std::hypot(d.x, d.y) - kGizmoRing) <= kGizmoRingGrab) return GizmoHandle::Rotate;
     return GizmoHandle::None;
 }
 
@@ -273,6 +327,7 @@ void TilemapView::drawGizmo(sf::RenderTarget& target) {
     }
 
     const GizmoHandle hot = (m_dragHandle != GizmoHandle::None) ? m_dragHandle : m_hoverHandle;
+    drawRotateRing(target, o, hot == GizmoHandle::Rotate, reg.getComponent<Transform2D>(e).getRotation().asDegrees());
 
     // dir : (1,0) pour X, (0,1) pour Y (l'axe Y du monde descend, comme dans SFML)
     auto arrow = [&](sf::Vector2f dir, sf::Color color) {
@@ -302,6 +357,39 @@ void TilemapView::drawGizmo(sf::RenderTarget& target) {
     box.setOutlineThickness(1.f * px);
     box.setOutlineColor(hot == GizmoHandle::Free ? kGizmoHot : sf::Color(90, 160, 255));
     target.draw(box);
+}
+
+void TilemapView::drawRotateRing(sf::RenderTarget& target, sf::Vector2f o, bool hot, float rotation) {
+    const float px = 1.f / m_camera.zoom;
+    const float radius = kGizmoRing * px;
+    const sf::Color color = hot ? kGizmoHot : kGizmoRot;
+
+    // pendant le glisser : part balayée depuis le clic
+    if (m_dragHandle == GizmoHandle::Rotate && m_rotateDelta != 0.f) {
+        const float sweep = std::clamp(m_rotateDelta, -360.f, 360.f);
+        const int steps = std::max(2, int(std::abs(sweep) / 4.f));
+        sf::VertexArray pie(sf::PrimitiveType::TriangleFan);
+        pie.append({ o, sf::Color(255, 215, 60, 60) });
+        for (int i = 0; i <= steps; ++i) pie.append({ onCircle(o, radius, m_rotateGrab + sweep * float(i) / steps), sf::Color(255, 215, 60, 60) });
+        target.draw(pie);
+    }
+
+    constexpr int kSegments = 72;
+    const float w = (hot ? 2.f : 1.25f) * px;
+    sf::VertexArray ring(sf::PrimitiveType::TriangleStrip);
+    for (int i = 0; i <= kSegments; ++i) {
+        const float a = 360.f * float(i) / kSegments;
+        ring.append({ onCircle(o, radius - w, a), color });
+        ring.append({ onCircle(o, radius + w, a), color });
+    }
+    target.draw(ring);
+
+    // repère de l'orientation actuelle de l'entité
+    sf::CircleShape knob(4.5f * px);
+    knob.setOrigin({ 4.5f * px, 4.5f * px });
+    knob.setPosition(onCircle(o, radius, rotation));
+    knob.setFillColor(color);
+    target.draw(knob);
 }
 
 void TilemapView::drawBrush(sf::RenderTarget& target) {
@@ -761,6 +849,12 @@ void TilemapView::mousePressEvent(QMouseEvent* e) {
                 m_dragHandle = handle;
                 m_dragStart = m_ctx.scene().getComponent<Transform2D>(hit).getPosition();
                 m_dragOffset = m_dragStart - world;
+                if (handle == GizmoHandle::Rotate) {
+                    m_rotateStart = m_ctx.scene().getComponent<Transform2D>(hit).getRotation().asDegrees();
+                    m_rotateGrab = m_rotateLast = angleOf(world - m_dragStart);
+                    m_rotateDelta = 0.f;
+                    setCursor(Qt::ClosedHandCursor);
+                }
             }
         } else if (m_ctx.tool() == EditorTool::Resize) {
             // Une poignée de la sélection, sinon on sélectionne ce qui est sous la souris
@@ -825,11 +919,20 @@ void TilemapView::mouseMoveEvent(QMouseEvent* e) {
         if (h != m_hoverHandle) {
             m_hoverHandle = h;
             if (h == GizmoHandle::None) updateCursor();
-            else setCursor(h == GizmoHandle::X ? Qt::SizeHorCursor : h == GizmoHandle::Y ? Qt::SizeVerCursor : Qt::SizeAllCursor);
+            else setCursor(h == GizmoHandle::X ? Qt::SizeHorCursor : h == GizmoHandle::Y ? Qt::SizeVerCursor : h == GizmoHandle::Rotate ? Qt::OpenHandCursor : Qt::SizeAllCursor);
         }
     }
 
-    if (m_ctx.isValid(m_dragEntity) && (e->buttons() & Qt::LeftButton)) {
+    if (m_ctx.isValid(m_dragEntity) && (e->buttons() & Qt::LeftButton) && m_dragHandle == GizmoHandle::Rotate) {
+        const float now = angleOf(toWorld(e->position()) - m_dragStart);
+        m_rotateDelta += wrapDegrees(now - m_rotateLast);   // cumulé : un tour complet ne repart pas à zéro
+        m_rotateLast = now;
+        float angle = m_rotateStart + m_rotateDelta;
+        if (e->modifiers() & Qt::ControlModifier) angle = std::round(angle / kRotateSnap) * kRotateSnap;
+        m_ctx.scene().getComponent<Transform2D>(m_dragEntity).setRotation(sf::degrees(wrapDegrees(angle)));
+        m_ctx.notifyEntityModified(m_dragEntity, this);
+        emit statusText(tr("%1°").arg(double(wrapDegrees(angle)), 0, 'f', 1));
+    } else if (m_ctx.isValid(m_dragEntity) && (e->buttons() & Qt::LeftButton)) {
         sf::Vector2f pos = toWorld(e->position()) + m_dragOffset;
         if (e->modifiers() & Qt::ControlModifier) {   // Ctrl : aligner sur la demi-case
             const float step = snapStep();

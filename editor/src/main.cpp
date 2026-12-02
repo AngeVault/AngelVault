@@ -11,6 +11,7 @@
 #include "input_settings_dialog.h"
 #include "game_settings_dialog.h"
 #include "scene_toolbar.h"
+#include "panels/component_library_panel.h"
 #include "panels/console_panel.h"
 #include "panels/hierarchy_panel.h"
 #include "panels/inspector_panel.h"
@@ -242,6 +243,10 @@ int main(int argc, char** argv) {
     QObject::connect(&ctx, &EditorContext::undoStateChanged, undoAction, syncUndo);
     syncUndo();
     edit->addSeparator();
+    QObject::connect(addAction(edit, "Couper", QKeySequence::Cut), &QAction::triggered, &ctx, &EditorContext::cutSelection);
+    QObject::connect(addAction(edit, "Copier", QKeySequence::Copy), &QAction::triggered, &ctx, &EditorContext::copySelection);
+    QObject::connect(addAction(edit, "Coller", QKeySequence::Paste), &QAction::triggered, &ctx, &EditorContext::paste);
+    edit->addSeparator();
     addAction(edit, "Préférences...", QKeySequence(Qt::CTRL | Qt::Key_Comma));
     QAction* inputSettings = addAction(edit, "Input Manager...");   // actions d'entrée du projet (assets/input.cfg)
     QAction* gameSettings = addAction(edit, "Paramètres du jeu...");   // assets/settings.cfg du projet
@@ -340,6 +345,9 @@ int main(int argc, char** argv) {
     ads::CDockWidget* inspectorDock = makeDock(docks, "Inspector", "dockInspector", new InspectorPanel(ctx));
     ads::CDockWidget* projectDock   = makeDock(docks, "Project", "dockProject", projectPanel);
     ads::CDockWidget* consoleDock   = makeDock(docks, "Console", "dockConsole", new ConsolePanel);
+    auto* libraryPanel = new ComponentLibraryPanel(ctx);
+    ads::CDockWidget* libraryDock   = makeDock(docks, "Composants", "dockComponents", libraryPanel);
+    QObject::connect(libraryPanel, &ComponentLibraryPanel::createCodeRequested, projectPanel, &ProjectPanel::createCode);
     ads::CDockWidget* paletteDock   = makeDock(docks, "Tile Palette", "dockTilePalette", palettePanel);
     window.addActions(palettePanel->toolActions());   // V / B / E / G / I et taille du pinceau partout dans la fenêtre
 
@@ -349,10 +357,11 @@ int main(int argc, char** argv) {
     docks->addDockWidget(ads::RightDockWidgetArea, inspectorDock);
     ads::CDockAreaWidget* bottomArea = docks->addDockWidget(ads::BottomDockWidgetArea, projectDock, sceneArea);
     docks->addDockWidgetTabToArea(consoleDock, bottomArea);
+    docks->addDockWidgetTabToArea(libraryDock, bottomArea);
     projectDock->setAsCurrentTab();
 
     // Affichage > Fenêtres : une case à cocher par panneau
-    const QList<ads::CDockWidget*> panels = { hierarchyDock, inspectorDock, projectDock, consoleDock, paletteDock };
+    const QList<ads::CDockWidget*> panels = { hierarchyDock, inspectorDock, projectDock, consoleDock, paletteDock, libraryDock };
     for (int i = 0; i < panels.size(); ++i) {
         QAction* toggle = panels[i]->toggleViewAction();
         toggle->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key(Qt::Key_1 + i)));
@@ -369,7 +378,7 @@ int main(int argc, char** argv) {
     QAction* resetLayout = windowsMenu->addAction("Réinitialiser la disposition");
 
     // Mémorise la disposition (après l'affichage, quand les tailles sont connues)
-    constexpr int kLayoutVersion = 6;   // 6 : scène et game en docks (plus de widget central)
+    constexpr int kLayoutVersion = 7;   // 7 : dock composants
     QByteArray defaultLayout;
     QTimer::singleShot(0, &window, [&] {
         // Tailles de départ : le séparateur qui contient `area` dans ce sens (si le nombre de parts correspond)
@@ -443,6 +452,20 @@ int main(int argc, char** argv) {
         if (!ctx.hasProject()) return projectDir() + "/assets/settings.cfg";
         return QString::fromStdString(ctx.project().resolve(ctx.project().settingsPath));
     };
+    auto applySceneFont = [&](const GameSettings& settings) {
+        if (settings.font.empty()) { tilemapView->setFont({}); return; }
+        QString path = QString::fromStdString(settings.font);
+        if (QFileInfo(path).isRelative()) path = (ctx.hasProject() ? ctx.projectDir() : projectDir()) + "/" + path;
+        tilemapView->setFont(QDir::cleanPath(path).toUtf8().toStdString());
+    };
+    auto reloadSceneFont = [&] {
+        GameSettings settings;
+        if (QFile f(settingsPath()); f.open(QIODevice::ReadOnly)) settings.loadFromString(f.readAll().toStdString());
+        applySceneFont(settings);
+    };
+    reloadSceneFont();
+    QObject::connect(&ctx, &EditorContext::documentChanged, tilemapView, reloadSceneFont);
+
     // Édition > Paramètres du jeu... : non modale, le jeu lancé suit les curseurs en direct
     QPointer<GameSettingsDialog> settingsDialog;
     QObject::connect(gameSettings, &QAction::triggered, [&] {
@@ -451,6 +474,7 @@ int main(int argc, char** argv) {
             settingsDialog->setAttribute(Qt::WA_DeleteOnClose);
             QObject::connect(settingsDialog, &GameSettingsDialog::saved, [&](const GameSettings& settings) {
                 if (gameView) gameView->applySettings(settings);
+                applySceneFont(settings);
             });
         }
         settingsDialog->show();

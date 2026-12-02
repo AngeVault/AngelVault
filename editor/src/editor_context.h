@@ -150,6 +150,9 @@ public:
     // --- Comportements (Script) et prefabs : glisser-déposer ---
     bool addBehavior(Entity e, const std::string& name);    // ajoute au Script de l'entité (créé si besoin)
     void removeBehavior(Entity e, std::size_t index);       // retire le Script s'il devient vide
+    // carte du panneau composants : "component:<nom>" ou "behavior:<nom>"
+    bool addComponent(Entity e, const QString& key);
+    bool hasComponent(Entity e, const QString& key);
     // Fichiers déposés (panneau Project ou explorateur) :
     //   .prefab   -> une instance (à `position` si donnée, sinon là où le prefab a été créé)
     //   .h / .hpp -> les comportements déclarés dedans (REGISTER_BEHAVIOR) sont ajoutés à `target`
@@ -159,6 +162,11 @@ public:
     std::vector<Entity> instantiatePrefab(const QString& path, std::optional<sf::Vector2f> position, QString* error = nullptr);
     bool createPrefab(Entity root, const QString& path, QString* error = nullptr);   // root + caméras qui la suivent
     QString defaultPrefabPath(Entity root, const QString& dir = {});   // <dir ou projet/prefabs>/<Nom>.prefab, unique
+
+    // --- Presse-papiers (Ctrl+C / Ctrl+X / Ctrl+V) : l'entité sélectionnée, au format prefab ---
+    bool copySelection();
+    bool cutSelection();
+    std::vector<Entity> paste();   // chaque collage se décale d'une case pour ne pas cacher l'original
 
     // Glisser des entités d'un panneau à l'autre (Hierarchy -> Project = créer un prefab)
     static constexpr const char* kEntityMimeType = "application/x-angevault-entities";
@@ -251,6 +259,7 @@ private:
     TileMapData* mapOf(Entity tilemap);
     void layersEdited(TileMapData& map);
     void refreshActiveTilemap();   // émet tilemapChanged si la tilemap active change
+    int m_pasteCount = 0;   // collages depuis la dernière copie
     int m_brushSize = 1;
     BrushShape m_brushShape = BrushShape::Square;
     ResizeTarget m_resizeTarget = ResizeTarget::Both;

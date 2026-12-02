@@ -89,14 +89,22 @@ void CameraSystem::onUpdate(Registry& registry, float dt)
         });
 }
 
+static sf::FloatRect imageRect(sf::Vector2u window, sf::Vector2u image)
+{
+    if (window.x == 0 || window.y == 0 || window == image) return { { 0.f, 0.f }, sf::Vector2f(image) };
+    const sf::FloatRect lb = CameraSystem::letterbox(window, image);
+    const sf::Vector2f w(window);
+    return { { lb.position.x * w.x, lb.position.y * w.y }, { lb.size.x * w.x, lb.size.y * w.y } };
+}
+
 sf::Vector2f CameraSystem::screenToWorld(sf::Vector2i pixel)
 {
     // comme sf::RenderTarget::mapPixelToCoords, avec la dernière vue
     const sf::FloatRect vp = s_view.getViewport();
-    const sf::Vector2f size(s_targetSize);
-    if (size.x <= 0.f || size.y <= 0.f) return sf::Vector2f(pixel);
-    const sf::Vector2f origin{ vp.position.x * size.x, vp.position.y * size.y };
-    const sf::Vector2f extent{ vp.size.x * size.x, vp.size.y * size.y };
+    if (s_targetSize.x == 0 || s_targetSize.y == 0) return sf::Vector2f(pixel);
+    const sf::FloatRect image = imageRect(s_windowSize, s_targetSize);
+    const sf::Vector2f origin{ image.position.x + vp.position.x * image.size.x, image.position.y + vp.position.y * image.size.y };
+    const sf::Vector2f extent{ vp.size.x * image.size.x, vp.size.y * image.size.y };
     const sf::Vector2f ndc{
         -1.f + 2.f * (static_cast<float>(pixel.x) - origin.x) / extent.x,
          1.f - 2.f * (static_cast<float>(pixel.y) - origin.y) / extent.y };
@@ -106,11 +114,12 @@ sf::Vector2f CameraSystem::screenToWorld(sf::Vector2i pixel)
 sf::Vector2i CameraSystem::worldToScreen(sf::Vector2f point)
 {
     const sf::FloatRect vp = s_view.getViewport();
-    const sf::Vector2f size(s_targetSize);
+    const sf::FloatRect image = imageRect(s_windowSize, s_targetSize);
+    const sf::Vector2f size = image.size;
     const sf::Vector2f ndc = s_view.getTransform().transformPoint(point);
     return {
-        static_cast<int>(std::lround((ndc.x + 1.f) / 2.f * vp.size.x * size.x + vp.position.x * size.x)),
-        static_cast<int>(std::lround((-ndc.y + 1.f) / 2.f * vp.size.y * size.y + vp.position.y * size.y)) };
+        static_cast<int>(std::lround(image.position.x + (ndc.x + 1.f) / 2.f * vp.size.x * size.x + vp.position.x * size.x)),
+        static_cast<int>(std::lround(image.position.y + (-ndc.y + 1.f) / 2.f * vp.size.y * size.y + vp.position.y * size.y)) };
 }
 
 sf::FloatRect CameraSystem::letterbox(sf::Vector2u window, sf::Vector2u reference)
