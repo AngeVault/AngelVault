@@ -7,6 +7,7 @@
 #include "systems/camera_shake_system.h"
 #include "systems/camera_system.h"
 
+
 inline void registerCameraSystems(SystemManager& systems, sf::RenderTarget& target) {
     systems.addSystem<CameraControlSystem>();
     systems.addSystem<CameraFollowSystem>();

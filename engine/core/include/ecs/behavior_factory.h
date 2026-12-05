@@ -22,10 +22,7 @@ class BehaviorFactory {
 public:
     using Creator = std::function<std::unique_ptr<IBehavior>()>;
 
-    static BehaviorFactory& get() {
-        static BehaviorFactory instance;
-        return instance;
-    }
+    static BehaviorFactory& get();
 
     template<typename T>
     bool add(const std::string& name, const std::string& sourceFile = {}) {

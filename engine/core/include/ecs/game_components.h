@@ -39,11 +39,7 @@ struct GameComponentInfo {
 
 class GameComponentRegistry {
 public:
-    static GameComponentRegistry& get() {
-        static GameComponentRegistry instance;
-        return instance;
-    }
-
+    static GameComponentRegistry& get();
     template<typename T>
     bool add(const std::string& name, const std::string& file) {
         GameComponentInfo info;

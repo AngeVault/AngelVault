@@ -6,6 +6,11 @@
 #include <climits>
 #include <cmath>
 
+sf::Vector2u CameraSystem::s_referenceSize{ 0u, 0u };
+sf::View CameraSystem::s_view;
+sf::Vector2u CameraSystem::s_targetSize{ 0u, 0u };
+sf::Vector2u CameraSystem::s_windowSize{ 0u, 0u };
+
 sf::Vector2u CameraSystem::screenSize(const sf::RenderTarget& target)
 {
     const bool reference = s_referenceSize.x > 0 && s_referenceSize.y > 0;
@@ -134,3 +139,9 @@ sf::FloatRect CameraSystem::letterbox(sf::Vector2u window, sf::Vector2u referenc
     const float h = windowRatio / referenceRatio;   // plus haute : bandes en haut et en bas
     return { { 0.f, (1.f - h) * 0.5f }, { 1.f, h } };
 }
+
+
+void CameraSystem::setReferenceSize(sf::Vector2u size) { s_referenceSize = size; }
+void CameraSystem::setWindowSize(sf::Vector2u size) { s_windowSize = size; }
+sf::Vector2u CameraSystem::referenceSize() { return s_referenceSize; }
+const sf::View& CameraSystem::currentView() { return s_view; }
