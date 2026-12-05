@@ -1,3 +1,8 @@
+add_library(av_engine SHARED) # creer a lib en .so 
+set_target_properties(av_engine PROPERTIES OUTPUT_NAME AngeVault WINDOWS_EXPORT_ALL_SYMBOLS ON) # nom de la lib AngeVault et on a accet avec la lib au fonction 
+add_library(AngeVault::Engine ALIAS av_engine)
+
+
 # Un module = un dossier = une cible AngeVault::<Nom>. Les dépendances sont dans chaque CMakeLists.
 add_subdirectory(core)        # ECS, composants de base, scripts
 add_subdirectory(physics2d)   # collisions, corps rigides
@@ -14,8 +19,7 @@ add_subdirectory(ui)          # ui de nat
 # Modules prévus, pas encore créés (un README par dossier) :
 #   assets  animation  audio  ui
 
-add_library(av_engine INTERFACE)
-add_library(AngeVault::Engine ALIAS av_engine)
-target_link_libraries(av_engine INTERFACE
-    AngeVault::Core AngeVault::Physics2D AngeVault::Particles AngeVault::Tilemap
-    AngeVault::Render2D AngeVault::Runtime AngeVault::Input AngeVault::Scene AngeVault::Gameplay AngeVault::Ui AngeVault::Ai)
+# target_link_libraries(av_engine INTERFACE
+#    AngeVault::Core AngeVault::Physics2D AngeVault::Particles AngeVault::Tilemap
+#     AngeVault::Render2D AngeVault::Runtime AngeVault::Input AngeVault::Scene AngeVault::Gameplay AngeVault::Ui AngeVault::Ai)
+
