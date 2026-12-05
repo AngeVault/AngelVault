@@ -139,6 +139,10 @@ auto addLink = [](QMenu* menu, const QString& text, const QString& url) {
 };
 
 int main(int argc, char** argv) {
+#ifdef __linux__
+    // sfml ne s'intègre que dans une fenêtre x11, donc xwayland sous wayland
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QApplication app(argc, argv);
     LogCapture::instance().install();                   // std::cout / std::cerr / sf::err() -> panneau Console

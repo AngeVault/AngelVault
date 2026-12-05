@@ -19,4 +19,3 @@ add_library(AngeVault::Engine ALIAS av_engine)
 target_link_libraries(av_engine INTERFACE
     AngeVault::Core AngeVault::Physics2D AngeVault::Particles AngeVault::Tilemap
     AngeVault::Render2D AngeVault::Runtime AngeVault::Input AngeVault::Scene AngeVault::Gameplay AngeVault::Ui AngeVault::Ai)
-
