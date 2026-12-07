@@ -9,6 +9,7 @@
 #include "components/steeringFlee_component.h"
 #include "components/transform2d.h"
 #include "components/rigid_body2d.h"
+#include "components/name.h"
 #include <iostream>
 
 // Système de jeu « ennemy_system » : ajouté automatiquement au jeu après compilation.

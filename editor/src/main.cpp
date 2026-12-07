@@ -18,7 +18,6 @@
 #include "panels/inspector_panel.h"
 #include "panels/project_panel.h"
 #include "panels/tile_palette_panel.h"
-#include "rpg_scene.h"
 #include "theme_manager.h"
 #include "tilemap_view.h"
 #include "titleBar.h"
@@ -154,46 +153,15 @@ int main(int argc, char** argv) {
     // Scène éditée : état partagé par tous les panneaux (déclaré avant la fenêtre : il lui survit)
     EditorContext ctx;
 
-    // Rangement de départ dans la Hierarchy (catégories : dossiers de l'éditeur) pour des entités importées.
-    // Une caméra qui suit une entité s'affiche déjà sous elle : seules les caméras libres vont dans « Caméras ».
-    auto defaultCategories = [&ctx] {
-        QString cameras, characters;
-        for (Entity e : ctx.entities()) {
-            Registry& reg = ctx.scene();
-            if (reg.hasComponent<Camera2d>(e)) {
-                if (reg.hasComponent<CameraFollow>(e) && reg.isValid(reg.getComponent<CameraFollow>(e).target)) continue;
-                if (cameras.isEmpty()) cameras = ctx.addCategory("Caméras");
-                ctx.setCategory(e, cameras);
-            } else if (reg.hasComponent<Script>(e)) {
-                if (characters.isEmpty()) characters = ctx.addCategory("Personnages");
-                ctx.setCategory(e, characters);
-            }
-        }
-    };
-
-    // Ouvre un .angproj et sa scène de départ.
-    // Projet RPG sans fichier de scène : on la crée avec les entités de rpg_scene.h (une seule fois).
+    // Ouvre un .angproj et sa scène de départ
     auto openProjectFile = [&](const QString& path, QString* error) -> bool {
         if (!ctx.openProject(path, error)) return false;
-        if (!QFileInfo::exists(ctx.scenePath()) && QFileInfo(path).fileName() == "rpg.angproj") {
-            ctx.importEntities([](Registry& registry) { loadRpgEntities(registry); });
-            defaultCategories();
-            ctx.saveScene();
-        }
         addRecentProject(path);
         return true;
     };
 
     {   // Projet ouvert au démarrage : le dernier ouvert (Fichier > Récents), sinon le RPG
         const QString rpgProject = projectDir() + "/rpg.angproj";
-        if (!QFileInfo::exists(rpgProject)) {   // premier lancement : on crée le fichier projet du RPG
-            Project rpg;
-            rpg.name = "RPG";
-            rpg.window.title = "RPG";
-            rpg.scenes = { rpg.startScene };
-            std::string err;
-            if (!rpg.save(rpgProject.toUtf8().toStdString(), &err)) std::cerr << "[Projet] " << err << std::endl;
-        }
         QStringList candidates = recentProjects();
         candidates.append(rpgProject);
         for (const QString& candidate : candidates) {
@@ -501,7 +469,7 @@ int main(int argc, char** argv) {
     QObject::connect(inputSettings, &QAction::triggered, [&] {
         if (!inputDialog) {
             inputDialog = new InputSettingsDialog(inputPath(),
-                                                  [](InputManager& input) { defaultRpgInput(input); }, &window);
+                                                  [](InputManager& input) { InputManager::defaultInput(input); }, &window);
             inputDialog->setAttribute(Qt::WA_DeleteOnClose);
             // jeu lancé dans l'éditeur : il prend les nouvelles touches tout de suite
             QObject::connect(inputDialog, &InputSettingsDialog::saved, [&] { if (gameView) gameView->reloadInput(); });
@@ -529,7 +497,7 @@ int main(int argc, char** argv) {
         if (gameView && gameView->game()) collect(*gameView->game());
         else if (sf::RenderWindow* target = tilemapView->window()) {
             Game probe(*target);               // un Game vide, juste pour lister ses systèmes
-            registerRpgSystems(probe);
+            GameSystemRegistry::registerSystems(probe);
             collect(probe);
         }
         SystemsDialog dialog(rows, &window);

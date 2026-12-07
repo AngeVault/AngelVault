@@ -14,7 +14,7 @@ foreach(_f ${AV_RPG_GAME_FILES})
 endforeach()
 file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/generated/rpg_game_code.h CONTENT "${_av_game_header}")
 
-# Cible « en-têtes du projet » : rpg_scene.h + rpg_game_code.h (utilisée par rpg ET l'éditeur)
+# Cible « en-têtes du projet » : rpg_game_code.h (utilisée par rpg ET l'éditeur)
 add_library(rpg_project INTERFACE)
 target_include_directories(rpg_project INTERFACE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_link_libraries(rpg_project INTERFACE AngeVault::Engine)

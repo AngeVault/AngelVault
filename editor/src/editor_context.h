@@ -128,7 +128,7 @@ public:
     bool setSystemEnabled(const QString& name, bool enabled, QString* error = nullptr);
     void newScene();                                                         // vide, sans chemin
     std::string sceneSnapshot();   // la scène en JSON : le mode Jouer charge une copie
-    // Remplit une scène neuve avec des entités créées en code (ex. loadRpgEntities de rpg_scene.h)
+    // Remplit une scène neuve avec des entités créées en code
     void importEntities(const std::function<void(Registry&)>& fill);
 
     // --- Annuler / Rétablir (Ctrl+Z / Ctrl+Y) ---

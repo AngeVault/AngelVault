@@ -97,8 +97,8 @@ target_include_directories(AngeVaultEditor PRIVATE src)
 # Dossier montré par le panneau Project : le projet source (assets + scripts), pas la copie dans bin/
 target_compile_definitions(AngeVaultEditor PRIVATE AV_PROJECT_DIR="${CMAKE_SOURCE_DIR}/projects/rpg")
 
-# Projet ouvert dans l'éditeur : le RPG (projects/rpg/rpg_scene.h), joué avec Exécuter > Jouer
-target_link_libraries(AngeVaultEditor PRIVATE rpg_project)   # rpg_scene.h + le code de jeu (rpg_game_code.h)
+# code de jeu du rpg (rpg_game_code.h) compilé dans l'éditeur, en attendant le chargement du module
+target_link_libraries(AngeVaultEditor PRIVATE rpg_project)
 
 # Textures -> bin/assets, à côté de l'exécutable : les tilesets (rangés dans projects/sandbox/assets)
 # puis les assets du RPG

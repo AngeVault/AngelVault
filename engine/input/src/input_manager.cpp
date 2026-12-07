@@ -578,7 +578,7 @@ int InputManager::joystickAxisFromName(const std::string& name) {
     return -1;
 }
 
-static void defaultInput(InputManager& input)
+void InputManager::defaultInput(InputManager& input)
 {
     using Key = sf::Keyboard::Key;
     using Src = InputBinding::Source;
@@ -606,6 +606,8 @@ static void defaultInput(InputManager& input)
 
     auto& interact = input.addAction("interagir", InputAction::Type::Button);
     interact.bindings = { { Src::Key, int(Key::E), 1.f } };
+    auto& inventory = input.addAction("inventaire", InputAction::Type::Button);
+    inventory.bindings = { { Src::Key, int(Key::Tab), 1.f } };
 }
 
 void InputManager::loadInput(InputManager &input, const std::string &path) {

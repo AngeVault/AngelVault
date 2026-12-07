@@ -23,7 +23,7 @@ GameView::GameView(std::string sceneJson, QString inputPath, QString projectDir,
         m_game->applySettings(m_settings);         // post-process
         // Même zone que le cadre bleu de la vue scène, bandes noires si le format diffère du panneau
         CameraSystem::setReferenceSize(screenSize);
-        GameSystemRegistry::registerSystems(*m_game);               // les systèmes sont du code (projects/rpg/rpg_scene.h)
+        GameSystemRegistry::registerSystems(*m_game);   // systèmes du moteur, ceux du jeu sont ajoutés par Game
         m_game->applySystemSettings(m_systemSettings);   // activés / désactivés (.angproj)
         reloadInput();
         SceneMeta meta;                            // les entités viennent de la scène éditée
