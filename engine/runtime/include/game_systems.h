@@ -64,6 +64,9 @@ public:
 
     const std::vector<GameSystemInfo>& all() const { return m_systems; }
 
+    static void registerSystems(Game& game);
+
+
 private:
     std::vector<GameSystemInfo> m_systems;
 };

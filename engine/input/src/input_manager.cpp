@@ -578,6 +578,40 @@ int InputManager::joystickAxisFromName(const std::string& name) {
     return -1;
 }
 
+static void defaultInput(InputManager& input)
+{
+    using Key = sf::Keyboard::Key;
+    using Src = InputBinding::Source;
+    input.clearActions();
+
+    auto& h = input.addAction("Horizontal", InputAction::Type::Axis);
+    h.bindings = { { Src::Key, int(Key::Left), -1.f }, { Src::Key, int(Key::Right), 1.f },
+                   { Src::Key, int(Key::Q), -1.f },    { Src::Key, int(Key::A), -1.f },
+                   { Src::Key, int(Key::D), 1.f },     { Src::JoystickAxis, int(sf::Joystick::Axis::X), 1.f, 0 } };
+    auto& v = input.addAction("Vertical", InputAction::Type::Axis);
+    v.bindings = { { Src::Key, int(Key::Up), -1.f },   { Src::Key, int(Key::Down), 1.f },
+                   { Src::Key, int(Key::Z), -1.f },    { Src::Key, int(Key::W), -1.f },
+                   { Src::Key, int(Key::S), 1.f },     { Src::JoystickAxis, int(sf::Joystick::Axis::Y), 1.f, 0 } };
+
+    auto& zoom = input.addAction("Zoom", InputAction::Type::Axis);
+    zoom.bindings = { { Src::Key, int(Key::Add), 1.f },   { Src::Key, int(Key::Subtract), -1.f },
+                      { Src::Key, int(Key::Equal), 1.f }, { Src::Key, int(Key::Hyphen), -1.f } };
+    auto& wheel = input.addAction("ZoomWheel", InputAction::Type::Axis);
+    wheel.bindings = { { Src::MouseWheel, 0, 1.f } };
+
+    auto& camX = input.addAction("CameraX", InputAction::Type::Axis);
+    camX.bindings = { { Src::Key, int(Key::J), -1.f }, { Src::Key, int(Key::L), 1.f } };
+    auto& camY = input.addAction("CameraY", InputAction::Type::Axis);
+    camY.bindings = { { Src::Key, int(Key::I), -1.f }, { Src::Key, int(Key::K), 1.f } };
+
+    auto& interact = input.addAction("interagir", InputAction::Type::Button);
+    interact.bindings = { { Src::Key, int(Key::E), 1.f } };
+}
+
+void InputManager::loadInput(InputManager &input, const std::string &path) {
+    if (!input.loadFromFile(path)) defaultInput(input);
+}
+
 /**
  * @brief Retourne le gestionnaire d'entrée actif.
  *

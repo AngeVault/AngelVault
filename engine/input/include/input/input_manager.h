@@ -92,6 +92,8 @@ public:
     static std::string joystickAxisName(int axis);
     static int mouseButtonFromName(const std::string& name);         // -1 si inconnu
     static int joystickAxisFromName(const std::string& name);        // -1 si inconnu
+    static void loadInput(InputManager& input, const std::string& path = "assets/input.cfg");
+
 
     // ---- Instance courante (pour la façade Input::) ----------------------------------
     static InputManager* current();

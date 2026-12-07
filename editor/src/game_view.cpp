@@ -2,7 +2,6 @@
 
 #include "game_loop.h"
 #include "qt_sfml_input.h"
-#include "rpg_scene.h"
 #include "scene/scene_io.h"
 #include "scene/tilemaps.h"
 #include "systems/camera_system.h"
@@ -13,17 +12,18 @@
 #include <algorithm>
 #include <iostream>
 
-GameView::GameView(std::string sceneJson, QString inputPath, QString projectDir, MapCopies maps,
-                   std::map<std::string, bool> systems, sf::Vector2u screenSize, QWidget* parent)
-    : SfmlWidget(parent), m_sceneJson(std::move(sceneJson)), m_inputPath(std::move(inputPath)),
-      m_projectDir(std::move(projectDir)), m_maps(std::move(maps)), m_systemSettings(std::move(systems)) {
+#include "game_systems.h"
+
+GameView::GameView(std::string sceneJson, QString inputPath, QString projectDir, MapCopies maps, std::map<std::string, bool> systems, sf::Vector2u screenSize, QWidget* parent)
+    : SfmlWidget(parent), m_sceneJson(std::move(sceneJson)), m_inputPath(std::move(inputPath)), m_projectDir(std::move(projectDir)), m_maps(std::move(maps)), m_systemSettings(std::move(systems))
+{
     onInit = [this, screenSize](sf::RenderWindow& target) {
         m_game = std::make_unique<Game>(target);   // Game dessine dans ce widget, sans fenêtre à lui
         m_game->setAssetDir(m_projectDir.toUtf8().toStdString());
         m_game->applySettings(m_settings);         // post-process
         // Même zone que le cadre bleu de la vue scène, bandes noires si le format diffère du panneau
         CameraSystem::setReferenceSize(screenSize);
-        registerRpgSystems(*m_game);               // les systèmes sont du code (projects/rpg/rpg_scene.h)
+        GameSystemRegistry::registerSystems(*m_game);               // les systèmes sont du code (projects/rpg/rpg_scene.h)
         m_game->applySystemSettings(m_systemSettings);   // activés / désactivés (.angproj)
         reloadInput();
         SceneMeta meta;                            // les entités viennent de la scène éditée
@@ -45,7 +45,7 @@ GameView::GameView(std::string sceneJson, QString inputPath, QString projectDir,
 void GameView::reloadInput() {
     if (!m_game) return;
     // Le fichier du projet (modifié par Édition > Input Manager...), pas la copie faite dans bin/ à la compilation
-    loadRpgInput(m_game->input(), m_inputPath.toUtf8().toStdString());
+    InputManager::loadInput(m_game->input(), m_inputPath.toUtf8().toStdString());
 }
 
 void GameView::applySettings(const GameSettings& settings) {
