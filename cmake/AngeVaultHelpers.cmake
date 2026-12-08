@@ -12,6 +12,38 @@ function(av_module name)
   add_library(AngeVault::${name} ALIAS av_engine)
 endfunction()
 
+# à changer si la façon de charger un module change : l'éditeur refusera les anciens
+set(AV_GAME_MODULE_API 1)
+
+# av_game_module(nom) : code de jeu du dossier courant (components/, behaviors/, systems/, sous-dossiers acceptés)
+#   <nom>_project : en-têtes + <nom>_game_code.h généré qui inclut tout
+#   <nom>_game    : module game.so / game.dll, les REGISTER_* s'enregistrent au chargement
+function(av_game_module name)
+  set(dir ${CMAKE_CURRENT_SOURCE_DIR})
+  set(gen ${CMAKE_CURRENT_BINARY_DIR}/generated)
+  file(GLOB_RECURSE files CONFIGURE_DEPENDS
+       ${dir}/components/*.h ${dir}/components/*.hpp
+       ${dir}/behaviors/*.h ${dir}/behaviors/*.hpp
+       ${dir}/systems/*.h ${dir}/systems/*.hpp)
+  set(header "// généré par cmake depuis ${dir} : ne pas modifier\n#pragma once\n")
+  foreach(f ${files})
+    string(APPEND header "#include \"${f}\"\n")
+  endforeach()
+  file(CONFIGURE OUTPUT ${gen}/${name}_game_code.h CONTENT "${header}")
+  set(AV_NAME ${name})
+  configure_file(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/game_module.cpp.in ${gen}/${name}_game_module.cpp @ONLY)
+
+  add_library(${name}_project INTERFACE)
+  target_include_directories(${name}_project INTERFACE ${dir} ${gen})
+  target_link_libraries(${name}_project INTERFACE AngeVault::Engine)
+
+  # les .h dans les sources : l'ide les rattache à une cible
+  add_library(${name}_game MODULE ${gen}/${name}_game_module.cpp ${files})
+  target_link_libraries(${name}_game PRIVATE ${name}_project)
+  # un dossier par projet : deux projets ne s'écrasent pas leur game.so
+  set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endfunction()
+
 # Copie le dossier assets/ à côté de l'exécutable après chaque build
 function(av_copy_assets target dir)
   # cible toujours lancée : un asset modifié seul est copié même sans recompiler l'exe

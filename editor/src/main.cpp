@@ -21,6 +21,7 @@
 #include "theme_manager.h"
 #include "tilemap_view.h"
 #include "titleBar.h"
+#include "rpg_game_code.h"
 
 #include <QAction>
 #include <QApplication>

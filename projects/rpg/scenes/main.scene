@@ -186,25 +186,7 @@
           "stacks": []
         },
         "Script": {
-          "behaviors": [
-            {
-              "name": "PlayerBehavior",
-              "properties": {
-                "speed": 120.0,
-                "shakeOnJump": 0.4000000059604645,
-                "idleClip": "Idle",
-                "moveClip": "Run",
-                "attackPrefab": "prefab/attacks/slash.prefab",
-                "attackClip": "Attack1",
-                "attackDuration": 0.5,
-                "attackHitTime": 0.20000000298023224,
-                "magicPrefab": "prefab/attacks/fireball.prefab",
-                "magicClip": "Special1",
-                "magicDuration": 0.6000000238418579,
-                "magicHitTime": 0.3499999940395355
-              }
-            }
-          ]
+          "behaviors": []
         }
       }
     },
@@ -389,10 +371,6 @@
         "Pickup": {
           "item": "cle",
           "count": 1
-        },
-        "Spin": {
-          "degreesPerSecond": 90.0,
-          "clockwise": true
         }
       }
     },
