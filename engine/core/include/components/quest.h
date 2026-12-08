@@ -12,6 +12,7 @@ struct QuestObjective {
     std::string quest;
     std::string reward;
     int rewardCount = 1;
+    bool isCompleted = false;
 };
 
 template<>

@@ -1093,7 +1093,16 @@ std::vector<ComponentDesc> build() {
         };
         d.remove = [](Registry& r, Entity e) { r.removeComponent<C>(e); };
         d.fields = [](Registry& r, Entity e) {
-            return std::vector<FieldDesc>{ stringRef<C>(r, e, QObject::tr("Quête"), [](C& c) -> std::string& { return c.quest; }) };
+            std::vector<FieldDesc> f;
+            // Forme : liste déroulante (même ordre que le std::variant Geometry::GeoData)
+            f.push_back({ stringRef<C>(r, e, QObject::tr("Quête"), [](C& c) -> std::string& { return c.quest; }) });
+            FieldDesc shape{ QObject::tr("Type"), FieldKind::Choice };
+            shape.choices = { QObject::tr("objet"), QObject::tr("tué monstre")};
+            shape.get = [&r, e] { return QVariant(int(r.getComponent<Geometry>(e).data.index())); };
+            shape.set = [&r, e](const QVariant& v) { setGeometryShape(r.getComponent<Geometry>(e), v.toInt()); };
+            shape.rebuildOnChange = true;
+            f.push_back(shape);
+            return f;
         };
         list.push_back(d);
     }

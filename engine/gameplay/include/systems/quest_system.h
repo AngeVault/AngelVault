@@ -51,9 +51,9 @@ private:
             const std::string& quest = registry.getComponent<QuestGiver>(target).quest;
             if (state(quest) == State::None) setState(registry, quest, State::Active);
         }
-        if (!registry.hasComponent<QuestObjective>(target)) return;
-        if (registry.hasComponent<Chest>(target) && !registry.getComponent<Chest>(target).opened) return;   // coffre verrouillé
+        if (!registry.hasComponent<QuestObjective>(target)) return; // coffre verrouillé
         const QuestObjective o = registry.getComponent<QuestObjective>(target);
+        if (!o.isCompleted)return;
         if (state(o.quest) != State::Active) return;
         if (!o.reward.empty() && o.rewardCount > 0 && registry.hasComponent<Inventory>(who)) registry.getComponent<Inventory>(who).add(o.reward, o.rewardCount);
         setState(registry, o.quest, State::Done);

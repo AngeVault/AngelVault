@@ -16,6 +16,8 @@
 #include <utility>
 #include <vector>
 
+#include "components/quest.h"
+
 // ouvre un Chest quand on interagit avec et vide son Inventory dans celui de l'Interactor
 class ChestSystem : public ISystem {
 public:
@@ -60,6 +62,8 @@ private:
                 registry.getComponent<Inventory>(who).remove(c.key, 1);
             }
             c.opened = true;
+            if (registry.hasComponent<QuestObjective>(target) )registry.getComponent<QuestObjective>(target).isCompleted = true;
+            if (registry.hasComponent<Chest>(target))registry.getComponent<Chest>(target).opened = true;
             if (c.openTime > 0.f && registry.hasComponent<Transform2D>(target))
                 m_openings.push_back({ target, 0.f, registry.getComponent<Transform2D>(target).getScale() });
             else
