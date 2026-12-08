@@ -30,6 +30,7 @@
 #include "components/steeringFlee_component.h"
 #include "components/steeringWander_component.h"
 #include "components/wanderZone_component.h"
+#include "components/tableau_deplacement.h"
 
 #include <QColor>
 #include <QHash>
@@ -907,6 +908,20 @@ std::vector<ComponentDesc> build() {
     }
 
     // ---------------------------------------------------------------- Steering
+    {
+        ComponentDesc d{ "TableauDeplacement" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<TableauDeplacement>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<TableauDeplacement>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<TableauDeplacement>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(vecRef<TableauDeplacement>(r, e, QObject::tr("Taille"), [](TableauDeplacement& s) -> sf::Vector2f& { return s.m_Taille; } , 0 ));
+            f.push_back(vecRef<TableauDeplacement>(r, e, QObject::tr("TailleTile"), [](TableauDeplacement& s) -> sf::Vector2f& { return s.m_TailleTile; } , 0 ));
+            return f;
+        };
+        list.push_back(d);
+    }
+
     {
     ComponentDesc d{ "wanderZone" };
         d.has = [](Registry& r, Entity e) { return r.hasComponent<WanderZoneComponent>(e); };

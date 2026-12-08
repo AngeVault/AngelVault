@@ -26,6 +26,7 @@
 #include "components/steeringSeek_component.h"
 #include "components/steeringFlee_component.h"
 #include "components/steeringWander_component.h"
+#include "components/tableau_deplacement.h"
 #include "components/UIText.h"
 #include "components/UIButton.h"
 #include "tilemap/tilemap.h"
@@ -338,6 +339,16 @@ void registerBuiltins(SerializerRegistry& reg) {
     [](WanderZoneComponent& s, const Json& j, const LoadContext&){
         s.x = value(j, "x", s.x);
     });
+
+    reg.add<TableauDeplacement>("TableauDeplacement",
+        [](TableauDeplacement& s, const SaveContext&) {
+            return Json{ { "Taille", vec2(s.m_Taille) }, { "TailleTile", vec2(s.m_TailleTile) } };
+        },
+        [](TableauDeplacement& s, const Json& j, const LoadContext&) {
+            s.m_Taille = vec2(j.value("Taille", Json()), s.m_Taille);
+            s.m_TailleTile = vec2(j.value("TailleTile", Json()),s.m_TailleTile);
+        });
+
 
 
     reg.add<SteeringComponent>("Steering",

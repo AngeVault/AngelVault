@@ -25,6 +25,16 @@
         "Tilemap": {
           "file": "maps/montagne.map",
           "visible": true
+        },
+        "TableauDeplacement": {
+          "Taille": [
+            18.0,
+            18.0
+          ],
+          "TailleTile": [
+            128.0,
+            64.0
+          ]
         }
       }
     },
