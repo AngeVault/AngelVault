@@ -27,6 +27,7 @@
 #include "components/steeringFlee_component.h"
 #include "components/steeringWander_component.h"
 #include "components/tableau_deplacement.h"
+#include "components/steeringAStar_component.h"
 #include "components/UIText.h"
 #include "components/UIButton.h"
 #include "tilemap/tilemap.h"
@@ -349,7 +350,14 @@ void registerBuiltins(SerializerRegistry& reg) {
             s.m_TailleTile = vec2(j.value("TailleTile", Json()),s.m_TailleTile);
         });
 
-
+    reg.add<SteeringAStarComponent>("SteeringAStarComponent",
+        [](SteeringAStarComponent& s, const SaveContext&) {
+            return Json{ { "isActif", s.isActif } , {"m_destination", vec2(s.m_destination) } };
+        },
+        [](SteeringAStarComponent& s, const Json& j, const LoadContext&) {
+            s.isActif  = value(j, "isActif", s.isActif);
+            s.m_destination = vec2(j.value("destination", Json()),s.m_destination);
+        });
 
     reg.add<SteeringComponent>("Steering",
         [](SteeringComponent& s, const SaveContext&) {

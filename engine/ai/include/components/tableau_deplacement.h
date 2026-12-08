@@ -37,7 +37,7 @@ struct Vector2iHash {
 
 struct TableauDeplacement
 {
-    std::unordered_map<sf::Vector2i, CaseAi*, Vector2iHash> m_TableauDeplacementMap;
+    std::unordered_map<sf::Vector2i, CaseAi, Vector2iHash> m_TableauDeplacementMap;
     sf::Vector2f m_Taille ={0.f,0.f};
     sf::Vector2f m_TailleTile={128.f,64.f};
     void initTableauDeplacement();
@@ -63,7 +63,7 @@ inline void TableauDeplacement::initTableauDeplacement()
             if (x == 0 || y == 0 || x == m_Taille.x - 1 || y == m_Taille.y - 1)
             {
                 if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(x, y)); it != m_TableauDeplacementMap.end()) {
-                    CaseAi* caseAi = it->second;
+                    CaseAi* caseAi = &it->second;
                     if (x == 0)
                     {
                         caseAi->haut = false;
@@ -92,12 +92,12 @@ inline void TableauDeplacement::setGauche(sf::Vector2i v, bool b)
     {
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->gauche = b;
         }
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x - 1, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->droite = b;
         }
     }
@@ -109,12 +109,12 @@ inline void TableauDeplacement::setDroite(sf::Vector2i v, bool b)
     {
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->droite = b;
         }
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x + 1, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->gauche = b;
         }
     }
@@ -126,12 +126,12 @@ inline void TableauDeplacement::setHaut(sf::Vector2i v, bool b)
     {
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->haut = b;
         }
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y -1)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->bas = b;
         }
     }
@@ -143,12 +143,12 @@ inline void TableauDeplacement::setBas(sf::Vector2i v, bool b)
     {
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->bas = b;
         }
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y + 1)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             caseAi->haut = b;
         }
     }
@@ -160,7 +160,7 @@ inline void TableauDeplacement::setBlocus(sf::Vector2i v, bool b)
     {
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {
-            CaseAi* caseAi = it->second;
+            CaseAi* caseAi = &it->second;
             if (!b)caseAi->blocusType = SousSol_Sol_Air;
             else caseAi->blocusType = Vide;
             setBas(v, b);

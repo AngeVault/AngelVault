@@ -20,6 +20,7 @@
 
 
 #include "../../ai/include/components/tableau_deplacement.h"
+#include "../../ai/include/components/steeringAStar_component.h"
 
 static int g_failures = 0;
 #define CHECK(cond) do { if (!(cond)) { std::printf("ECHEC ligne %d : %s\n", __LINE__, #cond); ++g_failures; } } while (0)
@@ -54,7 +55,13 @@ int main()
     CHECK(WanderZoneComponent::zones.size() == 1);
     CHECK(WanderZoneComponent::zones.at(" test ") == zoneTest);
     TableauDeplacement tableauDeplacement;
-    tableauDeplacement.m_Taille = sf::Vector2i(10,10);
+    tableauDeplacement.m_Taille = sf::Vector2f(10,10);
     std::cout << tableauDeplacement.getPosition(sf::Vector2f( 700,512)).x << tableauDeplacement.getPosition(sf::Vector2f( -130,97)).y << std::endl;
     CHECK(tableauDeplacement.getPosition(sf::Vector2f( -130,97)) == sf::Vector2i(0,2) );
+    SteeringAStarComponent steeringAStar;
+    SteeringAStarComponent::CaseCalcul case_calcul(100.0f, 0.0f, sf::Vector2i(0,0), SteeringAStarComponent::BAS);
+    SteeringAStarComponent::CaseCalcul case_calcul2(90.0f, 0.0f, sf::Vector2i(0,0), SteeringAStarComponent::BAS);
+    steeringAStar.m_priorityQueue.push(case_calcul);
+    steeringAStar.m_priorityQueue.push(case_calcul2);
+    CHECK(steeringAStar.m_priorityQueue.top().resultat == 90);
 }

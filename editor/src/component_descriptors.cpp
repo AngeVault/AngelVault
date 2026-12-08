@@ -31,6 +31,7 @@
 #include "components/steeringWander_component.h"
 #include "components/wanderZone_component.h"
 #include "components/tableau_deplacement.h"
+#include "components/steeringAStar_component.h"
 
 #include <QColor>
 #include <QHash>
@@ -921,6 +922,20 @@ std::vector<ComponentDesc> build() {
         };
         list.push_back(d);
     }
+    {
+        ComponentDesc d{ "SteeringAStar" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<SteeringAStarComponent>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<SteeringAStarComponent>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<SteeringAStarComponent>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(boolRef<SteeringAStarComponent>(r, e, QObject::tr("is actif"), [](SteeringAStarComponent& s) -> bool& { return s.isActif; }));
+            f.push_back(vecRef<SteeringAStarComponent>(r, e, QObject::tr("position cible"), [](SteeringAStarComponent& s) -> sf::Vector2f& { return s.m_destination; }, 0));
+            return f;
+        };
+        list.push_back(d);
+    }
+
 
     {
     ComponentDesc d{ "wanderZone" };
