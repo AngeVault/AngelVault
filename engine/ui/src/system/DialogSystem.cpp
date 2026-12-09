@@ -6,15 +6,11 @@
 #include "scene/component_serializer.h"
 #include "ecs/registry.h"
 #include  <iostream>
-#include <numbers>
 
-#include "components/UIButton.h"
+
 #include "components/UIText.h"
-#include "components/collider2d.h"
 #include "components/dont_destroy.h"
-#include "components/geometry.h"
 #include "components/interaction.h"
-#include "components/map_transition.h"
 #include "systems/camera_system.h"
 
 DialogSystem::DialogSystem(Game& game, InteractionSystem& interaction) : m_game(game) {

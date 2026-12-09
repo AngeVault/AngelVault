@@ -12,6 +12,6 @@ template<>
 inline ReflectedComponent reflectComponent<Pickup>(Pickup& p) {
     return { "Pickup", {
         { "item", PropertyInfo::Type::String, &p.item },
-        { "count", PropertyInfo::Type::Int, &p.count },
+        { "count", PropertyInfo::Type::Int, &p.count },    
     } };
 }

@@ -76,35 +76,6 @@
       }
     },
     {
-      "id": 14985978013893603972,
-      "components": {
-        "Name": {
-          "name": "camera village"
-        },
-        "Transform2D": {
-          "position": [
-            -233.45660400390625,
-            1694.7220458984375
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Camera2d": {
-          "zoom": 0.30000001192092896,
-          "minZoom": 0.25,
-          "maxZoom": 4.0,
-          "rotation": 0.0,
-          "priority": 4,
-          "active": true,
-          "blendTime": 0.0
-        }
-      }
-    },
-    {
       "id": 18092514487157541069,
       "components": {
         "Name": {
@@ -493,7 +464,6 @@
       "colectible": "histoir"
     },
     "entityCategory": {
-      "14985978013893603972": "Personnages",
       "18092514487157541069": "Personnages",
       "10968357490128802466": "map",
       "9932720423414607161": "jours nuit",

@@ -12,10 +12,12 @@
 #include "system/dialog_system.h"
 #include "systems/sprite_animation_system.h"
 #include "game_systems.h"
+#include "systems/inventory_draw_system.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <iostream>
+
 
 Game::Game() : Game({ 1920u, 1080u }, "AngeVault") {}
 
@@ -49,6 +51,7 @@ void Game::init() {
     m_systems.addSystem<SteeringSeekSystem>();
     m_systems.addSystem<SteeringFleeSystem>();
     m_systems.addSystem<SystemUI>(m_scene, *this, *m_window);   // boutons et texte (UIButton + UIText)
+    m_systems.addSystem<InventoryDrawSystem>(m_scene);   // boutons et texte (UIButton + UIText)
     // Systèmes de jeu du projet (REGISTER_SYSTEM, dossier systems/ du projet)
     for (const GameSystemInfo& info : GameSystemRegistry::get().all()) m_systems.add(info.create(*this, m_scene));
     m_systems.start(m_registry);
