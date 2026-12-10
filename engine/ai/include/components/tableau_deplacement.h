@@ -6,20 +6,21 @@
 #include <SFML/System/Vector2.hpp>
 #include <unordered_map>
 
-enum BlocusType
-{
-    Vide = 0,
-    SousSol = 1,
-    Sol = 2,
-    SousSol_Sol = 3,
-    Air = 4,
-    SousSol_Air = 5,
-    Sol_Air = 6,
-    SousSol_Sol_Air = 7
-};
+
 
 struct CaseAi
 {
+    enum BlocusType
+    {
+        Vide = 0,
+        SousSol = 1,
+        Sol = 2,
+        SousSol_Sol = 3,
+        Air = 4,
+        SousSol_Air = 5,
+        Sol_Air = 6,
+        SousSol_Sol_Air = 7
+    };
     bool gauche = true;
     bool droite = true;
     bool haut = true;
@@ -47,6 +48,7 @@ struct TableauDeplacement
     void setBas(sf::Vector2i v, bool b);
     void setBlocus(sf::Vector2i v, bool b);
     sf::Vector2i getPosition(sf::Vector2f);
+    sf::Vector2f getPosition(sf::Vector2i);
 };
 
 
@@ -161,8 +163,8 @@ inline void TableauDeplacement::setBlocus(sf::Vector2i v, bool b)
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {
             CaseAi* caseAi = &it->second;
-            if (!b)caseAi->blocusType = SousSol_Sol_Air;
-            else caseAi->blocusType = Vide;
+            if (!b)caseAi->blocusType = CaseAi::SousSol_Sol_Air;
+            else caseAi->blocusType = CaseAi::Vide;
             setBas(v, b);
             setGauche(v, b);
             setDroite(v, b);
@@ -171,13 +173,20 @@ inline void TableauDeplacement::setBlocus(sf::Vector2i v, bool b)
     }
 }
 
-inline sf::Vector2i TableauDeplacement::getPosition(sf::Vector2f v)
+sf::Vector2i TableauDeplacement::getPosition(sf::Vector2f v)
 {
-    float gx = v.x / 128.0f + v.y / 64.0f;
-    float gy = v.y / 64.0f  - v.x / 128.0f;
+    float gx = v.x / m_TailleTile.x + v.y /  m_TailleTile.y;
+    float gy = v.y /  m_TailleTile.y  - v.x /  m_TailleTile.x;
     return sf::Vector2i(
         static_cast<int>(std::floor(gx)),
         static_cast<int>(std::floor(gy)));
+}
+
+sf::Vector2f TableauDeplacement::getPosition(sf::Vector2i v)
+{
+    float x = (m_TailleTile.x/2) * (v.x - v.y);
+    float y = (m_TailleTile.y/2) * (v.x + v.y);
+    return sf::Vector2f(x, y);
 }
 
 

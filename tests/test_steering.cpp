@@ -9,6 +9,7 @@
 #include "components/steeringFlee_component.h"
 #include "components/steeringSeek_component.h"
 #include "components/wanderZone_component.h"
+#include "components/steeringAStar_component.h"
 #include "../../physics2d/include/components/collider2d.h"
 #include "../../core/include/components/name.h"
 
@@ -17,6 +18,7 @@
 #include "systems/steeringSeek_system.h"
 #include "systems/steeringFlee_system.h"
 #include "systems/wanderZone_system.h"
+#include "systems/steeringAStar_system.h"
 
 
 #include "../../ai/include/components/tableau_deplacement.h"
@@ -64,4 +66,26 @@ int main()
     steeringAStar.m_priorityQueue.push(case_calcul);
     steeringAStar.m_priorityQueue.push(case_calcul2);
     CHECK(steeringAStar.m_priorityQueue.top().resultat == 90);
+
+
+    const Entity map = r.createEntity();
+    r.addComponent<TableauDeplacement>(map);
+    TableauDeplacement& tableauDeplacement2 = r.getComponent<TableauDeplacement>(map);
+    tableauDeplacement2.m_Taille = sf::Vector2f(3,3);
+    tableauDeplacement2.m_TailleTile = sf::Vector2f(128,64);
+    tableauDeplacement2.initTableauDeplacement();
+    CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(0,0)].gauche == false);
+    CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(1,1)].gauche == true);
+    CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(3,3)].bas == false);
+
+
+    SteeringAStarSystem steeringAStarSystem;
+    const Entity mobAStar = makeSteering(r, sf::Vector2f(0, 30));
+    r.addComponent<SteeringAStarComponent>(mobAStar);
+    SteeringAStarComponent& steeringAStarComponent = r.getComponent<SteeringAStarComponent>(mobAStar);
+    steeringAStarComponent.m_destination = sf::Vector2f(-135.6,96.5);
+    steeringAStarSystem.onUpdate(r, 0.5f);
+
+
+
 }

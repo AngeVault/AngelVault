@@ -16,7 +16,8 @@ struct SteeringAStarComponent
         HAUT = 0,
         GAUCHE = 1,
         BAS = 2,
-        DROITE =3
+        DROITE = 3,
+        ARRIVER = 4
     };
     struct CaseCalcul
     {
