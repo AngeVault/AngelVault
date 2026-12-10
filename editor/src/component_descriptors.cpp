@@ -474,6 +474,7 @@ std::vector<ComponentDesc> build() {
         d.fields = [](Registry& r, Entity e) {
             std::vector<FieldDesc> f;
             f.push_back(intRef<Geometry>(r, e, QObject::tr("Calque"), [](Geometry& g) -> int& { return g.layer; }));
+            f.push_back(boolRef<Geometry>(r, e, QObject::tr("afiché en HUD"), [](Geometry& g) -> bool& { return g.isHUD; }));
             Geometry& geo = r.getComponent<Geometry>(e);
 
             // Forme : liste déroulante (même ordre que le std::variant Geometry::GeoData)
@@ -576,8 +577,7 @@ std::vector<ComponentDesc> build() {
         d.remove = [](Registry& r, Entity e) { r.removeComponent<UIButton>(e); };
         d.fields = [](Registry& r, Entity e) {
             std::vector<FieldDesc> f;
-            f.push_back(intRef<UIButton>(r,e, QObject::tr("With"), [](UIButton& t) -> int& {return t.with;}));
-            f.push_back(intRef<UIButton>(r,e, QObject::tr("Height"), [](UIButton& t) -> int& {return t.height;}));
+            f.push_back(colorRef<UIButton>(r,e, QObject::tr("ClickedColor"), [](UIButton& t) -> sf::Color& {return t.clickedColor;}));
             return f;
         };
         list.push_back(d);

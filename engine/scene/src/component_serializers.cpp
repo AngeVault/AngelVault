@@ -174,7 +174,7 @@ void registerBuiltins(SerializerRegistry& reg) {
     // ---- Geometry (std::variant : "shape" dit laquelle)
     reg.add<Geometry>("Geometry",
         [](Geometry& g, const SaveContext&) {
-            Json j = { { "layer", g.layer }, { "shape", kGeometryShapes[g.data.index()] } };
+            Json j = { { "layer", g.layer },{ "isHud", g.isHUD }, { "shape", kGeometryShapes[g.data.index()] } };
             std::visit([&](auto& d) {
                 using T = std::decay_t<decltype(d)>;
                 if constexpr (std::is_same_v<T, Geometry::BoxData>) { j["halfSize"] = vec2(d.halfSize); j["style"] = styleToJson(d.style); }
@@ -186,6 +186,7 @@ void registerBuiltins(SerializerRegistry& reg) {
         },
         [](Geometry& g, const Json& j, const LoadContext& ctx) {
             g.layer = value(j, "layer", g.layer);
+            g.isHUD = value(j, "layer", g.isHUD);
             const std::string shape = value<std::string>(j, "shape", "Box");
             const Json style = j.value("style", Json::object());
             if (shape == "Circle") g.data = Geometry::CircleData{ value(j, "radius", 16.f), styleFromJson(style) };
@@ -353,7 +354,8 @@ void registerBuiltins(SerializerRegistry& reg) {
         });
 
     reg.add<UIText>("UIText",
-        [](UIText& t, const SaveContext&) { return Json{ { "text", t.text },{"HUD", t.isHUD}, {"offset", vec2(t.offset)} };
+        [](UIText& t, const SaveContext&) { return Json{ { "text", t.text },
+{"HUD", t.isHUD},{"offset", vec2(t.offset)} };
         },[](UIText& t, const Json& j, const LoadContext&) {
             t.text = j.value("text", std::string());
             t.defaultText = j.value("text", std::string());
@@ -362,10 +364,9 @@ void registerBuiltins(SerializerRegistry& reg) {
         });
 
     reg.add<UIButton>("UIButton",
-        [](UIButton& t, const SaveContext&) { return Json{ { "With", t.with}, { "Height", t.height } };
+        [](UIButton& t, const SaveContext&) { return Json{ { "clickedColor", color(t.clickedColor)} };
         },[](UIButton& t, const Json& j, const LoadContext&) {
-            t.with = j.value("With", 70);
-            t.height = j.value("Height", 40);
+            t.clickedColor = color(j.value("clickedColor", color(sf::Color())));
     });
     //
     reg.add<Dialog>("Dialog",

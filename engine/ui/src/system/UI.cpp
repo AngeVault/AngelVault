@@ -20,59 +20,81 @@ SystemUI::SystemUI(sf::RenderTarget& renderTarget, Game& game, sf::RenderWindow&
 {
     m_text->setCharacterSize(50);
     priority = 13;
-    // collision.onCollision = [this](const CollisionInfo& info) { onTrigger(m_game.registry(), info); };
 }
 
 
 void SystemUI::onUpdate(Registry &registry, float dt) {
     sf::View worldView = m_renderTarget.getDefaultView();
-    registry.view<UIButton, Transform2D>([&](Entity e, UIButton& ui, Transform2D transform) {
-            if (!registry.hasComponent<Geometry>(e)) return;
-                auto& geo = registry.getComponent<Geometry>(e);
+    registry.view<UIButton, Transform2D, Geometry>([&](Entity e, UIButton& ui, Transform2D& transform, Geometry& geo) {
             sf::Vector2f mousePos = Camera::screenToWorld(sf::Mouse::getPosition(m_window));
             sf::Vector2f buttonPos = transform.getPosition();
-            if (!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered && mousePos.x < buttonPos.x + ui.with && mousePos.y < buttonPos.y + ui.height && mousePos.x+ui.with > buttonPos.x && mousePos.y+ui.height > buttonPos.y)) {
-                ui.triggerEvent = true;
-            }
             registry.view<MapTransition, UIButton>([&](Entity buttonEntity, MapTransition transition, UIButton& ui) {
                 if (!ui.triggerEvent) return;
                     changeScene(registry, m_game.assetDir(), transition.scene, transition.spawn);
                     ui.triggerEvent = false;
             });
-            if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + ui.with && mousePos.y < buttonPos.y + ui.height && mousePos.x+ui.with > buttonPos.x && mousePos.y+ui.height > buttonPos.y)) {
-               ui.isTrigered = true;
+        if (!ui.colorLoaded)
+        {
+            if (auto data = std::get_if<Geometry::BoxData>(&geo.data))
+                ui.defaultColor = data->style.fillColor;
+            else if (auto data = std::get_if<Geometry::CircleData>(&geo.data))
+                ui.defaultColor = data->style.fillColor;
+            else if (auto data = std::get_if<Geometry::CircleData>(&geo.data))
+                ui.defaultColor = data->style.fillColor;
+            ui.colorLoaded = true;
+        }
                if (auto data = std::get_if<Geometry::BoxData>(&geo.data)) {
-                   data->style.fillColor.a = 200;
-                   ui.with = data->halfSize.x;
-                   ui.height = data->halfSize.y;
+                   if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->halfSize.x*2 && mousePos.y < buttonPos.y + data->halfSize.y*2 && mousePos.x+data->halfSize.x*2 > buttonPos.x && mousePos.y+data->halfSize.y*2 > buttonPos.y)) {
+                       ui.isTrigered = true;
+                       data->style.fillColor = ui.clickedColor;
+                   }
+                   else {
+                       data->style.fillColor = ui.defaultColor;
+                       ui.isTrigered = false;
+                   }
                }
                else if (auto data = std::get_if<Geometry::CircleData>(&geo.data)) {
+                   if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->radius*2 && mousePos.y < buttonPos.y + data->radius*2 && mousePos.x+data->radius*2 > buttonPos.x && mousePos.y+data->radius*2 > buttonPos.y)) {
+                       ui.isTrigered = true;
+                       data->style.fillColor = ui.clickedColor;
                    data->style.fillColor.a = 200;
+                   }
+                   else {
+                       data->style.fillColor = ui.defaultColor;
+                       ui.isTrigered = false;
+                   }
                }
-               else if (auto data = std::get_if<Geometry::PolygonData>(&geo.data)) {
-                   data->style.fillColor.a = 200;
-               }
-           }
-           else {
-               if (auto data = std::get_if<Geometry::BoxData>(&geo.data)) {
-                   data->style.fillColor.a = 255;
-               }
-               else if (auto data = std::get_if<Geometry::CircleData>(&geo.data)) {
-                   data->style.fillColor.a = 255;
-               }
-               else if (auto data = std::get_if<Geometry::PolygonData>(&geo.data)) {
-                   data->style.fillColor.a = 255;
-               }
-               ui.isTrigered = false;
-           }
+               // else if (auto data = std::get_if<Geometry::PolygonData>(&geo.data)) {
+               //     if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->.x*2 && mousePos.y < buttonPos.y + data->halfSize.y*2 && mousePos.x+data->halfSize.x*2 > buttonPos.x && mousePos.y+data->halfSize.y*2 > buttonPos.y)) {
+               //         ui.isTrigered = true;
+               //         data->style.fillColor.a = 200;
+               //     data->style.fillColor.a = 200;
+               //     }
+               //     else {
+               //         data->style.fillColor.a = 255;
+               //         ui.isTrigered = false;
+               //     }
+               // }
+
        });
     registry.view<UIText, Transform2D>([&](Entity e, UIText& ui, Transform2D& transform) {
 
-        if (ui.isHUD)m_renderTarget.setView(worldView);
         m_text->setString(ui.text);
-        transform.setPosition({transform.getPosition().x+ui.offset.x-(m_text->getGlobalBounds().size.x/2*!ui.isHUD), transform.getPosition().y+ui.offset.y});
+        if (ui.drawAsHUD) {
+            m_renderTarget.setView(worldView);
+            if (!ui.isHUD)
+            {
+                m_text->setPosition({static_cast<float>(worldView.getCenter().x-ui.HUDOffset*static_cast<float>(m_text->getCharacterSize())*0.15), 900});
+                m_renderTarget.draw(*m_text);
+                m_text->setPosition({0,0});
+                ui.drawAsHUD = ui.isHUD;
+                return;
+            }
+        }
+        transform.setPosition({transform.getPosition().x+ui.offset.x-(m_text->getGlobalBounds().size.x/2*!ui.drawAsHUD), transform.getPosition().y+ui.offset.y});
         m_renderTarget.draw(*m_text, transform.getLocalMatrix());
-        transform.setPosition({transform.getPosition().x-ui.offset.x+(m_text->getGlobalBounds().size.x/2*!ui.isHUD), transform.getPosition().y-ui.offset.y});
+        transform.setPosition({transform.getPosition().x-ui.offset.x+(m_text->getGlobalBounds().size.x/2*!ui.drawAsHUD), transform.getPosition().y-ui.offset.y});
+        ui.drawAsHUD = ui.isHUD;
     });
 }
 
