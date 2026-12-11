@@ -4,11 +4,19 @@
 
 // donne sa quête à l'Interactor qui interagit avec
 struct QuestGiver {
+
+    struct Colisimo{ int keys; int nbKeysToComplete; };
+    struct Killing{ int keys; int nbKeysToComplete; int enemyType; };
+
+    using QuestData = std::variant<Colisimo, Killing>;
+
+    QuestData data;
     std::string quest;
 };
 
 // accomplit la quête si elle est en cours quand on interagit avec, la récompense va dans l'Inventory de l'Interactor
 struct QuestObjective {
+
     std::string quest;
     std::string reward;
     int rewardCount = 1;

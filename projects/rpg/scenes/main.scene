@@ -1442,8 +1442,8 @@
       "colectible"
     ],
     "categoryParent": {
-      "colectible": "histoir",
-      "pnj": "histoir"
+      "pnj": "histoir",
+      "colectible": "histoir"
     },
     "entityCategory": {
       "13387537356817628666": "colision",

@@ -52,8 +52,15 @@ private:
             if (state(quest) == State::None) setState(registry, quest, State::Active);
         }
         if (!registry.hasComponent<QuestObjective>(target)) return; // coffre verrouillé
-        const QuestObjective o = registry.getComponent<QuestObjective>(target);
+        QuestObjective o = registry.getComponent<QuestObjective>(target);
         if (!o.isCompleted)return;
+        registry.view<QuestGiver>([&](Entity e, QuestGiver& questGiver) {
+            if (questGiver.quest != o.quest)return;
+            if (auto data = std::get_if<QuestGiver::Colisimo>(&questGiver.data)) {
+                data->keys++;
+                if (data->keys<data->nbKeysToComplete)o.isCompleted = false;
+            }
+        });
         if (state(o.quest) != State::Active) return;
         if (!o.reward.empty() && o.rewardCount > 0 && registry.hasComponent<Inventory>(who)) registry.getComponent<Inventory>(who).add(o.reward, o.rewardCount);
         setState(registry, o.quest, State::Done);

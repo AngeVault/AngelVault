@@ -280,6 +280,8 @@ void styleFields(std::vector<FieldDesc>& out, Registry& r, Entity e, Pick pick) 
     out.push_back(stringRef<Geometry>(r, e, QObject::tr("Texture"), [pick](Geometry& g) -> std::string& { return pick(g).textureId; }));
 }
 
+
+
 /**
  * Normalizes a C++ type name for display in the editor.
  *
@@ -388,6 +390,17 @@ void setGeometryShape(Geometry& geo, int kind) {
         geo.data = Geometry::SpriteData{ style.textureId, spriteRect, style.fillColor };
         break;
     }
+    }
+}
+
+void setQuestType(QuestGiver& quest, int kind) {
+    if (kind < 0 || kind > 3 || int(quest.data.index()) == kind) return;
+
+    // Ce qu'on garde de l'ancienne forme : une demi-taille et un style
+    switch (kind) {
+        default :
+        case 0: quest.data = QuestGiver::Colisimo{ 0,1 }; break;
+        case 1: quest.data = QuestGiver::Killing{ 0, 1 , 0}; break;
     }
 }
 
@@ -1098,10 +1111,21 @@ std::vector<ComponentDesc> build() {
             f.push_back({ stringRef<C>(r, e, QObject::tr("Quête"), [](C& c) -> std::string& { return c.quest; }) });
             FieldDesc shape{ QObject::tr("Type"), FieldKind::Choice };
             shape.choices = { QObject::tr("objet"), QObject::tr("tué monstre")};
-            shape.get = [&r, e] { return QVariant(int(r.getComponent<Geometry>(e).data.index())); };
-            shape.set = [&r, e](const QVariant& v) { setGeometryShape(r.getComponent<Geometry>(e), v.toInt()); };
+            shape.get = [&r, e] { return QVariant(int(r.getComponent<QuestGiver>(e).data.index())); };
+            shape.set = [&r, e](const QVariant& v) { setQuestType(r.getComponent<QuestGiver>(e), v.toInt()); };
             shape.rebuildOnChange = true;
             f.push_back(shape);
+            QuestGiver& giver = r.getComponent<QuestGiver>(e);
+            if (std::holds_alternative<QuestGiver::Colisimo>(giver.data)) {
+                f.push_back(intRef<QuestGiver>(r, e, QObject::tr("colisimo"),
+                    [](QuestGiver& g) -> int& { return std::get<QuestGiver::Colisimo>(g.data).nbKeysToComplete; }));
+            }
+            else if (std::holds_alternative<QuestGiver::Killing>(giver.data)) {
+                f.push_back(intRef<QuestGiver>(r, e, QObject::tr("nombre de kill"),
+                    [](QuestGiver& g) -> int& { return std::get<QuestGiver::Killing>(g.data).nbKeysToComplete; }));
+                f.push_back(intRef<QuestGiver>(r, e, QObject::tr("monstre"),
+                    [](QuestGiver& g) -> int& { return std::get<QuestGiver::Killing>(g.data).enemyType; }));
+            }
             return f;
         };
         list.push_back(d);
