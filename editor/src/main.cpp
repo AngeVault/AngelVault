@@ -427,7 +427,7 @@ int main(int argc, char** argv) {
     run->addSeparator();
     QAction* playExternal = addAction(run, "Lancer (fenêtre séparée)", QKeySequence(Qt::CTRL | Qt::Key_F5));
     run->addSeparator();
-    QAction* buildAction = addAction(run, "Compiler", QKeySequence(Qt::CTRL | Qt::Key_B));   // code du projet, puis relance
+    QAction* buildAction = addAction(run, "Compiler", QKeySequence(Qt::CTRL | Qt::Key_B));   // code du projet, puis rechargé
     run->addSeparator();
     QAction* systemsAction = addAction(run, "Systèmes...", QKeySequence());
     pause->setCheckable(true);
@@ -641,6 +641,11 @@ int main(int argc, char** argv) {
         if (answer == QMessageBox::Discard) return true;
         return saveScene();
     };
+    // module absent ou lié contre un autre moteur (mise à jour) : compilé tout seul, puis chargé
+    auto compileIfStale = [&] {
+        const std::string dir = ctx.projectDir().toStdString();
+        if (ctx.hasProject() && GameModule::required(dir) && !GameModule::upToDate(dir)) buildAction->trigger();
+    };
     auto openFile = [&](const QString& path) {
         if (!maybeSave()) return;
         QString err;
@@ -648,6 +653,7 @@ int main(int argc, char** argv) {
         const bool ok = isProject ? openProjectFile(path, &err) : ctx.openScene(path, &err);
         if (!ok) QMessageBox::warning(&window, "Ouverture impossible", err);
         else window.statusBar()->showMessage("Ouvert : " + QDir::toNativeSeparators(path), 4000);
+        if (ok && isProject) compileIfStale();
     };
 
     QObject::connect(buildAction, &QAction::triggered, [&] {
@@ -725,6 +731,7 @@ int main(int argc, char** argv) {
 
     window.resize(1280, 780);
     window.show();
+    compileIfStale();
     const int result = app.exec();
     delete gameView;                                // arrête proprement le jeu en cours
     if (gameProcess.state() != QProcess::NotRunning) {   // on ferme aussi le jeu lancé

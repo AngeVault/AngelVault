@@ -145,6 +145,15 @@ ProjectBuild::ProjectBuild(QObject* parent) : QObject(parent) {
         readOutput(true);
         const bool ok = status == QProcess::NormalExit && code == 0;
         if (ok && !m_steps.isEmpty()) { next(); return; }
+        // toujours lié contre l'ancien moteur : rien n'a été recompilé (fichiers du moteur mis à jour avec des dates plus vieilles)
+        if (ok && !m_clean && !GameModule::upToDate(m_projectDir.toStdString())) {
+            m_clean = true;
+            LogCapture::instance().post(LogLevel::Info, "[Build] moteur mis à jour : tout est recompilé");
+            QDir(m_projectDir + "/.build/cmake").removeRecursively();
+            m_steps = m_all;
+            next();
+            return;
+        }
         m_steps.clear();
         emit finished(ok, ok && modified(m_module) != m_before);
     });
@@ -179,7 +188,9 @@ bool ProjectBuild::start(const QString& projectDir, QString* error) {
     const QString build = projectDir + "/.build/cmake";
     QStringList configure{ "-S", projectDir, "-B", build, "-G", generator() };
     for (auto it = vars.begin(); it != vars.end(); ++it) configure << "-D" + it.key() + "=" + it.value().toString();
-    m_steps = { configure, { "--build", build } };
+    m_steps = m_all = { configure, { "--build", build } };
+    m_projectDir = projectDir;
+    m_clean = false;
 
     // mingw livré : ses outils (as, ld) doivent être dans le PATH du compilateur
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();

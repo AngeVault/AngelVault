@@ -6,6 +6,8 @@
 #include "scene/component_serializer.h"
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <vector>
 
 #ifdef _WIN32
@@ -44,6 +46,14 @@ void* openLibrary(const fs::path& p, std::string& err) {
 void* findSymbol(void* lib, const char* name) { return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(lib), name)); }
 void closeLibrary(void* lib) { FreeLibrary(static_cast<HMODULE>(lib)); }
 unsigned long processId() { return GetCurrentProcessId(); }
+// dossier de AngeVault.dll : celle qui contient ce code
+fs::path engineDir() {
+    HMODULE self = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<LPCWSTR>(&GameModule::loaded), &self)) return {};
+    wchar_t buffer[MAX_PATH];
+    const DWORD n = GetModuleFileNameW(self, buffer, MAX_PATH);
+    return n ? fs::path(std::wstring(buffer, n)).parent_path() : fs::path();
+}
 #else
 void* openLibrary(const fs::path& p, std::string& err) {
     void* lib = dlopen(p.c_str(), RTLD_NOW | RTLD_LOCAL);
@@ -53,7 +63,17 @@ void* openLibrary(const fs::path& p, std::string& err) {
 void* findSymbol(void* lib, const char* name) { return dlsym(lib, name); }
 void closeLibrary(void* lib) { dlclose(lib); }
 unsigned long processId() { return static_cast<unsigned long>(getpid()); }
+fs::path engineDir() {
+    Dl_info info{};
+    if (!dladdr(reinterpret_cast<void*>(&GameModule::loaded), &info) || !info.dli_fname) return {};
+    return fs::path(info.dli_fname).parent_path();
+}
 #endif
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return in ? std::string(std::istreambuf_iterator<char>(in), {}) : std::string();
+}
 
 // on charge une copie : l'original reste libre pour le linker (une dll chargée est verrouillée sous windows)
 // nom différent à chaque fois : dlopen rendrait l'ancienne si elle n'était pas vraiment déchargée
@@ -101,6 +121,12 @@ bool required(const std::string& projectDir) {
     return fs::exists(toPath(projectDir) / "CMakeLists.txt", ec);
 }
 
+bool upToDate(const std::string& projectDir) {
+    const std::string engine = readFile(engineDir() / "AngeVault.id");
+    if (engine.empty()) return true;   // moteur sans empreinte (build à la main) : rien à comparer
+    return readFile(toPath(path(projectDir)).replace_extension(".id")) == engine;
+}
+
 bool load(const std::string& projectDir, std::string* error) {
     if (!required(projectDir)) return true;
     const std::string file = path(projectDir);
@@ -110,6 +136,8 @@ bool load(const std::string& projectDir, std::string* error) {
     if (key == loadedPath) return true;
     if (!loadedPath.empty()) { setError(error, "un autre module est déjà chargé (" + loadedPath + ") : relancer pour changer de projet"); return false; }
     if (!fs::exists(p, ec)) { setError(error, "module introuvable : " + file + " (compiler le code du projet)"); return false; }
+    // ses REGISTER_* tournent dès le chargement, avant tout test : un module d'un autre moteur planterait là
+    if (!upToDate(projectDir)) { setError(error, "module compilé pour une autre version du moteur : " + file + " (recompiler)"); return false; }
 
     std::string err;
     const fs::path copy = loadedCopy(p, err);

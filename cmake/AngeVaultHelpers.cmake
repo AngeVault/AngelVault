@@ -45,6 +45,8 @@ function(av_game_module name)
   # gcc : sans symboles « unique », sinon dlclose ne décharge rien et le module rechargé réutiliserait les variables de l'ancien
   target_compile_options(${name}_game PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fno-gnu-unique>)
   set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game)
+  # game.id : empreinte du moteur au moment du lien, comparée au chargement
+  add_custom_command(TARGET ${name}_game POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE_DIR:AngeVault::Engine>/AngeVault.id $<TARGET_FILE_DIR:${name}_game>/game.id VERBATIM)
   # projet compilé seul (éditeur, ide) : <dossier>/.build/game.so, là où l'éditeur et le player le cherchent
   # dans le dépôt du moteur il reste dans le build, pour ne pas écraser celui du projet
   if(CMAKE_SOURCE_DIR STREQUAL dir)

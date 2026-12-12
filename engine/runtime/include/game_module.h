@@ -11,6 +11,9 @@ std::string path(const std::string& projectDir);
 // un projet avec un CMakeLists.txt a du code de jeu : sans son module, ses composants restent manquants (MissingComponents)
 bool required(const std::string& projectDir);
 
+// compilé contre ce moteur-là (.build/game.id = AngeVault.id) : sinon abi différente, le charger planterait
+bool upToDate(const std::string& projectDir);
+
 // true si le projet n'a pas de code ou si son module est chargé
 // charge une copie dans .build/loaded/ : game.so peut être recompilé pendant que l'éditeur tourne
 bool load(const std::string& projectDir, std::string* error = nullptr);

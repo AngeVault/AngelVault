@@ -43,6 +43,7 @@ file(GENERATE OUTPUT ${CMAKE_BINARY_DIR}/sdk-install/AngeVaultConfig.cmake INPUT
 # libs : le moteur trouve sfml à côté de lui
 set_target_properties(av_engine PROPERTIES INSTALL_RPATH "$ORIGIN")
 install(TARGETS av_engine ${_av_sfml} RUNTIME DESTINATION bin COMPONENT sdk LIBRARY DESTINATION lib COMPONENT sdk ARCHIVE DESTINATION lib COMPONENT sdk)
+install(FILES $<TARGET_FILE_DIR:av_engine>/AngeVault.id DESTINATION ${_av_bin} COMPONENT sdk)
 # en-têtes : ceux des modules (av_module) + sfml, glm, json, tous fusionnés dans include/
 install(DIRECTORY ${sfml_SOURCE_DIR}/include/ DESTINATION include COMPONENT sdk)
 install(DIRECTORY ${glm_SOURCE_DIR}/glm DESTINATION include COMPONENT sdk FILES_MATCHING PATTERN "*.hpp" PATTERN "*.inl" PATTERN "*.h")

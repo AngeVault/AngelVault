@@ -1,6 +1,8 @@
 add_library(av_engine SHARED) # creer a lib en .so 
 set_target_properties(av_engine PROPERTIES OUTPUT_NAME AngeVault WINDOWS_EXPORT_ALL_SYMBOLS ON) # nom de la lib AngeVault et on a accet avec la lib au fonction 
 add_library(AngeVault::Engine ALIAS av_engine)
+# AngeVault.id : l'éditeur ne charge un module que s'il a été lié contre ce moteur-là (sinon abi différente, crash)
+add_custom_command(TARGET av_engine POST_BUILD COMMAND ${CMAKE_COMMAND} -DLIB=$<TARGET_FILE:av_engine> -DOUT=$<TARGET_FILE_DIR:av_engine>/AngeVault.id -P ${PROJECT_SOURCE_DIR}/cmake/AngeVaultId.cmake VERBATIM)
 
 
 # Un module = un dossier = une cible AngeVault::<Nom>. Les dépendances sont dans chaque CMakeLists.

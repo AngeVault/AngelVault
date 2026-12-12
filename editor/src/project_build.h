@@ -21,7 +21,7 @@ public:
     static bool createCode(const QString& projectDir, const QString& name, QString* error = nullptr);
 
 signals:
-    // changed : game.so a été réécrit, il faut relancer pour le charger
+    // changed : game.so a été réécrit, à recharger
     void finished(bool ok, bool changed);
 
 private:
@@ -31,6 +31,9 @@ private:
     QProcess m_process;
     QString m_cmake;
     QList<QStringList> m_steps;   // configurer puis compiler
+    QList<QStringList> m_all;
+    QString m_projectDir;
+    bool m_clean = false;
     QString m_module;
     QDateTime m_before;
     QByteArray m_pending;
