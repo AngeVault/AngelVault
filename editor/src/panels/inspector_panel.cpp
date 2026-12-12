@@ -5,6 +5,7 @@
 
 #include "components/script_component.h"
 #include "ecs/behavior_factory.h"
+#include "scene/missing_components.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -141,12 +142,31 @@ void InspectorPanel::rebuild() {
             form->addRow(field.name, createEditor(field, e));
     }
 
+    // code pas chargé : grisé, seulement retirable
+    auto addMissing = [&](const QString& title, std::function<void()> onRemove) {
+        QFormLayout* form = nullptr;
+        QWidget* section = buildSection(title, true, onRemove, form);
+        section->setToolTip(tr("manquant"));
+        if (auto* toggle = section->findChild<QToolButton*>("componentToggle")) toggle->setEnabled(false);
+        v->addWidget(section);
+    };
+    if (reg.hasComponent<MissingComponents>(e)) {
+        const Json& missing = reg.getComponent<MissingComponents>(e).components;
+        for (auto it = missing.begin(); it != missing.end(); ++it)
+            addMissing(QString::fromStdString(it.key()), [this, e, name = it.key()] { m_ctx.removeMissingComponent(e, name); });
+    }
+
     // Comportements : une section par comportement du Script (comme les scripts d'Unity)
     if (reg.hasComponent<Script>(e)) {
         Script& script = reg.getComponent<Script>(e);
         for (std::size_t i = 0; i < script.behaviors.size(); ++i) {
             IBehavior* b = script.behaviors[i].behavior.get();
-            if (!b) continue;
+            if (!b) {
+                const Json j = Json::parse(script.behaviors[i].missing, nullptr, false);
+                const std::string name = j.is_object() ? j.value("name", std::string("?")) : std::string("?");
+                addMissing(QString::fromStdString(name), [this, e, i] { m_ctx.removeBehavior(e, i); });
+                continue;
+            }
             std::string name = BehaviorFactory::get().nameOf(*b);
             QString title = QString::fromStdString(name);
             if (name.empty()) title = tr("Comportement (REGISTER_BEHAVIOR manquant)");

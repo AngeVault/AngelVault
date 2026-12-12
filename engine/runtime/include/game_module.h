@@ -8,7 +8,7 @@ namespace GameModule {
 // <dossier du projet>/.build/game.so
 std::string path(const std::string& projectDir);
 
-// un projet avec un CMakeLists.txt a du code de jeu : sans son module, ses scènes perdraient des composants
+// un projet avec un CMakeLists.txt a du code de jeu : sans son module, ses composants restent manquants (MissingComponents)
 bool required(const std::string& projectDir);
 
 // true si le projet n'a pas de code ou si son module est chargé ; jamais déchargé (les entités pointent dessus)

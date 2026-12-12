@@ -1,4 +1,5 @@
 #include "scene/scene_io.h"
+#include "scene/missing_components.h"
 #include "scene/project.h"
 
 #include "components/dont_destroy.h"
@@ -64,6 +65,11 @@ Json entitiesToJson(Registry& registry, const std::vector<Entity>& list) {
         Json components = Json::object();
         for (const ComponentSerializer& s : SerializerRegistry::get().all())
             if (s.has(registry, e)) components[s.name] = s.save(registry, e, ctx);
+        if (registry.hasComponent<MissingComponents>(e)) {
+            const Json& missing = registry.getComponent<MissingComponents>(e).components;
+            for (auto it = missing.begin(); it != missing.end(); ++it)
+                if (!components.contains(it.key())) components[it.key()] = it.value();
+        }
         entities.push_back({ { "id", registry.getComponent<PersistentId>(e).value }, { "components", components } });
     }
     return entities;
@@ -156,7 +162,12 @@ SceneLoadResult entitiesFromJson(Registry& registry, const Json& entities, bool 
         if (!components.is_object()) continue;
         for (auto it = components.begin(); it != components.end(); ++it) {
             const ComponentSerializer* s = SerializerRegistry::get().find(it.key());
-            if (!s) { result.warnings.push_back("composant inconnu ignoré : " + it.key()); continue; }
+            if (!s) {   // gardé tel quel : réécrit à l'enregistrement
+                MissingComponents& missing = registry.hasComponent<MissingComponents>(e) ? registry.getComponent<MissingComponents>(e) : registry.addComponent<MissingComponents>(e);
+                missing.components[it.key()] = it.value();
+                result.warnings.push_back("composant inconnu gardé tel quel : " + it.key());
+                continue;
+            }
             try {
                 s->load(registry, e, it.value(), ctx);
             } catch (const std::exception& ex) {

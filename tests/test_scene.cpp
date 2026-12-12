@@ -254,6 +254,26 @@ int main() {
         }
     }
 
+    // ---- Composants et comportements inconnus (module pas chargé) : réécrits tels quels
+    {
+        Registry src;
+        SceneMeta m;
+        const Entity e = src.createEntity();
+        src.addComponent<NameComponent>(e).name = "fantome";
+        src.addComponent<Script>(e).add<TestBehavior>();
+        Json j = sceneToJson(src, m);
+        Json& comps = j["entities"][0]["components"];
+        comps["Script"]["behaviors"].push_back(Json{ { "name", "Fantome" }, { "properties", Json{ { "vitesse", 3 } } } });
+        comps["Inconnu"] = Json{ { "x", 1 }, { "cible", "a" } };
+        Registry dst;
+        SceneMeta m2;
+        const SceneLoadResult r = sceneFromJson(dst, m2, j);
+        CHECK(r.ok && r.warnings.size() == 2);
+        const Json again = sceneToJson(dst, m2);
+        CHECK(again["entities"] == j["entities"]);
+        CHECK(dst.getComponent<Script>(r.entities[0]).size() == 2);   // le slot inconnu garde sa place
+    }
+
     if (g_failures) { std::printf("%d test(s) en échec\n", g_failures); return EXIT_FAILURE; }
     std::printf("test_scene : OK\n");
     return EXIT_SUCCESS;

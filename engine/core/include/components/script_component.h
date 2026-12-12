@@ -12,12 +12,14 @@
 
 #include <cstddef>
 #include <memory>
+#include <string>
 #include <vector>
 
 struct Script {
     struct Slot {
         std::unique_ptr<IBehavior> behavior;
         bool started = false;   // onStart déjà appelé
+        std::string missing;    // json d'un comportement pas chargé (behavior nul) : réécrit tel quel
     };
     std::vector<Slot> behaviors;
 

@@ -381,7 +381,10 @@ void registerBuiltins(SerializerRegistry& reg) {
         [](Script& s, const SaveContext&) {
             Json list = Json::array();
             for (const Script::Slot& slot : s.behaviors) {
-                if (!slot.behavior) continue;
+                if (!slot.behavior) {
+                    if (!slot.missing.empty()) list.push_back(Json::parse(slot.missing, nullptr, false));
+                    continue;
+                }
                 Json props = Json::object();
                 for (const PropertyInfo& p : slot.behavior->m_properties) props[p.name] = property(p);
                 list.push_back({ { "name", BehaviorFactory::get().nameOf(*slot.behavior) }, { "properties", props } });
@@ -401,8 +404,9 @@ void registerBuiltins(SerializerRegistry& reg) {
                     continue;
                 }
                 std::unique_ptr<IBehavior> b = BehaviorFactory::get().create(name);
-                if (!b) {
-                    if (ctx.warn) ctx.warn("Script : comportement inconnu « " + name + " » (fichier supprimé, ou pas encore compilé ?)");
+                if (!b) {   // gardé tel quel, à sa place dans la liste
+                    if (ctx.warn) ctx.warn("Script : comportement inconnu « " + name + " » gardé tel quel (pas encore compilé ?)");
+                    s.behaviors.push_back({ nullptr, false, entry.dump() });
                     continue;
                 }
                 const Json props = entry.value("properties", Json::object());

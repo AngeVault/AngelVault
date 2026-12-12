@@ -150,6 +150,7 @@ public:
     // --- Comportements (Script) et prefabs : glisser-déposer ---
     bool addBehavior(Entity e, const std::string& name);    // ajoute au Script de l'entité (créé si besoin)
     void removeBehavior(Entity e, std::size_t index);       // retire le Script s'il devient vide
+    void removeMissingComponent(Entity e, const std::string& name);   // composant dont le code n'est pas chargé
     // carte du panneau composants : "component:<nom>" ou "behavior:<nom>"
     bool addComponent(Entity e, const QString& key);
     bool hasComponent(Entity e, const QString& key);
@@ -216,6 +217,7 @@ signals:
     void undoStateChanged();                      // canUndo() / canRedo() ont pu changer      // pour la barre d'état (glisser-déposer, prefabs...)                       // autre projet / scène ouverte, ou enregistrée sous un autre nom
 
 private:
+    bool removeMissing(Entity e, const std::string& name);   // sans signal
     Registry m_scene;
     Entity m_selected = NULL_ENTITY;
     QStringList m_categories;                   // noms uniques, l'ordre = l'affichage
