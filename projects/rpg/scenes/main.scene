@@ -5,106 +5,6 @@
   "map": null,
   "entities": [
     {
-      "id": 901886561833534410,
-      "components": {
-        "Name": {
-          "name": "CameraEntity"
-        },
-        "Transform2D": {
-          "position": [
-            -938.9118041992188,
-            1360.48876953125
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Camera2d": {
-          "zoom": 3.0,
-          "minZoom": 2.0,
-          "maxZoom": 4.0,
-          "rotation": 0.0,
-          "priority": 3,
-          "active": true,
-          "blendTime": 0.0
-        },
-        "CameraFollow": {
-          "target": 18092514487157541069,
-          "offset": [
-            0.0,
-            0.0
-          ],
-          "smoothTime": 0.15000000596046448,
-          "maxSpeed": 0.0,
-          "deadZone": [
-            0.0,
-            0.0
-          ],
-          "lookAhead": 20.0,
-          "lookAheadTime": 0.30000001192092896,
-          "snapOnStart": true
-        },
-        "CameraBounds": {
-          "min": [
-            -100000.0,
-            350.0
-          ],
-          "max": [
-            100000.0,
-            100000.0
-          ],
-          "limitZoom": true
-        },
-        "CameraControl": {
-          "actionX": "CameraX",
-          "actionY": "CameraY",
-          "actionZoom": "Zoom",
-          "actionZoomWheel": "ZoomWheel",
-          "panEnabled": true,
-          "zoomEnabled": true,
-          "panSpeed": 800.0,
-          "zoomSpeed": 1.5,
-          "wheelStep": 0.15000000596046448,
-          "zoomSharpness": 12.0
-        },
-        "DontDestroy": {
-          "key": "Camera"
-        }
-      }
-    },
-    {
-      "id": 14985978013893603972,
-      "components": {
-        "Name": {
-          "name": "camera village"
-        },
-        "Transform2D": {
-          "position": [
-            -233.45660400390625,
-            1694.7220458984375
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Camera2d": {
-          "zoom": 0.30000001192092896,
-          "minZoom": 0.25,
-          "maxZoom": 4.0,
-          "rotation": 0.0,
-          "priority": 4,
-          "active": true,
-          "blendTime": 0.0
-        }
-      }
-    },
-    {
       "id": 18092514487157541069,
       "components": {
         "Name": {
@@ -203,8 +103,87 @@
                 "magicDuration": 0.6000000238418579,
                 "magicHitTime": 0.3499999940395355
               }
+            },
+            {
+              "name": "PulseBehavior",
+              "properties": {
+                "speed": 4.0,
+                "amplitude": 0.20000000298023224,
+                "spin": 180.0
+              }
             }
           ]
+        }
+      }
+    },
+    {
+      "id": 901886561833534410,
+      "components": {
+        "Name": {
+          "name": "CameraEntity"
+        },
+        "Transform2D": {
+          "position": [
+            -938.9118041992188,
+            1360.48876953125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Camera2d": {
+          "zoom": 3.0,
+          "minZoom": 2.0,
+          "maxZoom": 4.0,
+          "rotation": 0.0,
+          "priority": 3,
+          "active": true,
+          "blendTime": 0.0
+        },
+        "CameraFollow": {
+          "target": 18092514487157541069,
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "smoothTime": 0.15000000596046448,
+          "maxSpeed": 0.0,
+          "deadZone": [
+            0.0,
+            0.0
+          ],
+          "lookAhead": 20.0,
+          "lookAheadTime": 0.30000001192092896,
+          "snapOnStart": true
+        },
+        "CameraBounds": {
+          "min": [
+            -100000.0,
+            350.0
+          ],
+          "max": [
+            100000.0,
+            100000.0
+          ],
+          "limitZoom": true
+        },
+        "CameraControl": {
+          "actionX": "CameraX",
+          "actionY": "CameraY",
+          "actionZoom": "Zoom",
+          "actionZoomWheel": "ZoomWheel",
+          "panEnabled": true,
+          "zoomEnabled": true,
+          "panSpeed": 800.0,
+          "zoomSpeed": 1.5,
+          "wheelStep": 0.15000000596046448,
+          "zoomSharpness": 12.0
+        },
+        "DontDestroy": {
+          "key": "Camera"
         }
       }
     },
@@ -489,11 +468,10 @@
       "colectible"
     ],
     "categoryParent": {
-      "pnj": "histoir",
-      "colectible": "histoir"
+      "colectible": "histoir",
+      "pnj": "histoir"
     },
     "entityCategory": {
-      "14985978013893603972": "Personnages",
       "18092514487157541069": "Personnages",
       "10968357490128802466": "map",
       "9932720423414607161": "jours nuit",

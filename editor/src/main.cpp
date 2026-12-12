@@ -20,6 +20,7 @@
 #include "panels/project_panel.h"
 #include "panels/tile_palette_panel.h"
 #include "project_build.h"
+#include "compile_button.h"
 #include "theme_manager.h"
 #include "tilemap_view.h"
 #include "titleBar.h"
@@ -656,21 +657,30 @@ int main(int argc, char** argv) {
         if (ok && isProject) compileIfStale();
     };
 
+    // bouton façon unreal en bas à droite : même chose que Ctrl+B
+    auto* compileButton = new CompileButton;
+    window.statusBar()->addPermanentWidget(compileButton);
+    QObject::connect(compileButton, &QToolButton::clicked, buildAction, &QAction::trigger);
+    QObject::connect(buildAction, &QAction::changed, compileButton, [compileButton, buildAction] { compileButton->setEnabled(buildAction->isEnabled()); });
+    QObject::connect(&ctx, &EditorContext::documentChanged, compileButton, [&] { compileButton->setProjectDir(ctx.hasProject() ? ctx.projectDir() : QString()); });
+    compileButton->setProjectDir(ctx.hasProject() ? ctx.projectDir() : QString());
     QObject::connect(buildAction, &QAction::triggered, [&] {
         if (!ctx.hasProject() || build.isRunning()) return;
         if (!GameModule::required(ctx.projectDir().toStdString())) { window.statusBar()->showMessage("Aucun code", 3000); return; }
         QString err;
         if (!build.start(ctx.projectDir(), &err)) { window.statusBar()->showMessage(err, 5000); return; }
+        compileButton->buildStarted();
         window.statusBar()->showMessage("Compilation...");
         updatePlayState();
     });
     QObject::connect(&build, &ProjectBuild::finished, [&](bool ok, bool changed) {
         updatePlayState();
-        if (!ok) { window.statusBar()->showMessage("Échec de compilation", 5000); return; }
-        if (!changed) { window.statusBar()->showMessage("À jour", 3000); return; }
+        if (!ok) { compileButton->buildFinished(false); window.statusBar()->showMessage("Échec de compilation", 5000); return; }
+        if (!changed) { compileButton->buildFinished(true); window.statusBar()->showMessage("À jour", 3000); return; }
         // hot reload : pas de jeu lancé dans l'éditeur ici (Jouer est bloqué pendant la compilation)
         QString err;
         const bool reloaded = ctx.reloadGameModule(&err);
+        compileButton->buildFinished(reloaded);
         window.statusBar()->showMessage(reloaded ? "Code rechargé" : "Rechargement impossible", reloaded ? 3000 : 6000);
     });
 

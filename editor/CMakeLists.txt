@@ -34,6 +34,8 @@ add_executable(AngeVaultEditor WIN32
     src/external_tools.cpp
     src/project_build.h
     src/project_build.cpp
+    src/compile_button.h
+    src/compile_button.cpp
     src/component_descriptors.cpp
     src/component_visuals.h
     src/component_visuals.cpp
