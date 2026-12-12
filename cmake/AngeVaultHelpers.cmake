@@ -40,8 +40,8 @@ function(av_game_module name)
   # les .h dans les sources : l'ide les rattache à une cible
   add_library(${name}_game MODULE ${gen}/${name}_game_module.cpp ${files})
   target_link_libraries(${name}_game PRIVATE ${name}_project)
-  # un dossier par projet : deux projets ne s'écrasent pas leur game.so
-  set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+  # dans le projet (<dossier>/.build/game.so) : l'éditeur et le player l'y cherchent, genex = pas de sous-dossier Debug/
+  set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game LIBRARY_OUTPUT_DIRECTORY $<1:${dir}/.build>)
 endfunction()
 
 # Copie le dossier assets/ à côté de l'exécutable après chaque build

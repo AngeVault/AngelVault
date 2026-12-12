@@ -1,24 +1,30 @@
 #include "game_loop.h"
+#include "game_module.h"
 #include "game_systems.h"
 #include "input/input_manager.h"
-#include "rpg_game_code.h"
 #include "scene/project.h"
 #include "scene/scene_io.h"
 #include "scene/tilemaps.h"
 
 #include <iostream>
 
-// rpg.exe [chemin/vers/rpg.angproj] [chemin/vers/scene.scene]
-//   Sans argument : rpg.angproj à côté de l'exe (copié par CMake avec scenes/), et sa scène de départ.
-//   L'éditeur (Ctrl+F5) passe le .angproj du projet source et la scène ouverte (enregistrée juste avant).
+// AngeVaultPlayer <projet.angproj> [scène]
+//   sans scène : celle de départ du projet ; l'éditeur (Ctrl+F5) passe la scène ouverte, enregistrée juste avant
 int main(int argc, char** argv)
 {
-    const std::string projectPath = argc > 1 ? argv[1] : "rpg.angproj";
+    if (argc < 2) {
+        std::cerr << "usage : AngeVaultPlayer <projet.angproj> [scène]\n";
+        return 1;
+    }
     Project project;
     std::string error;
-    const bool hasProject = project.load(projectPath, &error);
-    if (!hasProject) {
-        std::cerr << "[RPG] " << error << "\n";
+    if (!project.load(argv[1], &error)) {
+        std::cerr << "[Player] " << error << "\n";
+        return 1;
+    }
+    // avant la scène : ses composants et behaviors viennent du module
+    if (!GameModule::load(project.directory(), &error)) {
+        std::cerr << "[Player] " << error << "\n";
         return 1;
     }
 
@@ -35,12 +41,12 @@ int main(int argc, char** argv)
     const std::string scenePath = argc > 2 ? std::string(argv[2]) : project.resolve(project.startScene);
     const SceneLoadResult scene = loadScene(game.registry(), meta, scenePath);
     if (!scene.ok) {
-        std::cerr << "[RPG] " << scene.error << "\n";
+        std::cerr << "[Player] " << scene.error << "\n";
         return 1;
     }
     std::vector<std::string> warnings = scene.warnings;
     loadTilemaps(game.registry(), project.directory(), &warnings);   // fichiers .map des entités Tilemap
-    for (const std::string& warning : warnings) std::cerr << "[RPG] " << warning << "\n";
+    for (const std::string& warning : warnings) std::cerr << "[Player] " << warning << "\n";
 
     game.run();
     return 0;

@@ -8,6 +8,7 @@
 #include "components/script_component.h"
 #include "ecs/behavior_factory.h"
 #include "ecs/game_components.h"
+#include "game_module.h"
 #include "scene/prefab.h"
 #include "scene/tilemaps.h"
 #include "components/transform2d.h"
@@ -346,6 +347,8 @@ bool EditorContext::openProject(const QString& path, QString* error) {
     Project project;
     std::string err;
     if (!project.load(toUtf8(path), &err)) { if (error) *error = fromUtf8(err); return false; }
+    // avant la scène : sans le code du jeu, ses composants seraient perdus au premier enregistrement
+    if (!GameModule::load(project.directory(), &err)) { if (error) *error = fromUtf8(err); return false; }
     m_project = std::move(project);
     const QString start = fromUtf8(m_project.resolve(m_project.startScene));
     if (QFileInfo::exists(start)) {

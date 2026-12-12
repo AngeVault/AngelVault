@@ -21,7 +21,6 @@
 #include "theme_manager.h"
 #include "tilemap_view.h"
 #include "titleBar.h"
-#include "rpg_game_code.h"
 
 #include <QAction>
 #include <QApplication>
@@ -58,12 +57,12 @@ QAction* addAction(QMenu* menu, const QString& text, const QKeySequence& shortcu
     }
 }
 
-// Chemin de rpg.exe : il est construit dans le même dossier bin/ que l'éditeur
+// le player est construit dans le même dossier bin/ que l'éditeur
 QString gameExecutablePath() {
 #ifdef Q_OS_WIN
-    const QString name = "rpg.exe";
+    const QString name = "AngeVaultPlayer.exe";
 #else
-    const QString name = "rpg";
+    const QString name = "AngeVaultPlayer";
 #endif
     return QDir(QCoreApplication::applicationDirPath()).filePath(name);
 }
@@ -408,14 +407,14 @@ int main(int argc, char** argv) {
     //  F5       : jouer dans l'éditeur (la scène du RPG remplace la vue tilemap)
     //  F6       : pause / reprise
     //  Maj+F5   : arrêter et revenir à la tilemap
-    //  Ctrl+F5  : lancer rpg.exe dans sa propre fenêtre
+    //  Ctrl+F5  : lancer le player dans sa propre fenêtre
     QMenu* run = window.addMenu("E&xécuter");
     window.menuBar()->insertMenu(help->menuAction(), run);   // placé avant « Aide »
     QAction* play  = addAction(run, "Jouer", QKeySequence(Qt::Key_F5));
     QAction* pause = addAction(run, "Pause", QKeySequence(Qt::Key_F6));
     QAction* stop  = addAction(run, "Arrêter", QKeySequence(Qt::SHIFT | Qt::Key_F5));
     run->addSeparator();
-    QAction* playExternal = addAction(run, "Lancer rpg.exe (fenêtre séparée)", QKeySequence(Qt::CTRL | Qt::Key_F5));
+    QAction* playExternal = addAction(run, "Lancer (fenêtre séparée)", QKeySequence(Qt::CTRL | Qt::Key_F5));
     run->addSeparator();
     QAction* systemsAction = addAction(run, "Systèmes...", QKeySequence());
     pause->setCheckable(true);
@@ -523,7 +522,7 @@ int main(int argc, char** argv) {
                 ? "Jeu en pause  —  F6 : reprendre, Maj+F5 : arrêter"
                 : "En jeu  —  F6 : pause, Maj+F5 : arrêter");
         else if (external)
-            window.statusBar()->showMessage("rpg.exe en cours d'exécution  —  Maj+F5 : arrêter");
+            window.statusBar()->showMessage("Jeu lancé  —  Maj+F5 : arrêter");
     };
 
     QObject::connect(play, &QAction::triggered, [&] {
@@ -568,34 +567,33 @@ int main(int argc, char** argv) {
     });
 
     QObject::connect(playExternal, &QAction::triggered, [&] {
-        if (gameProcess.state() != QProcess::NotRunning) return;
+        if (gameProcess.state() != QProcess::NotRunning || !ctx.hasProject()) return;
         const QString exe = gameExecutablePath();
         if (!QFileInfo::exists(exe)) {
-            QMessageBox::warning(&window, "rpg.exe introuvable",
+            QMessageBox::warning(&window, "Player introuvable",
                                  "Impossible de trouver :\n" + QDir::toNativeSeparators(exe) +
-                                 "\n\nCompilez la cible rpg, puis réessayez.");
+                                 "\n\nCompilez la cible AngeVaultPlayer, puis réessayez.");
             return;
         }
-        // rpg.exe joue les fichiers : on enregistre d'abord la scène (comme « Enregistrer et lancer »)
+        // le player joue les fichiers : on enregistre d'abord la scène (comme « Enregistrer et lancer »)
         if (ctx.isDirty() && !ctx.scenePath().isEmpty()) {
             QString err;
             if (!ctx.saveScene(&err)) { QMessageBox::warning(&window, "Enregistrement impossible", err); return; }
         }
-        QStringList args;   // rpg.exe <projet.angproj> <scène>
-        if (ctx.hasProject()) args << ctx.projectFile();
-        if (ctx.hasProject() && !ctx.scenePath().isEmpty()) args << ctx.scenePath();
+        QStringList args{ ctx.projectFile() };   // AngeVaultPlayer <projet.angproj> <scène>
+        if (!ctx.scenePath().isEmpty()) args << ctx.scenePath();
         gameProcess.start(exe, args);
     });
     QObject::connect(&gameProcess, &QProcess::started, [&] { updatePlayState(); });
     QObject::connect(&gameProcess, &QProcess::finished, [&](int code, QProcess::ExitStatus status) {
         updatePlayState();
         window.statusBar()->showMessage(status == QProcess::CrashExit
-            ? "rpg.exe s'est arrêté brutalement."
-            : QString("rpg.exe terminé (code %1).").arg(code), 5000);
+            ? "Le jeu s'est arrêté brutalement."
+            : QString("Jeu terminé (code %1).").arg(code), 5000);
     });
     QObject::connect(&gameProcess, &QProcess::errorOccurred, [&](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart)
-            window.statusBar()->showMessage("Impossible de lancer rpg.exe : " + gameProcess.errorString(), 5000);
+            window.statusBar()->showMessage("Impossible de lancer le jeu : " + gameProcess.errorString(), 5000);
     });
 
     // --- Fichier : ouvrir / enregistrer ---------------------------------------------------------
