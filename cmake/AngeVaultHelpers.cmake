@@ -20,6 +20,11 @@ set(AV_GAME_MODULE_API 1)
 #   <nom>_game    : module game.so / game.dll, les REGISTER_* s'enregistrent au chargement
 function(av_game_module name)
   set(dir ${CMAKE_CURRENT_SOURCE_DIR})
+  # l'éditeur compile la cible <dossier>_game (Exécuter > Compiler)
+  get_filename_component(folder ${dir} NAME)
+  if(NOT name STREQUAL folder)
+    message(WARNING "av_game_module(${name}) : le nom doit être celui du dossier (${folder}) pour compiler depuis l'éditeur")
+  endif()
   set(gen ${CMAKE_CURRENT_BINARY_DIR}/generated)
   file(GLOB_RECURSE files CONFIGURE_DEPENDS
        ${dir}/components/*.h ${dir}/components/*.hpp

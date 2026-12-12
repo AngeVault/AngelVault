@@ -32,6 +32,8 @@ add_executable(AngeVaultEditor WIN32
     src/component_descriptors.h
     src/external_tools.h
     src/external_tools.cpp
+    src/project_build.h
+    src/project_build.cpp
     src/component_descriptors.cpp
     src/component_visuals.h
     src/component_visuals.cpp
@@ -96,6 +98,8 @@ target_include_directories(AngeVaultEditor PRIVATE src)
 
 # Dossier montré par le panneau Project : le projet source (assets + scripts), pas la copie dans bin/
 target_compile_definitions(AngeVaultEditor PRIVATE AV_PROJECT_DIR="${CMAKE_SOURCE_DIR}/projects/rpg")
+# Exécuter > Compiler : cmake --build sur ce dossier, cible <projet>_game (à l'étape sdk : le build du projet)
+target_compile_definitions(AngeVaultEditor PRIVATE AV_BUILD_DIR="${CMAKE_BINARY_DIR}" AV_CMAKE="${CMAKE_COMMAND}")
 
 # Textures -> bin/assets, à côté de l'exécutable : les tilesets (rangés dans projects/sandbox/assets)
 # puis les assets du RPG

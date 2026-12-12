@@ -7,6 +7,7 @@
 #include "editor_context.h"
 #include "game_view.h"
 #include "game_loop.h"
+#include "game_module.h"
 #include "game_systems.h"
 #include "systems_dialog.h"
 #include "input_settings_dialog.h"
@@ -18,6 +19,7 @@
 #include "panels/inspector_panel.h"
 #include "panels/project_panel.h"
 #include "panels/tile_palette_panel.h"
+#include "project_build.h"
 #include "theme_manager.h"
 #include "tilemap_view.h"
 #include "titleBar.h"
@@ -160,15 +162,22 @@ int main(int argc, char** argv) {
         return true;
     };
 
-    {   // Projet ouvert au démarrage : le dernier ouvert (Fichier > Récents), sinon le RPG
+    // AngeVaultEditor [projet.angproj] [scène] : relance après Compiler
+    const QStringList args = QCoreApplication::arguments();
+    {   // Projet ouvert au démarrage : celui passé en argument, le dernier ouvert (Fichier > Récents), sinon le RPG
         const QString rpgProject = projectDir() + "/rpg.angproj";
         QStringList candidates = recentProjects();
         candidates.append(rpgProject);
+        if (args.size() > 1) candidates.prepend(args[1]);
         for (const QString& candidate : candidates) {
             QString err;
             if (openProjectFile(candidate, &err)) break;
             std::cerr << "[Projet] " << err.toStdString() << std::endl;
         }
+    }
+    if (args.size() > 2 && ctx.hasProject()) {   // scène ouverte avant la relance
+        QString err;
+        if (!ctx.openScene(QFileInfo(args[2]).absoluteFilePath(), &err)) std::cerr << "[Scene] " << err.toStdString() << std::endl;
     }
 
     CustomWindow window;
@@ -416,12 +425,16 @@ int main(int argc, char** argv) {
     run->addSeparator();
     QAction* playExternal = addAction(run, "Lancer (fenêtre séparée)", QKeySequence(Qt::CTRL | Qt::Key_F5));
     run->addSeparator();
+    QAction* buildAction = addAction(run, "Compiler", QKeySequence(Qt::CTRL | Qt::Key_B));   // code du projet, puis relance
+    run->addSeparator();
     QAction* systemsAction = addAction(run, "Systèmes...", QKeySequence());
     pause->setCheckable(true);
     pause->setEnabled(false);
     stop->setEnabled(false);
 
     GameView* gameView = nullptr;
+    ProjectBuild build;
+    QStringList restartArgs;   // rempli par Compiler : l'éditeur se relance en quittant
     QProcess gameProcess;
     gameProcess.setWorkingDirectory(QCoreApplication::applicationDirPath());   // pour trouver assets/
 
@@ -513,10 +526,12 @@ int main(int argc, char** argv) {
     auto updatePlayState = [&] {
         const bool inEditor = gameView != nullptr;
         const bool external = gameProcess.state() != QProcess::NotRunning;
-        play->setEnabled(!inEditor);
+        const bool building = build.isRunning();   // la relance fermerait le jeu
+        play->setEnabled(!inEditor && !building);
         pause->setEnabled(inEditor);
         stop->setEnabled(inEditor || external);
-        playExternal->setEnabled(!external);
+        playExternal->setEnabled(!external && !building);
+        buildAction->setEnabled(!inEditor && !external && !building);
         if (inEditor)
             window.statusBar()->showMessage(gameView->isPaused()
                 ? "Jeu en pause  —  F6 : reprendre, Maj+F5 : arrêter"
@@ -634,6 +649,25 @@ int main(int argc, char** argv) {
         else window.statusBar()->showMessage("Ouvert : " + QDir::toNativeSeparators(path), 4000);
     };
 
+    QObject::connect(buildAction, &QAction::triggered, [&] {
+        if (!ctx.hasProject() || build.isRunning()) return;
+        if (!GameModule::required(ctx.projectDir().toStdString())) { window.statusBar()->showMessage("Aucun code", 3000); return; }
+        QString err;
+        if (!build.start(ctx.projectDir(), &err)) { window.statusBar()->showMessage(err, 5000); return; }
+        window.statusBar()->showMessage("Compilation...");
+        updatePlayState();
+    });
+    QObject::connect(&build, &ProjectBuild::finished, [&](bool ok, bool changed) {
+        updatePlayState();
+        if (!ok) { window.statusBar()->showMessage("Échec de compilation", 5000); return; }
+        if (!changed) { window.statusBar()->showMessage("À jour", 3000); return; }
+        // un module chargé ne se décharge pas : on relance l'éditeur sur la même scène
+        if (!maybeSave()) { window.statusBar()->showMessage("Compilé : relancer l'éditeur"); return; }
+        restartArgs = QStringList{ ctx.projectFile() };
+        if (!ctx.scenePath().isEmpty()) restartArgs << ctx.scenePath();
+        QCoreApplication::exit(0);   // pas de fermeture des fenêtres : maybeSave est déjà passé
+    });
+
     QObject::connect(saveAction, &QAction::triggered, [&] { saveScene(); });
     QObject::connect(saveAsAction, &QAction::triggered, [&] { saveSceneAs(); });
     QObject::connect(newSceneAction, &QAction::triggered, [&] { if (maybeSave()) ctx.newScene(); });
@@ -696,5 +730,7 @@ int main(int argc, char** argv) {
         if (!gameProcess.waitForFinished(1500)) gameProcess.kill();
     }
     LogCapture::instance().uninstall();
+    // après aboutToQuit : la disposition des panneaux est enregistrée avant que le nouvel éditeur la relise
+    if (!restartArgs.isEmpty()) QProcess::startDetached(QCoreApplication::applicationFilePath(), restartArgs, QDir::currentPath());
     return result;
 }
