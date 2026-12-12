@@ -42,6 +42,8 @@ function(av_game_module name)
   # les .h dans les sources : l'ide les rattache à une cible
   add_library(${name}_game MODULE ${gen}/${name}_game_module.cpp ${files})
   target_link_libraries(${name}_game PRIVATE ${name}_project)
+  # gcc : sans symboles « unique », sinon dlclose ne décharge rien et le module rechargé réutiliserait les variables de l'ancien
+  target_compile_options(${name}_game PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fno-gnu-unique>)
   set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game)
   # projet compilé seul (éditeur, ide) : <dossier>/.build/game.so, là où l'éditeur et le player le cherchent
   # dans le dépôt du moteur il reste dans le build, pour ne pas écraser celui du projet

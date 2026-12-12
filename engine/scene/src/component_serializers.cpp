@@ -430,13 +430,15 @@ SerializerRegistry& SerializerRegistry::get() {
 }
 
 // Composants de jeu (projet) : enregistrés champ par champ grâce à REGISTER_COMPONENT / FIELD
+// refait en entier à chaque changement : un module déchargé (hot reload) emporte le code de ses lambdas
 void SerializerRegistry::syncGameComponents() {
-    const auto& game = GameComponentRegistry::get().all();
-    if (game.size() == m_gameComponents) return;
-    for (std::size_t i = m_gameComponents; i < game.size(); ++i) {
-        const GameComponentInfo info = game[i];
+    const GameComponentRegistry& registry = GameComponentRegistry::get();
+    if (registry.revision() == m_gameRevision) return;
+    std::erase_if(m_serializers, [](const ComponentSerializer& s) { return s.game; });
+    for (const GameComponentInfo& info : registry.all()) {
         ComponentSerializer s;
         s.name = info.name;
+        s.game = true;
         s.has = info.has;
         s.save = [info](Registry& r, Entity e, const SaveContext&) {
             Json j = Json::object();
@@ -450,5 +452,5 @@ void SerializerRegistry::syncGameComponents() {
         };
         addSerializer(std::move(s));
     }
-    m_gameComponents = game.size();
+    m_gameRevision = registry.revision();
 }

@@ -627,6 +627,28 @@ bool EditorContext::hasComponent(Entity e, const QString& key) {
     return false;
 }
 
+bool EditorContext::reloadGameModule(QString* error) {
+    if (!hasProject()) return false;
+    if (m_pending) commitChanges();
+    const Snapshot snapshot = captureSnapshot();
+    const bool dirty = m_dirty;
+    // avant le déchargement, plus rien ne doit venir du code du jeu : widgets, entités, pools, descripteurs
+    emit codeUnloading();
+    resetScene();
+    m_scene.clearPools();
+    clearComponentDescriptors();
+    std::string err;
+    const bool ok = GameModule::reload(toUtf8(projectDir()), &err);
+    if (!ok) {
+        std::cerr << "[Module] " << err << std::endl;
+        if (error) *error = fromUtf8(err);
+    }
+    restoreSnapshot(snapshot);   // module raté : ses composants restent manquants mais gardés
+    setDirty(dirty);
+    emit codeReloaded();
+    return ok;
+}
+
 void EditorContext::removeMissingComponent(Entity e, const std::string& name) {
     if (!isValid(e) || !removeMissing(e, name)) return;
     emit entityModified(e, nullptr);

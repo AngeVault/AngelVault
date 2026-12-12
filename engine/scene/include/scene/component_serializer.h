@@ -45,6 +45,7 @@ struct ComponentSerializer {
     std::function<bool(Registry&, Entity)> has;
     std::function<Json(Registry&, Entity, const SaveContext&)> save;
     std::function<void(Registry&, Entity, const Json&, const LoadContext&)> load;   // ajoute le composant
+    bool game = false;   // copie d'un composant de jeu : refaite quand GameComponentRegistry change
 };
 
 class SerializerRegistry {
@@ -75,9 +76,9 @@ public:
 
 private:
     SerializerRegistry() = default;
-    void syncGameComponents();   // ajoute les composants de jeu (REGISTER_COMPONENT) pas encore connus
+    void syncGameComponents();   // recopie les composants de jeu (REGISTER_COMPONENT) s'ils ont changé
     std::vector<ComponentSerializer> m_serializers;
-    std::size_t m_gameComponents = 0;
+    int m_gameRevision = -1;
 };
 
 // ---- Aides JSON (aussi utiles pour vos propres serializers) --------------------------------------

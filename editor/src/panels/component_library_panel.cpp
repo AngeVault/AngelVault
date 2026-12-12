@@ -297,12 +297,7 @@ private:
 ComponentLibraryPanel::ComponentLibraryPanel(EditorContext& context, QWidget* parent) : QWidget(parent), m_ctx(context) {
     setObjectName("componentLibraryPanel");
 
-    for (const ComponentDesc& d : componentDescriptors())
-        if (d.add) m_entries.push_back({ "component:" + d.name, d.name, d.category, d.icon });
-    for (const std::string& name : BehaviorFactory::get().names()) {
-        const QString n = QString::fromStdString(name);
-        m_entries.push_back({ "behavior:" + n, n, kBehaviorCategory, "code" });
-    }
+    buildEntries();
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(8, 6, 8, 6);
@@ -371,11 +366,22 @@ ComponentLibraryPanel::ComponentLibraryPanel(EditorContext& context, QWidget* pa
     connect(&m_ctx, &EditorContext::componentsChanged, this, &ComponentLibraryPanel::refreshPresence);
     connect(&m_ctx, &EditorContext::entityModified, this, &ComponentLibraryPanel::refreshPresence);
     connect(&m_ctx, &EditorContext::sceneChanged, this, &ComponentLibraryPanel::refreshPresence);
+    connect(&m_ctx, &EditorContext::codeReloaded, this, [this] { buildEntries(); rebuildCards(); refreshPresence(); });
     connect(&m_ctx, &EditorContext::documentChanged, this, [this] {
         const QString file = m_ctx.hasProject() ? m_ctx.projectDir() + "/editor.json" : QString();
         if (file != m_file) load();
     });
     load();
+}
+
+void ComponentLibraryPanel::buildEntries() {
+    m_entries.clear();
+    for (const ComponentDesc& d : componentDescriptors())
+        if (d.add) m_entries.push_back({ "component:" + d.name, d.name, d.category, d.icon });
+    for (const std::string& name : BehaviorFactory::get().names()) {
+        const QString n = QString::fromStdString(name);
+        m_entries.push_back({ "behavior:" + n, n, kBehaviorCategory, "code" });
+    }
 }
 
 void ComponentLibraryPanel::resizeEvent(QResizeEvent* e) {

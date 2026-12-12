@@ -121,6 +121,8 @@ public:
     QString scenePath() const { return m_scenePath; }   // "" = scène jamais enregistrée
     QString sceneName() const;                          // "main.scene" (ou "Sans titre")
     bool openProject(const QString& angprojPath, QString* error = nullptr);   // + sa scène de départ
+    // hot reload après compilation : la scène passe par un instantané, l'historique reste valable
+    bool reloadGameModule(QString* error = nullptr);
     bool openScene(const QString& path, QString* error = nullptr);
     bool saveScene(QString* error = nullptr);                                // dans scenePath()
     bool saveSceneAs(const QString& path, QString* error = nullptr);         // et l'ajoute au projet
@@ -198,6 +200,8 @@ public:
     void setBrushShape(BrushShape shape);
 
 signals:
+    void codeUnloading();   // le code du jeu va être déchargé : lâcher tout ce qui en vient, tout de suite
+    void codeReloaded();    // nouveaux composants, behaviors et systèmes
     void sceneChanged();                          // entités ajoutées / supprimées / renommées
     void selectionChanged(Entity e);              // NULL_ENTITY si plus rien n'est sélectionné
     void entityModified(Entity e, QObject* source);

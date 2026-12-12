@@ -127,6 +127,10 @@ public:
 	}
 
 
+    // retire tous les pools, donc tous les composants : avant de décharger le code qui a créé leurs types (hot reload)
+    // les générations restent : une vieille Entity ne désigne pas une nouvelle
+    void clearPools() { m_pools.clear(); }
+
 private:
 
     std::vector<uint32_t> m_generations;

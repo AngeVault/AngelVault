@@ -18,6 +18,7 @@
 // Tout système enregistré est ajouté automatiquement à chaque Game (rpg.exe, et F5 dans l'éditeur).
 // Son constructeur peut être vide, ou prendre Game& ou sf::RenderTarget& (pour dessiner dans l'image du jeu).
 // On l'active / désactive comme les systèmes du moteur : éditeur > Exécuter > Systèmes...
+#include "ecs/game_module_tag.h"
 #include "ecs/registry.h"
 #include "ecs/system.h"
 #include "ecs/system_manager.h"
@@ -36,6 +37,7 @@ struct GameSystemInfo {
     std::string name;
     std::string file;   // __FILE__ de REGISTER_SYSTEM
     std::function<std::unique_ptr<ISystem>(Game& game, sf::RenderTarget& target)> create;
+    bool fromModule = false;   // retiré au déchargement du module (hot reload)
 };
 
 class GameSystemRegistry {
@@ -56,6 +58,7 @@ public:
             s->name = name;
             return s;
         };
+        info.fromModule = GameModuleTag::loading();
         for (GameSystemInfo& existing : m_systems)
             if (existing.name == name) { existing = std::move(info); return true; }
         m_systems.push_back(std::move(info));
@@ -65,6 +68,7 @@ public:
     const std::vector<GameSystemInfo>& all() const { return m_systems; }
 
     static void registerSystems(Game& game);
+    void removeModule();   // avant de décharger le module : ses lambdas sont dans son code
 
 
 private:

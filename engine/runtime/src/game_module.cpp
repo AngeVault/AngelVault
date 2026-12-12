@@ -1,4 +1,9 @@
 #include "game_module.h"
+#include "ecs/behavior_factory.h"
+#include "ecs/game_components.h"
+#include "ecs/game_module_tag.h"
+#include "game_systems.h"
+#include "scene/component_serializer.h"
 
 #include <filesystem>
 #include <vector>
@@ -26,6 +31,9 @@ using ApiFn = int (*)();
 
 // un seul module par session : deux projets mélangeraient leurs registres
 std::string loadedPath;
+void* loadedLib = nullptr;
+fs::path loadedFile;   // la copie chargée
+int loadCount = 0;     // nom de copie différent à chaque rechargement
 
 #ifdef _WIN32
 void* openLibrary(const fs::path& p, std::string& err) {
@@ -34,6 +42,7 @@ void* openLibrary(const fs::path& p, std::string& err) {
     return lib;
 }
 void* findSymbol(void* lib, const char* name) { return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(lib), name)); }
+void closeLibrary(void* lib) { FreeLibrary(static_cast<HMODULE>(lib)); }
 unsigned long processId() { return GetCurrentProcessId(); }
 #else
 void* openLibrary(const fs::path& p, std::string& err) {
@@ -42,10 +51,12 @@ void* openLibrary(const fs::path& p, std::string& err) {
     return lib;
 }
 void* findSymbol(void* lib, const char* name) { return dlsym(lib, name); }
+void closeLibrary(void* lib) { dlclose(lib); }
 unsigned long processId() { return static_cast<unsigned long>(getpid()); }
 #endif
 
 // on charge une copie : l'original reste libre pour le linker (une dll chargée est verrouillée sous windows)
+// nom différent à chaque fois : dlopen rendrait l'ancienne si elle n'était pas vraiment déchargée
 fs::path loadedCopy(const fs::path& original, std::string& err) {
     const fs::path dir = original.parent_path() / "loaded";
     std::error_code ec;
@@ -54,9 +65,24 @@ fs::path loadedCopy(const fs::path& original, std::string& err) {
     std::vector<fs::path> old;
     for (const auto& entry : fs::directory_iterator(dir, ec)) old.push_back(entry.path());
     for (const fs::path& p : old) fs::remove(p, ec);
-    const fs::path copy = dir / (original.stem().string() + "-" + std::to_string(processId()) + original.extension().string());
+    const std::string name = original.stem().string() + "-" + std::to_string(processId()) + "-" + std::to_string(++loadCount);
+    const fs::path copy = dir / (name + original.extension().string());
     if (!fs::copy_file(original, copy, fs::copy_options::overwrite_existing, ec)) { err = "copie impossible vers " + fromPath(copy) + " : " + ec.message(); return {}; }
     return copy;
+}
+
+// retire du moteur tout ce qui pointe dans le code du module, puis le décharge
+void unloadCurrent() {
+    BehaviorFactory::get().removeModule();
+    GameSystemRegistry::get().removeModule();
+    GameComponentRegistry::get().removeModule();
+    SerializerRegistry::get();   // se resynchronise : ses copies des composants de jeu partent avant le code
+    closeLibrary(loadedLib);
+    std::error_code ec;
+    fs::remove(loadedFile, ec);
+    loadedLib = nullptr;
+    loadedFile.clear();
+    loadedPath.clear();
 }
 } // namespace
 
@@ -88,14 +114,28 @@ bool load(const std::string& projectDir, std::string* error) {
     std::string err;
     const fs::path copy = loadedCopy(p, err);
     if (copy.empty()) { setError(error, "module illisible : " + file + " : " + err); return false; }
+    GameModuleTag::setLoading(true);   // ses REGISTER_* tournent pendant le chargement
     void* lib = openLibrary(copy, err);
+    GameModuleTag::setLoading(false);
     if (!lib) { setError(error, "module illisible : " + file + " : " + err); return false; }
-    // jamais déchargé, même refusé : ses REGISTER_* ont déjà rempli les registres au chargement
-    auto api = reinterpret_cast<ApiFn>(findSymbol(lib, "avGameModuleApi"));
-    if (!api) { setError(error, "pas un module AngeVault : " + file); return false; }
-    if (api() != AV_GAME_MODULE_API) { setError(error, "module d'une autre version du moteur : recompiler le projet"); return false; }
+    loadedLib = lib;
+    loadedFile = copy;
     loadedPath = key;
+    auto api = reinterpret_cast<ApiFn>(findSymbol(lib, "avGameModuleApi"));
+    if (!api) { setError(error, "pas un module AngeVault : " + file); unloadCurrent(); return false; }
+    if (api() != AV_GAME_MODULE_API) { setError(error, "module d'une autre version du moteur : recompiler le projet"); unloadCurrent(); return false; }
     return true;
 }
+
+bool reload(const std::string& projectDir, std::string* error) {
+    if (loadedLib) {
+        std::error_code ec;
+        if (fromPath(fs::weakly_canonical(toPath(path(projectDir)), ec)) != loadedPath) { setError(error, "un autre projet est chargé : relancer pour changer de projet"); return false; }
+        unloadCurrent();
+    }
+    return load(projectDir, error);
+}
+
+bool loaded() { return loadedLib != nullptr; }
 
 }

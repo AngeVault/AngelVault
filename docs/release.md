@@ -31,7 +31,7 @@ Le MinGW, le cmake et le ninja qui ont compilé le moteur sont copiés dans `too
 ## Avant d'envoyer
 
 1. Extrais l'archive ailleurs que dans le dépôt, puis lance `bin/AngeVaultEditor`.
-2. Le projet d'exemple s'ouvre, avec ses composants grisés. Ctrl+B : l'éditeur compile puis redémarre, et les composants sont actifs.
+2. Le projet d'exemple s'ouvre, avec ses composants grisés. Ctrl+B : l'éditeur compile puis recharge le code, et les composants sont actifs.
 3. F5 et Ctrl+F5 lancent le jeu.
 4. Fichier > Nouveau projet, puis Ctrl+B : ça compile, et le dossier s'ouvre dans VS Code avec l'autocomplétion.
 

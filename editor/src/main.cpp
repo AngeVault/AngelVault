@@ -165,7 +165,7 @@ int main(int argc, char** argv) {
         return true;
     };
 
-    // AngeVaultEditor [projet.angproj] [scène] : relance après Compiler
+    // AngeVaultEditor [projet.angproj] [scène]
     {   // Projet ouvert au démarrage : celui passé en argument, le dernier ouvert (Fichier > Récents), sinon le RPG
         const QString rpgProject = projectDir() + "/rpg.angproj";
         QStringList candidates = recentProjects();
@@ -177,7 +177,7 @@ int main(int argc, char** argv) {
             std::cerr << "[Projet] " << err.toStdString() << std::endl;
         }
     }
-    if (args.size() > 2 && ctx.hasProject()) {   // scène ouverte avant la relance
+    if (args.size() > 2 && ctx.hasProject()) {   // scène demandée en argument
         QString err;
         if (!ctx.openScene(args[2], &err)) std::cerr << "[Scene] " << err.toStdString() << std::endl;
     }
@@ -436,7 +436,6 @@ int main(int argc, char** argv) {
 
     GameView* gameView = nullptr;
     ProjectBuild build;
-    QStringList restartArgs;   // rempli par Compiler : l'éditeur se relance en quittant
     QProcess gameProcess;
     gameProcess.setWorkingDirectory(QCoreApplication::applicationDirPath());   // pour trouver assets/
 
@@ -663,11 +662,10 @@ int main(int argc, char** argv) {
         updatePlayState();
         if (!ok) { window.statusBar()->showMessage("Échec de compilation", 5000); return; }
         if (!changed) { window.statusBar()->showMessage("À jour", 3000); return; }
-        // un module chargé ne se décharge pas : on relance l'éditeur sur la même scène
-        if (!maybeSave()) { window.statusBar()->showMessage("Compilé : relancer l'éditeur"); return; }
-        restartArgs = QStringList{ ctx.projectFile() };
-        if (!ctx.scenePath().isEmpty()) restartArgs << ctx.scenePath();
-        QCoreApplication::exit(0);   // pas de fermeture des fenêtres : maybeSave est déjà passé
+        // hot reload : pas de jeu lancé dans l'éditeur ici (Jouer est bloqué pendant la compilation)
+        QString err;
+        const bool reloaded = ctx.reloadGameModule(&err);
+        window.statusBar()->showMessage(reloaded ? "Code rechargé" : "Rechargement impossible", reloaded ? 3000 : 6000);
     });
 
     QObject::connect(saveAction, &QAction::triggered, [&] { saveScene(); });
@@ -734,7 +732,5 @@ int main(int argc, char** argv) {
         if (!gameProcess.waitForFinished(1500)) gameProcess.kill();
     }
     LogCapture::instance().uninstall();
-    // après aboutToQuit : la disposition des panneaux est enregistrée avant que le nouvel éditeur la relise
-    if (!restartArgs.isEmpty()) QProcess::startDetached(QCoreApplication::applicationFilePath(), restartArgs, QDir::currentPath());
     return result;
 }

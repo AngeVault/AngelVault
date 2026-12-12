@@ -37,7 +37,9 @@ struct ComponentDesc {
     QString icon;       // glyphe de component_visuals.h
 };
 
-const std::vector<ComponentDesc>& componentDescriptors();
+const std::vector<ComponentDesc>& componentDescriptors();   // refaite quand les composants de jeu changent
+// avant de décharger le module du jeu : ses descripteurs copient des fonctions de son code
+void clearComponentDescriptors();
 
 // catégories de base du moteur, dans l'ordre du panneau composants
 struct ComponentCategory { QString id; QString tooltip; QString icon; };

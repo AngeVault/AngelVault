@@ -79,6 +79,12 @@ InspectorPanel::InspectorPanel(EditorContext& context, QWidget* parent) : QWidge
 
     // Reconstruit au prochain tour de boucle : jamais pendant le clic d'un bouton du panneau
     connect(&m_ctx, &EditorContext::selectionChanged, this, &InspectorPanel::scheduleRebuild);
+    // hot reload : les champs affichés appellent le code du jeu, ils partent avant lui
+    connect(&m_ctx, &EditorContext::codeUnloading, this, [this] {
+        m_refreshers.clear();
+        m_dropZone = nullptr;
+        m_scroll->setWidget(new QWidget);
+    });
     connect(&m_ctx, &EditorContext::sceneChanged, this, [this] { if (!m_ctx.hasSelection()) scheduleRebuild(); });
     // Comportement ajouté / retiré (glisser-déposer, menu) : sections à refaire
     connect(&m_ctx, &EditorContext::componentsChanged, this, [this](Entity e) {

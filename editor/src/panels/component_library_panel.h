@@ -38,6 +38,7 @@ private:
     static constexpr const char* kFolderPrefix = "@dir:";
     static constexpr const char* kFavorites = "@fav";
 
+    void buildEntries();   // composants et behaviors connus (refait après un hot reload)
     void load();
     void save();
     void rebuildChips();

@@ -8,6 +8,7 @@
 //     class PlayerBehavior : public IBehavior { ... };
 //     REGISTER_BEHAVIOR(PlayerBehavior)
 #include "ecs/behavior.h"
+#include "ecs/game_module_tag.h"
 
 #include <algorithm>
 #include <cctype>
@@ -29,8 +30,11 @@ public:
         m_creators[name] = [] { return std::make_unique<T>(); };
         m_names[std::type_index(typeid(T))] = name;
         m_files[name] = sourceFile;
+        if (GameModuleTag::loading()) m_module.emplace_back(name, std::type_index(typeid(T)));
         return true;
     }
+
+    void removeModule();   // avant de décharger le module : ses créateurs et ses typeid sont dans son code
 
     // nullptr si le nom est inconnu (comportement renommé ou supprimé du code)
     std::unique_ptr<IBehavior> create(const std::string& name) const {
@@ -78,6 +82,7 @@ private:
     std::unordered_map<std::string, Creator> m_creators;
     std::unordered_map<std::string, std::string> m_files;
     std::unordered_map<std::type_index, std::string> m_names;
+    std::vector<std::pair<std::string, std::type_index>> m_module;   // enregistrés par le module
 };
 
 // `inline` : la ligne peut être dans un .h inclus plusieurs fois, l'enregistrement n'a lieu qu'une fois

@@ -21,7 +21,7 @@ Moteur de jeu 2D avec son éditeur. Tu écris tes composants, comportements et s
 ## Démarrer
 
 1. Lance l'éditeur. Il ouvre le projet d'exemple.
-2. La première fois, les composants du jeu apparaissent en gris : le code n'est pas encore compilé. Fais **Exécuter > Compiler** (Ctrl+B). L'éditeur compile puis redémarre.
+2. La première fois, les composants du jeu apparaissent en gris : le code n'est pas encore compilé. Fais **Exécuter > Compiler** (Ctrl+B). L'éditeur compile puis recharge le code, sans redémarrer.
 3. **F5** pour jouer dans l'éditeur, **Ctrl+F5** pour lancer le jeu dans sa propre fenêtre.
 
 ## Ton projet
@@ -32,7 +32,7 @@ Moteur de jeu 2D avec son éditeur. Tu écris tes composants, comportements et s
    - `components/` : données (`REGISTER_COMPONENT`)
    - `behaviors/` : scripts posés sur une entité (`REGISTER_BEHAVIOR`), un exemple est fourni
    - `systems/` : logique sur toutes les entités (`REGISTER_SYSTEM`)
-4. Dans l'éditeur : **Ctrl+B**. En cas d'erreur, elle s'affiche dans la Console et l'éditeur ne redémarre pas.
+4. Dans l'éditeur : **Ctrl+B**. Le code est rechargé, la scène et l'historique (Ctrl+Z) sont gardés. En cas d'erreur, elle s'affiche dans la Console et rien ne change.
 
 Tes scènes ne perdent jamais un composant dont le code ne compile plus : il reste grisé jusqu'à la prochaine compilation réussie.
 

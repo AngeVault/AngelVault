@@ -18,6 +18,10 @@ GameSystemRegistry& GameSystemRegistry::get()
     return instance;
 }
 
+void GameSystemRegistry::removeModule() {
+    std::erase_if(m_systems, [](const GameSystemInfo& s) { return s.fromModule; });
+}
+
 void GameSystemRegistry::registerSystems(Game& game) {
     game.systems().addSystem<TileCollisionSystem>();
     game.systems().addSystem<PhysicsSystem>();

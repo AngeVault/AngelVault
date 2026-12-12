@@ -18,6 +18,7 @@
 //  - on puisse glisser son fichier .h sur une entité.
 // Types de champs possibles : float, int, bool, sf::Vector2f, std::string.
 // Dans le code du jeu, c'est un composant ECS comme les autres : registry.getComponent<Health>(e).
+#include "ecs/game_module_tag.h"
 #include "ecs/reflect.h"
 #include "ecs/registry.h"
 
@@ -35,6 +36,7 @@ struct GameComponentInfo {
     std::function<void(Registry&, Entity)> add;
     std::function<void(Registry&, Entity)> remove;
     std::function<ReflectedComponent(Registry&, Entity)> reflect;   // ses champs (pointeurs vers le composant)
+    bool fromModule = false;                                  // retiré au déchargement du module (hot reload)
 };
 
 class GameComponentRegistry {
@@ -49,6 +51,8 @@ public:
         info.add = [](Registry& r, Entity e) { if (!r.hasComponent<T>(e)) r.addComponent<T>(e); };
         info.remove = [](Registry& r, Entity e) { r.removeComponent<T>(e); };
         info.reflect = [](Registry& r, Entity e) { return reflectComponent<T>(r.getComponent<T>(e)); };
+        info.fromModule = GameModuleTag::loading();
+        ++m_revision;
         for (GameComponentInfo& existing : m_components)
             if (existing.name == name) { existing = std::move(info); return true; }
         m_components.push_back(std::move(info));
@@ -56,6 +60,8 @@ public:
     }
 
     const std::vector<GameComponentInfo>& all() const { return m_components; }
+    int revision() const { return m_revision; }   // change à chaque ajout ou retrait : les copies se resynchronisent
+    void removeModule();                          // avant de décharger le module : ses lambdas sont dans son code
 
     const GameComponentInfo* find(const std::string& name) const {
         for (const GameComponentInfo& c : m_components) if (c.name == name) return &c;
@@ -79,6 +85,7 @@ public:
 
 private:
     std::vector<GameComponentInfo> m_components;
+    int m_revision = 0;
 };
 
 // Un champ du composant, dans REGISTER_COMPONENT : FIELD(hp)
