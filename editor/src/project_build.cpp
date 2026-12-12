@@ -9,6 +9,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcessEnvironment>
 #include <QStandardPaths>
 
 namespace {
@@ -36,34 +37,68 @@ QString sdkDir() {
 #endif
 }
 
-QString cmakeProgram() {
-#ifdef AV_CMAKE
-    if (QFileInfo::exists(define(AV_CMAKE))) return define(AV_CMAKE);
+#ifdef Q_OS_WIN
+const QString kExe = ".exe";
+#else
+const QString kExe;
 #endif
-    return QStandardPaths::findExecutable("cmake");
+
+// outil livré avec l'éditeur (release windows : tools/cmake, tools/ninja, tools/mingw)
+QString bundled(const QString& rel) {
+    const QString path = QDir(QCoreApplication::applicationDirPath()).absoluteFilePath("../tools/" + rel);
+    return QFileInfo::exists(path) ? QDir::cleanPath(path) : QString();
 }
 
-// même générateur, compilateur et type de build que le moteur : un module doit avoir son abi c++
+// livré, sinon celui qui a compilé le moteur, sinon celui du PATH
+QString tool(const QString& rel, const QString& built, const QString& name) {
+    if (const QString b = bundled(rel + kExe); !b.isEmpty()) return b;
+    if (!built.isEmpty() && QFileInfo::exists(built)) return built;
+    return name.isEmpty() ? QString() : QStandardPaths::findExecutable(name);
+}
+
+QString cmakeProgram() {
+#ifdef AV_CMAKE
+    return tool("cmake/bin/cmake", define(AV_CMAKE), "cmake");
+#else
+    return tool("cmake/bin/cmake", {}, "cmake");
+#endif
+}
+
+QString makeProgram() {
+#ifdef AV_MAKE_PROGRAM
+    return tool("ninja/ninja", define(AV_MAKE_PROGRAM), "ninja");
+#else
+    return tool("ninja/ninja", {}, "ninja");
+#endif
+}
+
+// pas de nom à chercher : sans compilateur connu, cmake prend celui du système
+QString compiler() {
+#ifdef AV_CXX_COMPILER
+    return tool("mingw/bin/g++", define(AV_CXX_COMPILER), {});
+#else
+    return tool("mingw/bin/g++", {}, {});
+#endif
+}
+
+QString generator() {
+    if (!makeProgram().isEmpty()) return "Ninja";
+#ifdef Q_OS_WIN
+    return "MinGW Makefiles";
+#else
+    return "Unix Makefiles";
+#endif
+}
+
+// même compilateur et type de build que le moteur : un module doit avoir son abi c++
 QJsonObject cacheVariables(const QString& sdk) {
     QJsonObject vars{ { "AngeVault_DIR", sdk }, { "CMAKE_EXPORT_COMPILE_COMMANDS", "ON" } };
 #ifdef AV_BUILD_TYPE
     if (!define(AV_BUILD_TYPE).isEmpty()) vars["CMAKE_BUILD_TYPE"] = define(AV_BUILD_TYPE);
 #endif
-#ifdef AV_MAKE_PROGRAM
-    if (QFileInfo::exists(define(AV_MAKE_PROGRAM))) vars["CMAKE_MAKE_PROGRAM"] = define(AV_MAKE_PROGRAM);
-#endif
-#ifdef AV_CXX_COMPILER
-    if (QFileInfo::exists(define(AV_CXX_COMPILER))) vars["CMAKE_CXX_COMPILER"] = define(AV_CXX_COMPILER);
-#endif
+    if (const QString make = makeProgram(); !make.isEmpty()) vars["CMAKE_MAKE_PROGRAM"] = make;
+    if (const QString cxx = compiler(); !cxx.isEmpty()) vars["CMAKE_CXX_COMPILER"] = cxx;
     return vars;
-}
-
-QString generator() {
-#ifdef AV_GENERATOR
-    return define(AV_GENERATOR);
-#else
-    return "Ninja";
-#endif
 }
 
 // CMakeUserPresets.json : l'ide ouvre le dossier avec le même build que l'éditeur (autocomplétion)
@@ -146,6 +181,11 @@ bool ProjectBuild::start(const QString& projectDir, QString* error) {
     for (auto it = vars.begin(); it != vars.end(); ++it) configure << "-D" + it.key() + "=" + it.value().toString();
     m_steps = { configure, { "--build", build } };
 
+    // mingw livré : ses outils (as, ld) doivent être dans le PATH du compilateur
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    if (const QString mingw = bundled("mingw/bin"); !mingw.isEmpty()) env.insert("PATH", QDir::toNativeSeparators(mingw) + QDir::listSeparator() + env.value("PATH"));
+    m_process.setProcessEnvironment(env);
+
     m_module = QString::fromStdString(GameModule::path(projectDir.toStdString()));
     m_before = modified(m_module);
     m_pending.clear();
@@ -199,7 +239,13 @@ bool ProjectBuild::createCode(const QString& projectDir, const QString& name, QS
         "    }\n"
         "};\n"
         "REGISTER_BEHAVIOR(RotateBehavior)\n";
+    // ide prêt avant le premier ctrl+b : presets et cmake à utiliser (celui livré sous windows)
+    const QString sdk = sdkDir();
+    if (!sdk.isEmpty()) writePresets(projectDir, cacheVariables(sdk));
+    dir.mkpath(".vscode");
+    const QJsonObject vscode{ { "cmake.useCMakePresets", "always" }, { "cmake.cmakePath", cmakeProgram() } };
     return writeIfMissing(dir.filePath("CMakeLists.txt"), cmake, error)
-        && writeIfMissing(dir.filePath(".gitignore"), ".build/\nCMakeUserPresets.json\n", error)
+        && writeIfMissing(dir.filePath(".gitignore"), ".build/\nCMakeUserPresets.json\n.vscode/\n", error)
+        && writeIfMissing(dir.filePath(".vscode/settings.json"), QString::fromUtf8(QJsonDocument(vscode).toJson()), error)
         && writeIfMissing(dir.filePath("behaviors/rotate_behavior.h"), example, error);
 }

@@ -69,13 +69,12 @@ QString gameExecutablePath() {
     return QDir(QCoreApplication::applicationDirPath()).filePath(name);
 }
 
-// Dossier affiché par le panneau Project (défini par CMake : le projet RPG, assets + scripts)
+// projet de départ : le rpg des sources (dev), sinon l'exemple livré avec l'éditeur (release)
 QString projectDir() {
 #ifdef AV_PROJECT_DIR
-    return QStringLiteral(AV_PROJECT_DIR);
-#else
-    return QCoreApplication::applicationDirPath() + "/assets";
+    if (QFileInfo::exists(QStringLiteral(AV_PROJECT_DIR))) return QStringLiteral(AV_PROJECT_DIR);
 #endif
+    return QDir::cleanPath(QCoreApplication::applicationDirPath() + "/../projects/rpg");
 }
 
 // Panneau détachable (Qt Advanced Docking System) : on le glisse par son onglet, on le dépose sur un
@@ -146,6 +145,10 @@ int main(int argc, char** argv) {
 #endif
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QApplication app(argc, argv);
+    // arguments en absolu, puis dossier courant = celui de l'exe : assets/ et shaders/ y sont, d'où qu'on lance l'éditeur
+    QStringList args = QCoreApplication::arguments();
+    for (int i = 1; i < args.size(); ++i) args[i] = QFileInfo(args[i]).absoluteFilePath();
+    QDir::setCurrent(QCoreApplication::applicationDirPath());
     LogCapture::instance().install();                   // std::cout / std::cerr / sf::err() -> panneau Console
     QApplication::setOrganizationName("AngeVault");   // pour QSettings (thème, etc.)
     QApplication::setApplicationName("AngeVault Editor");
@@ -163,7 +166,6 @@ int main(int argc, char** argv) {
     };
 
     // AngeVaultEditor [projet.angproj] [scène] : relance après Compiler
-    const QStringList args = QCoreApplication::arguments();
     {   // Projet ouvert au démarrage : celui passé en argument, le dernier ouvert (Fichier > Récents), sinon le RPG
         const QString rpgProject = projectDir() + "/rpg.angproj";
         QStringList candidates = recentProjects();
@@ -177,7 +179,7 @@ int main(int argc, char** argv) {
     }
     if (args.size() > 2 && ctx.hasProject()) {   // scène ouverte avant la relance
         QString err;
-        if (!ctx.openScene(QFileInfo(args[2]).absoluteFilePath(), &err)) std::cerr << "[Scene] " << err.toStdString() << std::endl;
+        if (!ctx.openScene(args[2], &err)) std::cerr << "[Scene] " << err.toStdString() << std::endl;
     }
 
     CustomWindow window;
