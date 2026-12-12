@@ -691,6 +691,8 @@ int main(int argc, char** argv) {
             QMessageBox::warning(&window, "Création impossible", QString::fromUtf8(err.c_str()));
             return;
         }
+        QString codeErr;   // de quoi écrire du c++ tout de suite (Ctrl+B)
+        if (!ProjectBuild::createCode(dir, name, &codeErr)) QMessageBox::warning(&window, "Création impossible", codeErr);
         openFile(QString::fromStdString(created.filePath));
     });
     QObject::connect(recent, &QMenu::aboutToShow, [&] {   // liste à jour à chaque ouverture du menu

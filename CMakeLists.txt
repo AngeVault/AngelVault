@@ -17,8 +17,9 @@ include(Dependencies)
 include(AngeVaultHelpers)
 
 add_subdirectory(engine)               # LE MOTEUR : un module par sous-système
+include(AngeVaultSdk)                  # find_package(AngeVault) pour les projets de jeu
 add_subdirectory(projects/sandbox)     # UN PROJET : main.cpp + behaviors (exécutable Sandbox)
-add_subdirectory(projects/rpg)          # code du rpg : module projects/rpg/.build/game.so
+add_subdirectory(projects/rpg)          # code du rpg, pour test_combat (game.so : Compiler dans l'éditeur)
 add_subdirectory(player)                # AngeVaultPlayer : joue n'importe quel projet
 
 if(AV_BUILD_EDITOR)

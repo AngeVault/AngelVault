@@ -98,8 +98,9 @@ target_include_directories(AngeVaultEditor PRIVATE src)
 
 # Dossier montré par le panneau Project : le projet source (assets + scripts), pas la copie dans bin/
 target_compile_definitions(AngeVaultEditor PRIVATE AV_PROJECT_DIR="${CMAKE_SOURCE_DIR}/projects/rpg")
-# Exécuter > Compiler : cmake --build sur ce dossier, cible <projet>_game (à l'étape sdk : le build du projet)
-target_compile_definitions(AngeVaultEditor PRIVATE AV_BUILD_DIR="${CMAKE_BINARY_DIR}" AV_CMAKE="${CMAKE_COMMAND}")
+# Exécuter > Compiler : le projet est configuré avec le sdk du moteur, et la même chaîne que lui (abi c++)
+target_compile_definitions(AngeVaultEditor PRIVATE AV_SDK_DIR="${CMAKE_BINARY_DIR}/sdk" AV_CMAKE="${CMAKE_COMMAND}"
+  AV_GENERATOR="${CMAKE_GENERATOR}" AV_MAKE_PROGRAM="${CMAKE_MAKE_PROGRAM}" AV_CXX_COMPILER="${CMAKE_CXX_COMPILER}" AV_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
 
 # Textures -> bin/assets, à côté de l'exécutable : les tilesets (rangés dans projects/sandbox/assets)
 # puis les assets du RPG
@@ -108,11 +109,8 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/projects/rpg/assets)
   av_copy_assets(AngeVaultEditor ${CMAKE_SOURCE_DIR}/projects/rpg/assets)
 endif()
 
-# le player (Ctrl+F5) et le module du projet ouvert par défaut sont compilés avec l'éditeur
+# le player (Ctrl+F5) est compilé avec l'éditeur, le code des projets par Exécuter > Compiler
 add_dependencies(AngeVaultEditor AngeVaultPlayer)
-if(TARGET rpg_game)
-  add_dependencies(AngeVaultEditor rpg_game)
-endif()
 
 if(WIN32)
   # dwmapi : ombre / coins arrondis / Snap ; shell32 : barre des tâches auto-masquée

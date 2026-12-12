@@ -2,7 +2,9 @@ function(av_module name)
   cmake_parse_arguments(AV "" "" "DEPS" ${ARGN})
   file(GLOB_RECURSE srcs CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
   target_sources(av_engine PRIVATE ${srcs})
-  target_include_directories(av_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  # sources pendant le build, include/ du sdk une fois installé
+  target_include_directories(av_engine PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/ DESTINATION include COMPONENT sdk)
   # les modules internes sont déjà dans av_engine, on ne lie que l'externe
   foreach(dep IN LISTS AV_DEPS)
     if(NOT dep MATCHES "^AngeVault::")
@@ -20,11 +22,6 @@ set(AV_GAME_MODULE_API 1)
 #   <nom>_game    : module game.so / game.dll, les REGISTER_* s'enregistrent au chargement
 function(av_game_module name)
   set(dir ${CMAKE_CURRENT_SOURCE_DIR})
-  # l'éditeur compile la cible <dossier>_game (Exécuter > Compiler)
-  get_filename_component(folder ${dir} NAME)
-  if(NOT name STREQUAL folder)
-    message(WARNING "av_game_module(${name}) : le nom doit être celui du dossier (${folder}) pour compiler depuis l'éditeur")
-  endif()
   set(gen ${CMAKE_CURRENT_BINARY_DIR}/generated)
   file(GLOB_RECURSE files CONFIGURE_DEPENDS
        ${dir}/components/*.h ${dir}/components/*.hpp
@@ -45,8 +42,12 @@ function(av_game_module name)
   # les .h dans les sources : l'ide les rattache à une cible
   add_library(${name}_game MODULE ${gen}/${name}_game_module.cpp ${files})
   target_link_libraries(${name}_game PRIVATE ${name}_project)
-  # dans le projet (<dossier>/.build/game.so) : l'éditeur et le player l'y cherchent, genex = pas de sous-dossier Debug/
-  set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game LIBRARY_OUTPUT_DIRECTORY $<1:${dir}/.build>)
+  set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game)
+  # projet compilé seul (éditeur, ide) : <dossier>/.build/game.so, là où l'éditeur et le player le cherchent
+  # dans le dépôt du moteur il reste dans le build, pour ne pas écraser celui du projet
+  if(CMAKE_SOURCE_DIR STREQUAL dir)
+    set_target_properties(${name}_game PROPERTIES LIBRARY_OUTPUT_DIRECTORY $<1:${dir}/.build>)   # genex : pas de sous-dossier Debug/
+  endif()
 endfunction()
 
 # Copie le dossier assets/ à côté de l'exécutable après chaque build
