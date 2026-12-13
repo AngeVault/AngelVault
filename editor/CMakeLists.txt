@@ -32,6 +32,10 @@ add_executable(AngeVaultEditor WIN32
     src/component_descriptors.h
     src/external_tools.h
     src/external_tools.cpp
+    src/project_build.h
+    src/project_build.cpp
+    src/compile_button.h
+    src/compile_button.cpp
     src/component_descriptors.cpp
     src/component_visuals.h
     src/component_visuals.cpp
@@ -96,9 +100,10 @@ target_include_directories(AngeVaultEditor PRIVATE src)
 
 # Dossier montré par le panneau Project : le projet source (assets + scripts), pas la copie dans bin/
 target_compile_definitions(AngeVaultEditor PRIVATE AV_PROJECT_DIR="${CMAKE_SOURCE_DIR}/projects/rpg")
-
-# Projet ouvert dans l'éditeur : le RPG (projects/rpg/rpg_scene.h), joué avec Exécuter > Jouer
-target_link_libraries(AngeVaultEditor PRIVATE rpg_project)   # rpg_scene.h + le code de jeu (rpg_game_code.h)
+# Exécuter > Compiler : le projet est configuré avec le sdk du moteur, et la même chaîne que lui (abi c++)
+# release : les outils de tools/ et le sdk de lib/ passent avant ces chemins de la machine de build
+target_compile_definitions(AngeVaultEditor PRIVATE AV_SDK_DIR="${CMAKE_BINARY_DIR}/sdk" AV_CMAKE="${CMAKE_COMMAND}"
+  AV_MAKE_PROGRAM="${CMAKE_MAKE_PROGRAM}" AV_CXX_COMPILER="${CMAKE_CXX_COMPILER}" AV_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
 
 # Textures -> bin/assets, à côté de l'exécutable : les tilesets (rangés dans projects/sandbox/assets)
 # puis les assets du RPG
@@ -107,10 +112,8 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/projects/rpg/assets)
   av_copy_assets(AngeVaultEditor ${CMAKE_SOURCE_DIR}/projects/rpg/assets)
 endif()
 
-# Exécuter > Lancer rpg.exe : on le compile avec l'éditeur (même dossier bin/, mêmes assets)
-if(TARGET rpg)
-  add_dependencies(AngeVaultEditor rpg)
-endif()
+# le player (Ctrl+F5) est compilé avec l'éditeur, le code des projets par Exécuter > Compiler
+add_dependencies(AngeVaultEditor AngeVaultPlayer)
 
 if(WIN32)
   # dwmapi : ombre / coins arrondis / Snap ; shell32 : barre des tâches auto-masquée
@@ -122,3 +125,27 @@ if(WIN32)
       COMMAND ${WINDEPLOYQT} --no-compiler-runtime $<TARGET_FILE:AngeVaultEditor>)
   endif()
 endif()
+
+# ---- release : éditeur dans bin/, Qt déployé à côté (libs dans lib/, plugins dans plugins/), assets copiés au build
+set_target_properties(AngeVaultEditor PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")
+install(TARGETS AngeVaultEditor RUNTIME DESTINATION bin COMPONENT editor)
+install(DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets DESTINATION bin COMPONENT editor)
+# sans le moteur ni sfml (le composant sdk les installe, avec le bon rpath) ni les libs système
+# donner POST_EXCLUDE_REGEXES remplace l'exclusion des dossiers système de qt : on la remet (\$ : évalué au déploiement)
+qt_generate_deploy_script(TARGET AngeVaultEditor OUTPUT_SCRIPT av_qt_deploy CONTENT [=[
+# l'exe installé ne connaît que $ORIGIN/../lib : le qt du système (/usr/lib64) passerait avant celui du build
+# le temps du déploiement, son rpath montre aussi le qt du build
+set(av_exe "\${QT_DEPLOY_PREFIX}/bin/$<TARGET_FILE_NAME:AngeVaultEditor>")
+if(CMAKE_HOST_UNIX)
+  file(RPATH_SET FILE "\${av_exe}" NEW_RPATH "\$ORIGIN/../lib:\${__QT_DEPLOY_QT_INSTALL_PREFIX}/lib")
+endif()
+set(av_exclude "libAngeVault" "libsfml-" "AngeVault\\.dll" "sfml-.*\\.dll")
+foreach(dir IN LISTS QT_DEPLOY_IGNORED_LIB_DIRS)
+  list(APPEND av_exclude "^\${dir}/")
+endforeach()
+qt_deploy_runtime_dependencies(EXECUTABLE "bin/$<TARGET_FILE_NAME:AngeVaultEditor>" GENERATE_QT_CONF NO_TRANSLATIONS POST_EXCLUDE_REGEXES \${av_exclude})
+if(CMAKE_HOST_UNIX)
+  file(RPATH_SET FILE "\${av_exe}" NEW_RPATH "\$ORIGIN/../lib")
+endif()
+]=])
+install(SCRIPT ${av_qt_deploy} COMPONENT editor)

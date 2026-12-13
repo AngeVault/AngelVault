@@ -5,6 +5,7 @@
 
 #include "components/script_component.h"
 #include "ecs/behavior_factory.h"
+#include "scene/missing_components.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -19,7 +20,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QMenu>
 #include <QPointF>
 #include <QPushButton>
 #include <QScrollArea>
@@ -79,6 +79,12 @@ InspectorPanel::InspectorPanel(EditorContext& context, QWidget* parent) : QWidge
 
     // Reconstruit au prochain tour de boucle : jamais pendant le clic d'un bouton du panneau
     connect(&m_ctx, &EditorContext::selectionChanged, this, &InspectorPanel::scheduleRebuild);
+    // hot reload : les champs affichés appellent le code du jeu, ils partent avant lui
+    connect(&m_ctx, &EditorContext::codeUnloading, this, [this] {
+        m_refreshers.clear();
+        m_dropZone = nullptr;
+        m_scroll->setWidget(new QWidget);
+    });
     connect(&m_ctx, &EditorContext::sceneChanged, this, [this] { if (!m_ctx.hasSelection()) scheduleRebuild(); });
     // Comportement ajouté / retiré (glisser-déposer, menu) : sections à refaire
     connect(&m_ctx, &EditorContext::componentsChanged, this, [this](Entity e) {
@@ -142,12 +148,31 @@ void InspectorPanel::rebuild() {
             form->addRow(field.name, createEditor(field, e));
     }
 
+    // code pas chargé : grisé, seulement retirable
+    auto addMissing = [&](const QString& title, std::function<void()> onRemove) {
+        QFormLayout* form = nullptr;
+        QWidget* section = buildSection(title, true, onRemove, form);
+        section->setToolTip(tr("manquant"));
+        if (auto* toggle = section->findChild<QToolButton*>("componentToggle")) toggle->setEnabled(false);
+        v->addWidget(section);
+    };
+    if (reg.hasComponent<MissingComponents>(e)) {
+        const Json& missing = reg.getComponent<MissingComponents>(e).components;
+        for (auto it = missing.begin(); it != missing.end(); ++it)
+            addMissing(QString::fromStdString(it.key()), [this, e, name = it.key()] { m_ctx.removeMissingComponent(e, name); });
+    }
+
     // Comportements : une section par comportement du Script (comme les scripts d'Unity)
     if (reg.hasComponent<Script>(e)) {
         Script& script = reg.getComponent<Script>(e);
         for (std::size_t i = 0; i < script.behaviors.size(); ++i) {
             IBehavior* b = script.behaviors[i].behavior.get();
-            if (!b) continue;
+            if (!b) {
+                const Json j = Json::parse(script.behaviors[i].missing, nullptr, false);
+                const std::string name = j.is_object() ? j.value("name", std::string("?")) : std::string("?");
+                addMissing(QString::fromStdString(name), [this, e, i] { m_ctx.removeBehavior(e, i); });
+                continue;
+            }
             std::string name = BehaviorFactory::get().nameOf(*b);
             QString title = QString::fromStdString(name);
             if (name.empty()) title = tr("Comportement (REGISTER_BEHAVIOR manquant)");
@@ -164,7 +189,7 @@ void InspectorPanel::rebuild() {
 
     m_dropZone = new ComponentDropZone;
     v->addWidget(m_dropZone);
-    v->addWidget(buildAddButton(e));
+    v->addWidget(buildAddButton());
     v->addStretch();
     m_scroll->setWidget(content);   // l'ancien contenu est détruit
 }
@@ -243,37 +268,12 @@ QWidget* InspectorPanel::buildSection(const QString& title, bool removable, cons
     return section;
 }
 
-QWidget* InspectorPanel::buildAddButton(Entity e) {
-    auto* button = new QPushButton(tr("Ajouter un composant"));
+// l'ajout se fait dans le panneau composants (double-clic ou glisser)
+QWidget* InspectorPanel::buildAddButton() {
+    auto* button = new QPushButton(QIcon(":/resources/icons/buttons/add.png"), tr("Composant"));
     button->setObjectName("addComponentButton");
-    auto* menu = new QMenu(button);
-    Registry& reg = m_ctx.scene();
-    for (const ComponentDesc& desc : componentDescriptors()) {
-        if (!desc.add || desc.has(reg, e)) continue;
-        QAction* a = menu->addAction(desc.name);
-        connect(a, &QAction::triggered, this, [this, e, add = desc.add] {
-            if (!m_ctx.isValid(e)) return;
-            add(m_ctx.scene(), e);
-            m_ctx.notifyEntityModified(e, this);
-            QMetaObject::invokeMethod(this, &InspectorPanel::rebuild, Qt::QueuedConnection);
-        });
-    }
-    // Comportements enregistrés (REGISTER_BEHAVIOR) : on peut en mettre plusieurs
-    const std::vector<std::string> behaviors = BehaviorFactory::get().names();
-    if (!behaviors.empty()) {
-        if (!menu->isEmpty()) menu->addSeparator();
-        QMenu* sub = menu->addMenu(tr("Comportement"));
-        for (const std::string& name : behaviors) {
-            QAction* a = sub->addAction(QString::fromStdString(name));
-            a->setToolTip(QString::fromStdString(BehaviorFactory::get().fileOf(name)));
-            connect(a, &QAction::triggered, this, [this, e, name] { m_ctx.addBehavior(e, name); });
-        }
-        sub->setToolTipsVisible(true);
-    }
-    if (menu->isEmpty()) {
-        menu->addAction(tr("Tous les composants sont déjà présents"))->setEnabled(false);
-    }
-    button->setMenu(menu);
+    button->setToolTip(tr("composants"));
+    connect(button, &QPushButton::clicked, this, &InspectorPanel::componentsRequested);
     return button;
 }
 

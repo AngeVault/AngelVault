@@ -1,6 +1,4 @@
 #pragma once
-// Exemple de système de jeu : fait tourner toutes les entités qui ont Spin + Transform2D.
-// Ajouté automatiquement au jeu ; à activer / désactiver dans l'éditeur (Exécuter > Systèmes...).
 #include "game_systems.h"
 #include "components/transform2d.h"
 #include "../components/spin.h"

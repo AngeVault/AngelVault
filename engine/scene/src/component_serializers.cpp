@@ -107,7 +107,7 @@ Geometry::ShapeStyle styleFromJson(const Json& j) {
     s.fillColor = color(j.value("fill", Json()), s.fillColor);
     s.outlineColor = color(j.value("outline", Json()), s.outlineColor);
     s.outlineThickness = value(j, "outlineThickness", s.outlineThickness);
-    s.textureId = value<std::string>(j, "texture", "");
+    s.textureId = value<std::string>(j, "texture", ""); 
     return s;
 }
 
@@ -381,7 +381,10 @@ void registerBuiltins(SerializerRegistry& reg) {
         [](Script& s, const SaveContext&) {
             Json list = Json::array();
             for (const Script::Slot& slot : s.behaviors) {
-                if (!slot.behavior) continue;
+                if (!slot.behavior) {
+                    if (!slot.missing.empty()) list.push_back(Json::parse(slot.missing, nullptr, false));
+                    continue;
+                }
                 Json props = Json::object();
                 for (const PropertyInfo& p : slot.behavior->m_properties) props[p.name] = property(p);
                 list.push_back({ { "name", BehaviorFactory::get().nameOf(*slot.behavior) }, { "properties", props } });
@@ -401,8 +404,9 @@ void registerBuiltins(SerializerRegistry& reg) {
                     continue;
                 }
                 std::unique_ptr<IBehavior> b = BehaviorFactory::get().create(name);
-                if (!b) {
-                    if (ctx.warn) ctx.warn("Script : comportement inconnu « " + name + " » (fichier supprimé, ou pas encore compilé ?)");
+                if (!b) {   // gardé tel quel, à sa place dans la liste
+                    if (ctx.warn) ctx.warn("Script : comportement inconnu « " + name + " » gardé tel quel (pas encore compilé ?)");
+                    s.behaviors.push_back({ nullptr, false, entry.dump() });
                     continue;
                 }
                 const Json props = entry.value("properties", Json::object());
@@ -426,13 +430,15 @@ SerializerRegistry& SerializerRegistry::get() {
 }
 
 // Composants de jeu (projet) : enregistrés champ par champ grâce à REGISTER_COMPONENT / FIELD
+// refait en entier à chaque changement : un module déchargé (hot reload) emporte le code de ses lambdas
 void SerializerRegistry::syncGameComponents() {
-    const auto& game = GameComponentRegistry::get().all();
-    if (game.size() == m_gameComponents) return;
-    for (std::size_t i = m_gameComponents; i < game.size(); ++i) {
-        const GameComponentInfo info = game[i];
+    const GameComponentRegistry& registry = GameComponentRegistry::get();
+    if (registry.revision() == m_gameRevision) return;
+    std::erase_if(m_serializers, [](const ComponentSerializer& s) { return s.game; });
+    for (const GameComponentInfo& info : registry.all()) {
         ComponentSerializer s;
         s.name = info.name;
+        s.game = true;
         s.has = info.has;
         s.save = [info](Registry& r, Entity e, const SaveContext&) {
             Json j = Json::object();
@@ -446,5 +452,5 @@ void SerializerRegistry::syncGameComponents() {
         };
         addSerializer(std::move(s));
     }
-    m_gameComponents = game.size();
+    m_gameRevision = registry.revision();
 }

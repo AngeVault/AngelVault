@@ -21,7 +21,7 @@ struct EditorCamera {
     sf::Vector2f position{ 0.f, 0.f };   // centre de la vue, en unités monde
     float zoom = 1.f;
     float minZoom = 0.05f;
-    float maxZoom = 8.f;
+    float maxZoom = 12.f;
 
     sf::View makeView(sf::Vector2u windowSize) const {
         return sf::View(position, { windowSize.x / zoom, windowSize.y / zoom });

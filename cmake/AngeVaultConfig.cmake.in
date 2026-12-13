@@ -1,0 +1,17 @@
+# sdk angevault : find_package(AngeVault) dans un projet de jeu, puis av_game_module(nom)
+# généré depuis cmake/AngeVaultConfig.cmake.in : ne pas modifier
+if(TARGET AngeVault::Engine)
+  return()
+endif()
+@AV_ROOT@
+add_library(AngeVault::Engine SHARED IMPORTED)
+set_target_properties(AngeVault::Engine PROPERTIES
+  IMPORTED_LOCATION "@AV_ENGINE_FILE@"
+  INTERFACE_INCLUDE_DIRECTORIES "@AV_INCLUDES@"
+  INTERFACE_LINK_LIBRARIES "@AV_SFML@"
+  INTERFACE_COMPILE_FEATURES cxx_std_20)
+if(WIN32)   # on lie la dll via sa lib d'import
+  set_target_properties(AngeVault::Engine PROPERTIES IMPORTED_IMPLIB "@AV_ENGINE_IMPLIB@")
+endif()
+
+include("@AV_HELPERS@")

@@ -21,6 +21,9 @@ class InspectorPanel : public QWidget {
 public:
     explicit InspectorPanel(EditorContext& context, QWidget* parent = nullptr);
 
+signals:
+    void componentsRequested();   // bouton + : montrer le panneau composants
+
 protected:
     void dragEnterEvent(QDragEnterEvent* e) override;   // comportement (.h) du panneau Project ou carte du panneau composants
     void dragLeaveEvent(QDragLeaveEvent* e) override;
@@ -32,7 +35,7 @@ private:
     void refreshValues();
     QWidget* buildHeader(Entity e);
     QWidget* buildSection(const QString& title, bool removable, const std::function<void()>& onRemove, QFormLayout*& form);
-    QWidget* buildAddButton(Entity e);
+    QWidget* buildAddButton();
     QWidget* createEditor(const FieldDesc& field, Entity e);
     void edited(Entity e);
 

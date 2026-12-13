@@ -1221,9 +1221,23 @@ const std::vector<ComponentCategory>& componentCategories() {
  *
  * @return A constant reference to the cached component descriptor list.
  */
+namespace {
+std::vector<ComponentDesc> g_descriptors;
+int g_descriptorsRevision = -1;
+}
+
 const std::vector<ComponentDesc>& componentDescriptors() {
-    static const std::vector<ComponentDesc> list = build();
-    return list;
+    const int revision = GameComponentRegistry::get().revision();
+    if (revision != g_descriptorsRevision) {
+        g_descriptors = build();
+        g_descriptorsRevision = revision;
+    }
+    return g_descriptors;
+}
+
+void clearComponentDescriptors() {
+    g_descriptors.clear();
+    g_descriptorsRevision = -1;
 }
 
 /**
