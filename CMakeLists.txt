@@ -5,6 +5,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# pas de modules c++20 : sans scan, pas de dyndep (le ninja de visual studio plante dessus, assertion build.cc:423)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 # release : lib/ partout (pas lib64), c'est là que pointe le rpath $ORIGIN/../lib des exe
 set(CMAKE_INSTALL_LIBDIR lib CACHE PATH "dossier des libs installées" FORCE)

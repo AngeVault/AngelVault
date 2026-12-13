@@ -44,6 +44,9 @@ function(av_game_module name)
   target_link_libraries(${name}_game PRIVATE ${name}_project)
   # gcc : sans symboles « unique », sinon dlclose ne décharge rien et le module rechargé réutiliserait les variables de l'ancien
   target_compile_options(${name}_game PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fno-gnu-unique>)
+  # projet compilé seul : mêmes réglages que le moteur (sources en utf-8 pour msvc, pas de scan des modules c++20)
+  target_compile_options(${name}_game PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+  set_target_properties(${name}_game PROPERTIES CXX_SCAN_FOR_MODULES OFF)
   set_target_properties(${name}_game PROPERTIES PREFIX "" OUTPUT_NAME game)
   # game.id : empreinte du moteur au moment du lien, comparée au chargement
   add_custom_command(TARGET ${name}_game POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE_DIR:AngeVault::Engine>/AngeVault.id $<TARGET_FILE_DIR:${name}_game>/game.id VERBATIM)

@@ -107,7 +107,7 @@ Geometry::ShapeStyle styleFromJson(const Json& j) {
     s.fillColor = color(j.value("fill", Json()), s.fillColor);
     s.outlineColor = color(j.value("outline", Json()), s.outlineColor);
     s.outlineThickness = value(j, "outlineThickness", s.outlineThickness);
-    s.textureId = value<std::string>(j, "texture", "");
+    s.textureId = value<std::string>(j, "texture", ""); 
     return s;
 }
 
