@@ -58,3 +58,7 @@ add_executable(test_combat test_combat.cpp)
 target_link_libraries(test_combat PRIVATE rpg_project)
 target_compile_definitions(test_combat PRIVATE AV_RPG_DIR="${PROJECT_SOURCE_DIR}/projects/rpg")
 add_test(NAME test_combat COMMAND test_combat)
+
+add_executable(test_audio test_audio.cpp)
+target_link_libraries(test_audio PRIVATE AngeVault::Audio)
+add_test(NAME test_audio COMMAND test_audio)
