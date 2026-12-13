@@ -81,6 +81,47 @@ QString compiler() {
 #endif
 }
 
+#ifdef Q_OS_WIN
+// cl.exe ne marche que dans l'environnement de visual studio (INCLUDE, LIB, rc.exe) : celui de vcvarsall.bat, lu une fois
+// cl est dans VC/Tools/MSVC/<version>/bin/Host<hôte>/<cible>, vcvarsall dans VC/Auxiliary/Build
+QProcessEnvironment msvcEnvironment(const QString& cl, const QProcessEnvironment& base) {
+    static QString cachedFor;
+    static QProcessEnvironment cached;
+    if (base.contains("VCINSTALLDIR")) return base;   // éditeur lancé depuis une invite développeur
+    if (cl == cachedFor) return cached;
+    QDir dir = QFileInfo(cl).absoluteDir();
+    const QString target = dir.dirName().toLower();
+    dir.cdUp();
+    const QString host = dir.dirName().mid(4).toLower();
+    dir.cdUp();
+    dir.cdUp();
+    const QString version = dir.dirName();
+    const QString vcvars = QDir::cleanPath(dir.absoluteFilePath("../../../Auxiliary/Build/vcvarsall.bat"));
+    if (!QFileInfo::exists(vcvars)) {
+        LogCapture::instance().post(LogLevel::Warning, "[Build] vcvarsall.bat introuvable : " + vcvars);
+        return base;
+    }
+    const QString arch = host == target ? target : host + "_" + target;
+    QProcess p;
+    p.setProcessEnvironment(base);
+    p.setProgram("cmd.exe");
+    p.setNativeArguments(QString("/s /c \"\"%1\" %2 -vcvars_ver=%3 >nul && set\"").arg(QDir::toNativeSeparators(vcvars), arch, version));
+    p.start();
+    if (!p.waitForFinished(60000) || p.exitCode() != 0) {
+        LogCapture::instance().post(LogLevel::Warning, "[Build] vcvarsall.bat a échoué : " + vcvars);
+        return base;
+    }
+    QProcessEnvironment env;
+    for (const QString& line : QString::fromLocal8Bit(p.readAllStandardOutput()).split("\r\n", Qt::SkipEmptyParts)) {
+        const qsizetype eq = line.indexOf('=');
+        if (eq > 0) env.insert(line.left(eq), line.mid(eq + 1));
+    }
+    cachedFor = cl;
+    cached = env;
+    return env;
+}
+#endif
+
 QString generator() {
     if (!makeProgram().isEmpty()) return "Ninja";
 #ifdef Q_OS_WIN
@@ -195,6 +236,9 @@ bool ProjectBuild::start(const QString& projectDir, QString* error) {
     // mingw livré : ses outils (as, ld) doivent être dans le PATH du compilateur
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     if (const QString mingw = bundled("mingw/bin"); !mingw.isEmpty()) env.insert("PATH", QDir::toNativeSeparators(mingw) + QDir::listSeparator() + env.value("PATH"));
+#ifdef Q_OS_WIN
+    if (const QString cxx = compiler(); QFileInfo(cxx).fileName().compare("cl.exe", Qt::CaseInsensitive) == 0) env = msvcEnvironment(cxx, env);
+#endif
     m_process.setProcessEnvironment(env);
 
     m_module = QString::fromStdString(GameModule::path(projectDir.toStdString()));
