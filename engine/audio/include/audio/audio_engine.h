@@ -92,6 +92,7 @@ public:
     bool exists(SoundHandle sound) const;
     bool isPlaying(SoundHandle sound) const;
     void setVolume(SoundHandle sound, float volume);
+    float volume(SoundHandle sound) const;
     void setPitch(SoundHandle sound, float pitch);
     void setPan(SoundHandle sound, float pan);
     void setPosition(SoundHandle sound, glm::vec3 position, glm::vec3 velocity = glm::vec3(0.f));

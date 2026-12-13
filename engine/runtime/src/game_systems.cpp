@@ -11,6 +11,8 @@
 #include "systems/scene_transition_system.h"
 #include "systems/camera_systems.h"
 #include "system/dialog_system.h"
+#include "systems/audio_system.h"
+#include "systems/camera_system.h"
 
 GameSystemRegistry& GameSystemRegistry::get()
 {
@@ -35,4 +37,9 @@ void GameSystemRegistry::registerSystems(Game& game) {
     game.systems().addSystem<DialogSystem>(game, interaction);   //
     game.systems().addSystem<ScriptSystem>();
     registerCameraSystems(game.systems(), game.target());
+    // sans AudioListener on entend depuis le centre de la caméra
+    game.systems().addSystem<AudioSystem>(game.sounds(), [] {
+        const sf::Vector2f c = CameraSystem::currentView().getCenter();
+        return glm::vec3(c.x, c.y, 0.f);
+    });
 }

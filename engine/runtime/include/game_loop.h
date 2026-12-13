@@ -4,6 +4,8 @@
 #include "ecs/system_manager.h"
 #include "utils/loose_file_loader.h"
 #include "input/input_manager.h"
+#include "audio/audio_engine.h"
+#include "audio/sound_manager.h"
 #include "game_settings.h"
 #include "render/post_process.h"
 #include <map>
@@ -40,6 +42,10 @@ public:
     // Mode embarqué : c'est à l'hôte (l'éditeur) d'appeler input().handleEvent(...).
     InputManager& input() { return m_input; }
 
+    // sons : ids de assets/sounds.json, joués partout avec sound::play("...") (audio/sound.h)
+    AudioEngine& audio() { return m_audio; }
+    SoundManager& sounds() { return m_sounds; }
+
     // Active / désactive des systèmes par leur nom (réglages du projet : "systems" dans le .angproj).
     // Les noms inconnus sont ignorés.
     void applySystemSettings(const std::map<std::string, bool>& enabledByName);
@@ -62,6 +68,8 @@ private:
     sf::Clock        m_clock;
     sf::RenderTexture m_scene;         // avant m_systems : ils gardent une référence dessus
     unsigned         m_sceneAA = 0;
+    AudioEngine      m_audio;            // avant m_systems : un onStop peut encore jouer un son
+    SoundManager     m_sounds{ m_audio };
     Registry         m_registry;
     SystemManager    m_systems;
     LooseFileLoader  m_textureLoader;
@@ -76,6 +84,7 @@ private:
     void applyFrameRate(const GameSettings& settings);
     void loadPostProcess();
     void loadFont();
+    void loadSounds();
     std::string resolve(const std::string& relative) const;
     void syncScene();
     void handleEvents();

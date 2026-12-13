@@ -24,7 +24,7 @@ public:
     SoundHandle play(const std::string& id, glm::vec3 position);
     void stop(SoundHandle sound, float fadeOut = 0.f);
     void stopAll();
-    void setPosition(SoundHandle sound, glm::vec3 position);
+    void setPosition(SoundHandle sound, glm::vec3 position, glm::vec3 velocity = glm::vec3(0.f));
     void setListener(glm::vec3 position);
 
     // une seule musique : la nouvelle remplace l'ancienne en fondu croisé

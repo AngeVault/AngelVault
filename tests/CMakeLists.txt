@@ -62,3 +62,11 @@ add_test(NAME test_combat COMMAND test_combat)
 add_executable(test_audio test_audio.cpp)
 target_link_libraries(test_audio PRIVATE AngeVault::Audio)
 add_test(NAME test_audio COMMAND test_audio)
+
+add_executable(test_sound test_sound.cpp)
+target_link_libraries(test_sound PRIVATE AngeVault::Audio)
+add_test(NAME test_sound COMMAND test_sound)
+
+add_executable(test_audio_system test_audio_system.cpp)
+target_link_libraries(test_audio_system PRIVATE AngeVault::Audio)
+add_test(NAME test_audio_system COMMAND test_audio_system)

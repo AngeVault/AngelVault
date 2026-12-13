@@ -156,6 +156,18 @@ void drawShape(QPainter& p, const QString& n) {
     } else if (n == "bag") {
         p.drawRoundedRect(QRectF(4, 8, 16, 13), 2, 2);
         p.drawArc(QRectF(8, 3, 8, 10), 0, 180 * 16);
+    } else if (n == "speaker") {
+        p.drawPolygon(poly({ { 3, 9 }, { 7, 9 }, { 12, 4.5 }, { 12, 19.5 }, { 7, 15 }, { 3, 15 } }));
+        p.drawArc(QRectF(10, 8, 8, 8), -50 * 16, 100 * 16);
+        p.drawArc(QRectF(8, 4, 15, 16), -50 * 16, 100 * 16);
+    } else if (n == "ear") {
+        QPainterPath ear;
+        ear.moveTo(7, 10);
+        ear.cubicTo(7, 2.5, 19, 2.5, 19, 9.5);
+        ear.cubicTo(19, 13.5, 14, 14, 14, 18);
+        ear.cubicTo(14, 21.5, 9.5, 22, 8.5, 19);
+        p.drawPath(ear);
+        p.drawArc(QRectF(10.5, 6.5, 5, 6), 0, 180 * 16);
     } else if (n == "folder") {
         p.drawPath(folderPath());
     } else if (n == "folder_plus") {

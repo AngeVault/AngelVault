@@ -347,6 +347,11 @@ void AudioEngine::setVolume(SoundHandle sound, float volume) {
     if (ma_sound* s = m_impl->sound(sound)) ma_sound_set_volume(s, std::max(volume, 0.f));
 }
 
+float AudioEngine::volume(SoundHandle sound) const {
+    ma_sound* s = m_impl->sound(sound);
+    return s ? ma_sound_get_volume(s) : 0.f;
+}
+
 void AudioEngine::setPitch(SoundHandle sound, float pitch) {
     if (ma_sound* s = m_impl->sound(sound)) ma_sound_set_pitch(s, std::max(pitch, 0.01f));
 }

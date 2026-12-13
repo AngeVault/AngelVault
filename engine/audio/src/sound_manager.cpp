@@ -112,7 +112,10 @@ void SoundManager::stopAll() {
     m_musicId.clear();
 }
 
-void SoundManager::setPosition(SoundHandle sound, glm::vec3 position) { m_engine.setPosition(sound, toAudio(position)); }
+void SoundManager::setPosition(SoundHandle sound, glm::vec3 position, glm::vec3 velocity) {
+    if (m_bank.flipY) velocity.y = -velocity.y;
+    m_engine.setPosition(sound, toAudio(position), velocity / m_bank.unitsPerMeter);
+}
 
 void SoundManager::setListener(glm::vec3 position) { m_engine.setListener(toAudio(position)); }
 

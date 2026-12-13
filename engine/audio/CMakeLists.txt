@@ -1,5 +1,5 @@
 # Son : moteur audio sur miniaudio, aucun type miniaudio dans les en-têtes publics
-av_module(Audio DEPS nlohmann_json::nlohmann_json)
+av_module(Audio DEPS AngeVault::Core nlohmann_json::nlohmann_json)
 
 # miniaudio reste privé : le sdk et les jeux ne voient que audio_engine.h
 target_include_directories(av_engine SYSTEM PRIVATE ${miniaudio_SOURCE_DIR})
