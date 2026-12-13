@@ -455,6 +455,32 @@
           "speed": 0.03999999910593033
         }
       }
+    },
+    {
+      "id": 4389005839651108933,
+      "components": {
+        "Name": {
+          "name": "Feu de camp"
+        },
+        "Transform2D": {
+          "position": [
+            640.0,
+            928.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioSource": {
+          "sound": "fire",
+          "playOnStart": true,
+          "spatial": true,
+          "volume": 1.0
+        }
+      }
     }
   ],
   "editor": {

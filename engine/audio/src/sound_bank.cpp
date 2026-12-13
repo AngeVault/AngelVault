@@ -65,6 +65,9 @@ bool SoundBank::loadFromString(const std::string& text, std::string* error) {
         for (const auto& [id, s] : it->items()) {
             if (!s.is_object()) continue;
             SoundDef def;
+            // sans bloc spatial : 1 à 30 mètres, exprimés en unités du monde comme le reste de la banque
+            def.spatial.minDistance = bank.unitsPerMeter;
+            def.spatial.maxDistance = 30.f * bank.unitsPerMeter;
             if (const auto f = s.find("files"); f != s.end() && f->is_array()) {
                 for (const json& file : *f)
                     if (file.is_string()) def.files.push_back(file.get<std::string>());

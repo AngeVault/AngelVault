@@ -5,6 +5,7 @@
 #include "ecs/registry.h"
 #include "components/rigid_body2d.h"
 #include "input/input.h"
+#include "audio/sound.h"
 #include "ecs/behavior_factory.h"
 #include "../components/life.h"
 #include "../systems/combat/combat_system.h"
@@ -24,6 +25,7 @@ public:
     // attaque de base (action « attaque ») : plus tard, l'arme équipée donnera son prefab
     PROPERTY(std::string, attackPrefab, "prefab/attacks/slash.prefab")
     PROPERTY(std::string, attackClip, "Attack1")
+    PROPERTY(std::string, attackSound, "punch")
     PROPERTY(float, attackDuration, 0.5f)
     PROPERTY(float, attackHitTime, 0.2f)
     // magie (action « magie »)
@@ -31,6 +33,9 @@ public:
     PROPERTY(std::string, magicClip, "Special1")
     PROPERTY(float, magicDuration, 0.6f)
     PROPERTY(float, magicHitTime, 0.35f)
+    // pas : un son de la banque tous les stepInterval secondes en marchant
+    PROPERTY(std::string, stepSound, "step")
+    PROPERTY(float, stepInterval, 0.32f)
 
         void onUpdate(Entity self, Registry& registry, float dt) override
     {
@@ -49,15 +54,18 @@ public:
             if (moveX != 0.f || moveY != 0.f) facing = { moveX, moveY };
 
             if (!action.active()) {
-                if (Input::getButtonDown("attaque")) start(self, registry, { attackPrefab, attackClip, attackDuration, attackHitTime });
-                else if (Input::getButtonDown("magie")) start(self, registry, { magicPrefab, magicClip, magicDuration, magicHitTime });
+                if (Input::getButtonDown("attaque")) start(self, registry, { attackPrefab, attackClip, attackSound, attackDuration, attackHitTime });
+                else if (Input::getButtonDown("magie")) start(self, registry, { magicPrefab, magicClip, "", magicDuration, magicHitTime });
             }
             if (action.active()) {
                 const float before = action.timer;
                 action.timer -= dt;
                 // l'attaque part une seule fois, au bon moment du geste
                 const float hitAt = action.duration - action.hitTime;
-                if (before >= hitAt && action.timer <= hitAt) CombatSystem::spawn(registry, self, action.prefab, facing);
+                if (before >= hitAt && action.timer <= hitAt) {
+                    CombatSystem::spawn(registry, self, action.prefab, facing);
+                    if (!action.sound.empty()) sound::play(action.sound);
+                }
                 rb.velocity = { 0.f, 0.f };   // immobile pendant le geste
                 if (action.active()) return;
                 if (registry.hasComponent<SpriteAnimator>(self)) registry.getComponent<SpriteAnimator>(self).fps = savedFps;
@@ -65,6 +73,17 @@ public:
 
             rb.velocity.x = moveX * speed;
             rb.velocity.y = moveY * speed;
+
+            // premier pas dès qu'on repart, puis au rythme de la marche
+            if (moveX != 0.f || moveY != 0.f) {
+                stepTimer -= dt;
+                if (stepTimer <= 0.f) {
+                    sound::play(stepSound);
+                    stepTimer = stepInterval;
+                }
+            } else {
+                stepTimer = 0.f;
+            }
 
             // garde la dernière direction à l'arrêt
             if (registry.hasComponent<SpriteAnimator>(self)) {
@@ -80,7 +99,7 @@ public:
 
 private:
     struct Action {
-        std::string prefab, clip;
+        std::string prefab, clip, sound;
         float duration = 0.f, hitTime = 0.f, timer = 0.f;
         bool active() const { return timer > 0.f; }
     };
@@ -99,6 +118,7 @@ private:
     }
 
     float keyTimer = 0;
+    float stepTimer = 0.f;
     Action action;
     float savedFps = 12.f;
     sf::Vector2f facing{ 0.f, 1.f };
