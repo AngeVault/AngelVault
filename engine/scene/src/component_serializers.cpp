@@ -36,6 +36,7 @@
 #include "components/Dialog.h"
 #include "components/audio_listener.h"
 #include "components/audio_source.h"
+#include "components/audio_zone.h"
 
 using namespace SceneJson;
 
@@ -303,6 +304,7 @@ void registerBuiltins(SerializerRegistry& reg) {
     reg.addReflected<QuestObjective>("QuestObjective");
     reg.addReflected<AudioSource>("AudioSource");
     reg.addReflected<AudioListener>("AudioListener");
+    reg.addReflected<AudioZone>("AudioZone");
 
     // "Inventory": { "capacity": 20, "maxStack": 99, "stacks": [ { "item": "potion", "count": 3 } ] }
     reg.add<Inventory>("Inventory",

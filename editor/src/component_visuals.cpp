@@ -168,6 +168,11 @@ void drawShape(QPainter& p, const QString& n) {
         ear.cubicTo(14, 21.5, 9.5, 22, 8.5, 19);
         p.drawPath(ear);
         p.drawArc(QRectF(10.5, 6.5, 5, 6), 0, 180 * 16);
+    } else if (n == "echo") {
+        p.drawRoundedRect(QRectF(3, 5, 18, 14), 2, 2);
+        dot(p, 8, 12, 1.6);
+        p.drawArc(QRectF(5, 8.5, 7, 7), -55 * 16, 110 * 16);
+        p.drawArc(QRectF(3.5, 6, 12, 12), -55 * 16, 110 * 16);
     } else if (n == "folder") {
         p.drawPath(folderPath());
     } else if (n == "folder_plus") {

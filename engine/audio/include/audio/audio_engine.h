@@ -49,7 +49,9 @@ struct PlayParams {
 struct LowPass { float cutoff = 1000.f; uint32_t order = 2; };
 struct HighPass { float cutoff = 200.f; uint32_t order = 2; };
 struct Delay { float time = 0.3f; float decay = 0.4f; float wet = 0.5f; float dry = 1.f; };
-using AudioEffect = std::variant<LowPass, HighPass, Delay>;
+// roomSize et damping de 0 à 1, wet et dry en gain linéaire
+struct Reverb { float roomSize = 0.5f; float damping = 0.25f; float wet = 0.3f; float dry = 1.f; float width = 1.f; };
+using AudioEffect = std::variant<LowPass, HighPass, Delay, Reverb>;
 
 struct AudioSettings {
     uint32_t sampleRate = 0;   // 0 = celui du périphérique
@@ -79,6 +81,9 @@ public:
     // fige les sons du bus là où ils en sont (menu pause)
     void setBusPaused(BusHandle bus, bool paused);
     void setBusEffects(BusHandle bus, std::span<const AudioEffect> effects);
+    // change les réglages d'un effet déjà en place sans couper le son, false si l'index n'a pas ce type
+    // le temps d'un Delay reste celui de setBusEffects
+    bool setBusEffect(BusHandle bus, std::size_t index, const AudioEffect& effect);
 
     // garde le fichier décodé en mémoire, play le fait tout seul pour les sons non streamés
     bool preload(const std::string& path);

@@ -1,6 +1,7 @@
 #include "audio/audio_engine.h"
 
 #include <miniaudio.h>
+#include <extras/nodes/ma_reverb_node/ma_reverb_node.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -18,7 +19,7 @@ struct Slot {
 };
 
 struct EffectNode {
-    std::variant<ma_lpf_node, ma_hpf_node, ma_delay_node> node;
+    std::variant<ma_lpf_node, ma_hpf_node, ma_delay_node, ma_reverb_node> node;
     ma_node* base() { return std::visit([](auto& n) { return static_cast<ma_node*>(&n); }, node); }
 };
 
@@ -43,8 +44,51 @@ void uninitEffect(EffectNode& e) {
         using T = std::decay_t<decltype(n)>;
         if constexpr (std::is_same_v<T, ma_lpf_node>) ma_lpf_node_uninit(&n, nullptr);
         else if constexpr (std::is_same_v<T, ma_hpf_node>) ma_hpf_node_uninit(&n, nullptr);
-        else ma_delay_node_uninit(&n, nullptr);
+        else if constexpr (std::is_same_v<T, ma_delay_node>) ma_delay_node_uninit(&n, nullptr);
+        else ma_reverb_node_uninit(&n, nullptr);
     }, e.node);
+}
+
+uint32_t filterOrder(uint32_t order) { return std::clamp<uint32_t>(order, 1, MA_MAX_FILTER_ORDER); }
+
+// wet et dry de verblib sont mis à l'échelle en interne
+void applyReverb(ma_reverb_node& n, const Reverb& rv) {
+    verblib_set_room_size(&n.reverb, std::clamp(rv.roomSize, 0.f, 1.f));
+    verblib_set_damping(&n.reverb, std::clamp(rv.damping, 0.f, 1.f));
+    verblib_set_width(&n.reverb, std::clamp(rv.width, 0.f, 1.f));
+    verblib_set_wet(&n.reverb, std::max(rv.wet, 0.f) / verblib_scalewet);
+    verblib_set_dry(&n.reverb, std::max(rv.dry, 0.f) / verblib_scaledry);
+}
+
+ma_result initEffect(EffectNode& e, const AudioEffect& effect, ma_node_graph* graph, ma_uint32 channels, ma_uint32 rate) {
+    if (auto* lp = std::get_if<LowPass>(&effect)) {
+        auto& n = e.node.emplace<ma_lpf_node>();
+        ma_lpf_node_config c = ma_lpf_node_config_init(channels, rate, lp->cutoff, filterOrder(lp->order));
+        return ma_lpf_node_init(graph, &c, nullptr, &n);
+    }
+    if (auto* hp = std::get_if<HighPass>(&effect)) {
+        auto& n = e.node.emplace<ma_hpf_node>();
+        ma_hpf_node_config c = ma_hpf_node_config_init(channels, rate, hp->cutoff, filterOrder(hp->order));
+        return ma_hpf_node_init(graph, &c, nullptr, &n);
+    }
+    if (auto* dl = std::get_if<Delay>(&effect)) {
+        auto& n = e.node.emplace<ma_delay_node>();
+        const auto frames = static_cast<ma_uint32>(std::max(dl->time, 0.001f) * rate);
+        ma_delay_node_config c = ma_delay_node_config_init(channels, rate, frames, std::clamp(dl->decay, 0.f, 1.f));
+        const ma_result r = ma_delay_node_init(graph, &c, nullptr, &n);
+        if (r == MA_SUCCESS) {
+            ma_delay_node_set_wet(&n, dl->wet);
+            ma_delay_node_set_dry(&n, dl->dry);
+        }
+        return r;
+    }
+    // verblib ne gère que le mono et la stéréo
+    const Reverb& rv = std::get<Reverb>(effect);
+    auto& n = e.node.emplace<ma_reverb_node>();
+    ma_reverb_node_config c = ma_reverb_node_config_init(channels, rate);
+    const ma_result r = ma_reverb_node_init(graph, &c, nullptr, &n);
+    if (r == MA_SUCCESS) applyReverb(n, rv);
+    return r;
 }
 
 #ifdef _WIN32
@@ -213,31 +257,45 @@ void AudioEngine::setBusEffects(BusHandle bus, std::span<const AudioEffect> effe
     ma_node* prev = groupNode;
     for (const AudioEffect& effect : effects) {
         auto e = std::make_unique<EffectNode>();
-        ma_result r = MA_ERROR;
-        if (auto* lp = std::get_if<LowPass>(&effect)) {
-            auto& n = e->node.emplace<ma_lpf_node>();
-            ma_lpf_node_config c = ma_lpf_node_config_init(channels, rate, lp->cutoff, std::clamp<uint32_t>(lp->order, 1, MA_MAX_FILTER_ORDER));
-            r = ma_lpf_node_init(graph, &c, nullptr, &n);
-        } else if (auto* hp = std::get_if<HighPass>(&effect)) {
-            auto& n = e->node.emplace<ma_hpf_node>();
-            ma_hpf_node_config c = ma_hpf_node_config_init(channels, rate, hp->cutoff, std::clamp<uint32_t>(hp->order, 1, MA_MAX_FILTER_ORDER));
-            r = ma_hpf_node_init(graph, &c, nullptr, &n);
-        } else if (auto* dl = std::get_if<Delay>(&effect)) {
-            auto& n = e->node.emplace<ma_delay_node>();
-            const auto frames = static_cast<ma_uint32>(std::max(dl->time, 0.001f) * rate);
-            ma_delay_node_config c = ma_delay_node_config_init(channels, rate, frames, std::clamp(dl->decay, 0.f, 1.f));
-            r = ma_delay_node_init(graph, &c, nullptr, &n);
-            if (r == MA_SUCCESS) {
-                ma_delay_node_set_wet(&n, dl->wet);
-                ma_delay_node_set_dry(&n, dl->dry);
-            }
+        if (initEffect(*e, effect, graph, channels, rate) != MA_SUCCESS) {
+            std::cerr << "[audio] effet impossible sur le bus " << b->name << "\n";
+            continue;
         }
-        if (r != MA_SUCCESS) continue;
         ma_node_attach_output_bus(prev, 0, e->base(), 0);
         prev = e->base();
         b->effects.push_back(std::move(e));
     }
     ma_node_attach_output_bus(prev, 0, d.output(*b), 0);
+}
+
+bool AudioEngine::setBusEffect(BusHandle bus, std::size_t index, const AudioEffect& effect) {
+    Impl& d = *m_impl;
+    Bus* b = d.bus(bus);
+    if (!b || index >= b->effects.size()) return false;
+    auto& node = b->effects[index]->node;
+    const ma_uint32 channels = ma_engine_get_channels(&d.engine);
+    const ma_uint32 rate = ma_engine_get_sample_rate(&d.engine);
+    // reinit garde l'état des filtres : pas de clic pendant un fondu
+    if (auto* lp = std::get_if<LowPass>(&effect); lp && std::holds_alternative<ma_lpf_node>(node)) {
+        ma_lpf_config c = ma_lpf_config_init(ma_format_f32, channels, rate, lp->cutoff, filterOrder(lp->order));
+        return ma_lpf_node_reinit(&c, &std::get<ma_lpf_node>(node)) == MA_SUCCESS;
+    }
+    if (auto* hp = std::get_if<HighPass>(&effect); hp && std::holds_alternative<ma_hpf_node>(node)) {
+        ma_hpf_config c = ma_hpf_config_init(ma_format_f32, channels, rate, hp->cutoff, filterOrder(hp->order));
+        return ma_hpf_node_reinit(&c, &std::get<ma_hpf_node>(node)) == MA_SUCCESS;
+    }
+    if (auto* dl = std::get_if<Delay>(&effect); dl && std::holds_alternative<ma_delay_node>(node)) {
+        auto& n = std::get<ma_delay_node>(node);
+        ma_delay_node_set_decay(&n, std::clamp(dl->decay, 0.f, 1.f));
+        ma_delay_node_set_wet(&n, dl->wet);
+        ma_delay_node_set_dry(&n, dl->dry);
+        return true;
+    }
+    if (auto* rv = std::get_if<Reverb>(&effect); rv && std::holds_alternative<ma_reverb_node>(node)) {
+        applyReverb(std::get<ma_reverb_node>(node), *rv);
+        return true;
+    }
+    return false;
 }
 
 bool AudioEngine::preload(const std::string& path) {

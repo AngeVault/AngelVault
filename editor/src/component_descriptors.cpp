@@ -39,6 +39,7 @@
 #include "components/Dialog.h"
 #include "components/audio_listener.h"
 #include "components/audio_source.h"
+#include "components/audio_zone.h"
 #include "components/UIButton.h"
 
 
@@ -1204,6 +1205,28 @@ std::vector<ComponentDesc> build() {
         list.push_back(d);
     }
 
+    // ---------------------------------------------------------------- AudioZone
+    {
+        using C = AudioZone;
+        ComponentDesc d{ "AudioZone" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<C>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<C>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<C>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(stringRef<C>(r, e, QObject::tr("Bus"), [](C& c) -> std::string& { return c.bus; }));
+            f.push_back(boolRef<C>(r, e, QObject::tr("Toute la scène"), [](C& c) -> bool& { return c.global; }));
+            f.push_back(vecRef<C>(r, e, QObject::tr("Demi-taille"), [](C& c) -> sf::Vector2f& { return c.halfSize; }));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Réverb"), [](C& c) -> float& { return c.reverb; }, 0, 1, 0.05));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Taille pièce"), [](C& c) -> float& { return c.roomSize; }, 0, 1, 0.05));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Amorti"), [](C& c) -> float& { return c.damping; }, 0, 1, 0.05));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Passe-bas"), [](C& c) -> float& { return c.lowPass; }, 0, 20000, 100));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Fondu"), [](C& c) -> float& { return c.fade; }, 0, 10, 0.1));
+            return f;
+        };
+        list.push_back(d);
+    }
+
     // rangement du panneau composants : ce qui n'est pas listé vient du projet (REGISTER_COMPONENT)
     static const QHash<QString, std::pair<QString, QString>> meta = {
         { "Transform2D", { "base", "move" } },       { "DontDestroy", { "base", "lock" } },
@@ -1222,6 +1245,7 @@ std::vector<ComponentDesc> build() {
         { "QuestGiver", { "gameplay", "flag" } },    { "QuestObjective", { "gameplay", "check" } },
         { "Inventory", { "gameplay", "bag" } },
         { "AudioSource", { "audio", "speaker" } },   { "AudioListener", { "audio", "ear" } },
+        { "AudioZone", { "audio", "echo" } },
     };
     for (ComponentDesc& d : list) {
         const auto it = meta.find(d.name);

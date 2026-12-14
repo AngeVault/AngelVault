@@ -1,5 +1,6 @@
 #include "components/audio_listener.h"
 #include "components/audio_source.h"
+#include "components/audio_zone.h"
 #include "components/transform2d.h"
 #include "ecs/registry.h"
 #include "systems/audio_system.h"
@@ -16,10 +17,10 @@ static int g_failures = 0;
 
 namespace {
 
-void writeSine(const std::filesystem::path& path, uint32_t frames) {
+void writeSine(const std::filesystem::path& path, uint32_t frames, double freq = 440.0) {
     const uint32_t rate = 48000;
     std::vector<int16_t> samples(frames);
-    for (uint32_t i = 0; i < frames; ++i) samples[i] = static_cast<int16_t>(std::sin(i * 440.0 * 6.283185 / rate) * 16000);
+    for (uint32_t i = 0; i < frames; ++i) samples[i] = static_cast<int16_t>(std::sin(i * freq * 6.283185 / rate) * 16000);
     const uint32_t dataSize = frames * 2;
     auto u32 = [](std::ofstream& f, uint32_t v) { f.write(reinterpret_cast<const char*>(&v), 4); };
     auto u16 = [](std::ofstream& f, uint16_t v) { f.write(reinterpret_cast<const char*>(&v), 2); };
@@ -132,6 +133,73 @@ int main() {
     CHECK(audio.activeSounds() == 0);
 
     audio.shutdown();
+
+    // AudioZone : réverb et passe-bas du bus sfx selon où est l'écouteur
+    {
+        writeSine(dir / "click.wav", 2400);
+        writeSine(dir / "high.wav", 9600, 6000.0);
+        AudioEngine zoneAudio;
+        zoneAudio.init({ .noDevice = true });
+        SoundManager zoneSounds(zoneAudio);
+        SoundBank zoneBank;
+        zoneBank.loadFromString(R"({ "buses": [ { "name": "sfx" } ], "sounds": { "click": { "file": "click.wav", "bus": "sfx" }, "high": { "file": "high.wav", "bus": "sfx" } } })");
+        zoneSounds.setBank(zoneBank, dir.string());
+        glm::vec3 ear{ 1000.f, 0.f, 0.f };
+        AudioSystem zoneSystem(zoneSounds, [&] { return ear; });
+        Registry zr;
+        Entity cave = zr.createEntity();
+        zr.addComponent<Transform2D>(cave);
+        AudioZone& zone = zr.addComponent<AudioZone>(cave);
+        zone.halfSize = { 100.f, 100.f };
+        zone.reverb = 1.f;
+        zone.roomSize = 0.9f;
+
+        // queue après un clic de 50 ms : ce qui reste quand le son lui-même est fini
+        auto tail = [&] {
+            zoneSounds.play("click");
+            peak(zoneAudio, 2400 + 1200);
+            return peak(zoneAudio, 9600);
+        };
+        zoneSystem.onUpdate(zr, 0.016f);
+        const float dry = tail();
+        CHECK(dry < 1e-3f);
+
+        // on entre : fondu, à peine de réverb au début, toute la réverb une seconde plus tard
+        ear = { 0.f, 0.f, 0.f };
+        zoneSystem.onUpdate(zr, 0.016f);
+        const float entering = tail();
+        for (int i = 0; i < 60; ++i) zoneSystem.onUpdate(zr, 0.016f);
+        const float inside = tail();
+        CHECK(inside > 0.02f && entering < inside * 0.5f);
+
+        // passe-bas : un son aigu est étouffé
+        zone.reverb = 0.f;
+        zone.lowPass = 300.f;
+        zone.fade = 0.f;
+        zoneSystem.onUpdate(zr, 0.016f);
+        peak(zoneAudio, 9600);
+        zoneSounds.play("high");
+        CHECK(peak(zoneAudio, 4800) < 0.05f);
+        zoneSounds.stopAll();
+        ear = { 1000.f, 0.f, 0.f };
+        zoneSystem.onUpdate(zr, 0.016f);
+        zoneSounds.play("high");
+        CHECK(peak(zoneAudio, 4800) > 0.3f);
+        zoneSounds.stopAll();
+
+        // zone détruite : la chaîne est retirée, le son repasse sec
+        zone.reverb = 1.f;
+        zone.lowPass = 0.f;
+        ear = { 0.f, 0.f, 0.f };
+        zoneSystem.onUpdate(zr, 0.016f);
+        zr.destroyEntity(cave);
+        zr.flushPendingDestroys();
+        zoneSystem.onUpdate(zr, 0.016f);
+        peak(zoneAudio, 48000);
+        CHECK(tail() < 1e-3f);
+        zoneAudio.shutdown();
+    }
+
     std::filesystem::remove_all(dir);
     if (g_failures == 0) std::printf("test_audio_system : OK\n");
     return g_failures == 0 ? 0 : 1;

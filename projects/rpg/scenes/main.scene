@@ -96,20 +96,15 @@
                 "moveClip": "Run",
                 "attackPrefab": "prefab/attacks/slash.prefab",
                 "attackClip": "Attack1",
+                "attackSound": "punch",
                 "attackDuration": 0.5,
                 "attackHitTime": 0.20000000298023224,
                 "magicPrefab": "prefab/attacks/fireball.prefab",
                 "magicClip": "Special1",
                 "magicDuration": 0.6000000238418579,
-                "magicHitTime": 0.3499999940395355
-              }
-            },
-            {
-              "name": "PulseBehavior",
-              "properties": {
-                "speed": 4.0,
-                "amplitude": 0.20000000298023224,
-                "spin": 180.0
+                "magicHitTime": 0.3499999940395355,
+                "stepSound": "step",
+                "stepInterval": 0.3199999928474426
               }
             }
           ]
@@ -242,8 +237,8 @@
         },
         "Transform2D": {
           "position": [
-            -2917.703369140625,
-            1730.5401611328125
+            -2914.07861328125,
+            1736.279296875
           ],
           "rotation": -18.0,
           "scale": [
@@ -464,8 +459,8 @@
         },
         "Transform2D": {
           "position": [
-            640.0,
-            928.0
+            639.30126953125,
+            922.4105224609375
           ],
           "rotation": 0.0,
           "scale": [

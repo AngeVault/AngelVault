@@ -83,8 +83,8 @@
         },
         "Transform2D": {
           "position": [
-            0.0,
-            0.0
+            -0.883087158203125,
+            -2.6492462158203125
           ],
           "rotation": 0.0,
           "scale": [
@@ -154,9 +154,9 @@
       "Play"
     ],
     "categoryParent": {
-      "bouton": "menu",
+      "background": "menu",
       "Play": "bouton",
-      "background": "menu"
+      "bouton": "menu"
     },
     "entityCategory": {
       "17048811644190208951": "background",

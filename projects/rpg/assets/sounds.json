@@ -3,8 +3,9 @@
   "flipY": true,
   "buses": [
     { "name": "music", "volume": 0.8 },
-    { "name": "sfx", "volume": 1.0 },
-    { "name": "ambiance", "volume": 1.0 }
+    { "name": "world", "volume": 1.0 },
+    { "name": "sfx", "parent": "world", "volume": 1.0 },
+    { "name": "ambiance", "parent": "world", "volume": 1.0 }
   ],
   "sounds": {
     "punch": {
@@ -17,7 +18,7 @@
     "step": {
       "files": ["assets/sounds/step_grass_1.wav", "assets/sounds/step_grass_2.wav"],
       "bus": "sfx",
-      "volume": [0.45, 0.6],
+      "volume": [0.20, 0.45],
       "pitch": [0.92, 1.08],
       "maxInstances": 2
     },
