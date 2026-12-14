@@ -186,7 +186,7 @@ void registerBuiltins(SerializerRegistry& reg) {
         },
         [](Geometry& g, const Json& j, const LoadContext& ctx) {
             g.layer = value(j, "layer", g.layer);
-            g.isHUD = value(j, "layer", g.isHUD);
+            g.isHUD = value(j, "isHud", g.isHUD);
             const std::string shape = value<std::string>(j, "shape", "Box");
             const Json style = j.value("style", Json::object());
             if (shape == "Circle") g.data = Geometry::CircleData{ value(j, "radius", 16.f), styleFromJson(style) };

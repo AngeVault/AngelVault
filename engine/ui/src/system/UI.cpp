@@ -24,11 +24,19 @@ SystemUI::SystemUI(sf::RenderTarget& renderTarget, Game& game, sf::RenderWindow&
 
 
 void SystemUI::onUpdate(Registry &registry, float dt) {
-    sf::View worldView = m_renderTarget.getDefaultView();
+    sf::View worldView = m_renderTarget.getView();
     registry.view<UIButton, Transform2D, Geometry>([&](Entity e, UIButton& ui, Transform2D& transform, Geometry& geo) {
-            sf::Vector2f mousePos = Camera::screenToWorld(sf::Mouse::getPosition(m_window));
-            sf::Vector2f buttonPos = transform.getPosition();
-            registry.view<MapTransition, UIButton>([&](Entity buttonEntity, MapTransition transition, UIButton& ui) {
+        sf::Vector2f mousePos;
+        sf::Vector2f buttonPos = transform.getPosition();
+        if (geo.isHUD) {
+            mousePos = m_renderTarget.mapPixelToCoords(sf::Mouse::getPosition(m_window));
+            std::cout << mousePos.x << ", " << mousePos.y << std::endl;
+            buttonPos = m_renderTarget.mapPixelToCoords(sf::Vector2i(transform.getPosition()));
+        }
+        else {
+            mousePos = Camera::screenToWorld(sf::Mouse::getPosition(m_window));
+        }
+        registry.view<MapTransition, UIButton>([&](Entity buttonEntity, MapTransition& transition, UIButton& ui) {
                 if (!ui.triggerEvent) return;
                     changeScene(registry, m_game.assetDir(), transition.scene, transition.spawn);
                     ui.triggerEvent = false;
@@ -42,15 +50,17 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
             else if (auto data = std::get_if<Geometry::CircleData>(&geo.data))
                 ui.defaultColor = data->style.fillColor;
             ui.colorLoaded = true;
-        }
+        }if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left))
+            std::cout << "oui" << std::endl;
                if (auto data = std::get_if<Geometry::BoxData>(&geo.data)) {
                    if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->halfSize.x*2 && mousePos.y < buttonPos.y + data->halfSize.y*2 && mousePos.x+data->halfSize.x*2 > buttonPos.x && mousePos.y+data->halfSize.y*2 > buttonPos.y)) {
                        ui.isTrigered = true;
                        data->style.fillColor = ui.clickedColor;
                    }
-                   else {
+                   else if (ui.isTrigered && mousePos.x < buttonPos.x + data->halfSize.x*2 && mousePos.y < buttonPos.y + data->halfSize.y*2 && mousePos.x+data->halfSize.x*2 > buttonPos.x && mousePos.y+data->halfSize.y*2 > buttonPos.y){
                        data->style.fillColor = ui.defaultColor;
                        ui.isTrigered = false;
+                       ui.triggerEvent = true;
                    }
                }
                else if (auto data = std::get_if<Geometry::CircleData>(&geo.data)) {
@@ -62,8 +72,10 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
                    else {
                        data->style.fillColor = ui.defaultColor;
                        ui.isTrigered = false;
+                       ui.triggerEvent = true;
                    }
                }
+        if (geo.isHUD)m_window.setView(worldView);
                // else if (auto data = std::get_if<Geometry::PolygonData>(&geo.data)) {
                //     if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->.x*2 && mousePos.y < buttonPos.y + data->halfSize.y*2 && mousePos.x+data->halfSize.x*2 > buttonPos.x && mousePos.y+data->halfSize.y*2 > buttonPos.y)) {
                //         ui.isTrigered = true;

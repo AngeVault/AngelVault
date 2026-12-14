@@ -134,6 +134,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Polygon",
           "points": [
             [
@@ -211,6 +212,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -636,6 +638,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -1449,6 +1452,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": true,
           "shape": "Box",
           "halfSize": [
             16.0,
@@ -1459,6 +1463,10 @@
             "outline": "#00000000",
             "outlineThickness": 0.0
           }
+        },
+        "MapTransition": {
+          "scene": "scenes/donjon.scene",
+          "spawn": ""
         },
         "UIButton": {
           "clickedColor": "#05530A63"
@@ -1478,8 +1486,8 @@
       "colectible"
     ],
     "categoryParent": {
-      "pnj": "histoir",
-      "colectible": "histoir"
+      "colectible": "histoir",
+      "pnj": "histoir"
     },
     "entityCategory": {
       "13387537356817628666": "colision",
