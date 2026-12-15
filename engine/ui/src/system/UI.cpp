@@ -4,6 +4,7 @@
 #include "scene/component_serializer.h"
 #include  <iostream>
 #include <numbers>
+#include <optional>
 
 #include "components/UIButton.h"
 #include "components/UIText.h"
@@ -35,11 +36,6 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
         else {
             mousePos = Camera::screenToWorld(sf::Mouse::getPosition(m_window));
         }
-        registry.view<MapTransition, UIButton>([&](Entity buttonEntity, MapTransition& transition, UIButton& ui) {
-                if (!ui.triggerEvent) return;
-                    changeScene(registry, m_game.assetDir(), transition.scene, transition.spawn);
-                    ui.triggerEvent = false;
-            });
         if (!ui.colorLoaded)
         {
             if (auto data = std::get_if<Geometry::BoxData>(&geo.data))
@@ -93,6 +89,20 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
                // }
 
        });
+
+    // copie la demande : changeScene détruit le bouton et son MapTransition
+    std::optional<std::pair<std::string, std::string>> pending;
+    registry.view<MapTransition, UIButton>([&](Entity, MapTransition& transition, UIButton& ui) {
+        if (!ui.triggerEvent) return;
+        ui.triggerEvent = false;
+        if (!pending) pending = {transition.scene, transition.spawn};
+    });
+    if (pending) {
+        const SceneChangeResult r = changeScene(registry, m_game.assetDir(), pending->first, pending->second);
+        for (const std::string& w : r.warnings) std::cerr << "[Scene] " << w << "\n";
+        if (!r.ok) std::cerr << "[Scene] " << r.error << "\n";
+    }
+
     registry.view<UIText, Transform2D>([&](Entity e, UIText& ui, Transform2D& transform) {
 
         if (ui.isHUD)m_renderTarget.setView(m_renderTarget.getDefaultView());

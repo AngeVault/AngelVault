@@ -24,7 +24,7 @@ std::string join(const std::string& dir, const std::string& rel) {
 } // namespace
 
 SceneChangeResult changeScene(Registry& registry, const std::string& projectDir,
-                              const std::string scenePath, const std::string& spawnName) {
+                              const std::string& scenePath, const std::string& spawnName) {
     SceneChangeResult result;
 
     clearTransientEntities(registry);

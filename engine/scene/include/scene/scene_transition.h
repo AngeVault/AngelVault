@@ -13,4 +13,4 @@ struct SceneChangeResult {
 
 // scenePath et spawnName sont relatifs au projet (comme Tilemap::file)
 SceneChangeResult changeScene(Registry& registry, const std::string& projectDir,
-                              const std::string scenePath, const std::string& spawnName);
+                              const std::string& scenePath, const std::string& spawnName);
