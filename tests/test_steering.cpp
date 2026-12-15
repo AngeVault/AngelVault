@@ -76,7 +76,7 @@ int main()
     tableauDeplacement2.initTableauDeplacement();
     CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(0,0)].gauche == false);
     CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(1,1)].gauche == true);
-    CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(3,3)].bas == false);
+    CHECK(tableauDeplacement2.m_TableauDeplacementMap[sf::Vector2i(2,2)].bas == false);
 
 
     SteeringAStarSystem steeringAStarSystem;
