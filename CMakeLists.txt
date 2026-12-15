@@ -92,7 +92,7 @@ endif()
 #   sdk    : lib/, include/, lib/cmake/AngeVault (cmake/AngeVaultSdk.cmake)
 #   editor : bin/ (éditeur, player, Qt, assets, shaders), projects/rpg (exemple), tools/ (windows)
 install(DIRECTORY projects/rpg DESTINATION projects COMPONENT editor PATTERN .build EXCLUDE PATTERN CMakeUserPresets.json EXCLUDE)
-install(FILES docs/beta/LISEZMOI.md DESTINATION . COMPONENT editor)
+install(FILES docs/beta/README.md DESTINATION . COMPONENT editor)
 if(MINGW)
   # la chaîne qui a compilé le moteur, livrée : le code du testeur a la même abi c++
   get_filename_component(_av_mingw "${CMAKE_CXX_COMPILER}/../.." ABSOLUTE)

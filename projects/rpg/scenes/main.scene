@@ -489,8 +489,8 @@
       "colectible"
     ],
     "categoryParent": {
-      "colectible": "histoir",
-      "pnj": "histoir"
+      "pnj": "histoir",
+      "colectible": "histoir"
     },
     "entityCategory": {
       "18092514487157541069": "Personnages",
