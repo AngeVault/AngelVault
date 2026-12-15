@@ -1,6 +1,7 @@
 #include "tilemap_view.h"
 
 #include "components/camera2d.h"
+#include "components/audio_zone.h"
 #include "components/camera_bounds.h"
 #include "components/collider2d.h"
 #include "components/geometry.h"
@@ -146,6 +147,7 @@ void TilemapView::frame(sf::RenderWindow& target) {
     drawTexts(target);
     drawColliders(target);
     drawCameras(target);
+    drawAudioZones(target);
     drawSelection(target);
     drawResizeGizmo(target);
     drawGizmo(target);
@@ -234,6 +236,22 @@ void TilemapView::drawCameras(sf::RenderTarget& target) {
 
         // icône (24 x 12 pixels écran), son point (11, 6) sur la position de la caméra
         if (m_cameraIcon) drawScreenIcon(target, *m_cameraIcon, t.getPosition(), { 11.f, 6.f });
+    });
+}
+
+// rectangle violet des AudioZone, les globales couvrent la scène et n'ont pas de cadre
+void TilemapView::drawAudioZones(sf::RenderTarget& target) {
+    Registry& reg = m_ctx.scene();
+    const float px = 1.f / m_camera.zoom;
+    reg.view<AudioZone, Transform2D>([&](Entity, AudioZone& z, Transform2D& t) {
+        if (z.global) return;
+        sf::RectangleShape zone(z.halfSize * 2.f);
+        zone.setOrigin(z.halfSize);
+        zone.setPosition(t.getPosition());
+        zone.setFillColor(sf::Color(170, 110, 255, 18));
+        zone.setOutlineColor(sf::Color(170, 110, 255, 160));
+        zone.setOutlineThickness(1.5f * px);
+        target.draw(zone);
     });
 }
 

@@ -17,9 +17,10 @@ add_subdirectory(scene)       # sauvegarde : scènes .scene, projet .angproj (JS
 add_subdirectory(ai)          # systèmes d'IA
 add_subdirectory(runtime)     # boucle de jeu (Game)
 add_subdirectory(ui)          # ui de nat
+add_subdirectory(audio)       # son : miniaudio, bus, effets, spatial 2d/3d
 
 # Modules prévus, pas encore créés (un README par dossier) :
-#   assets  animation  audio  ui
+#   assets  animation
 
 # target_link_libraries(av_engine INTERFACE
 #    AngeVault::Core AngeVault::Physics2D AngeVault::Particles AngeVault::Tilemap

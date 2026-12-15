@@ -78,6 +78,7 @@ private:
     void frame(sf::RenderWindow& target);
     void drawGrid(sf::RenderTarget& target);
     void drawCameras(sf::RenderTarget& target);
+    void drawAudioZones(sf::RenderTarget& target);
     void drawScreenIcon(sf::RenderTarget& target, const sf::Texture& icon, sf::Vector2f at, sf::Vector2f origin);
     void drawSelection(sf::RenderTarget& target);
     void drawGizmo(sf::RenderTarget& target);

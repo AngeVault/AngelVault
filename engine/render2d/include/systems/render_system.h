@@ -68,7 +68,7 @@ public:
         m_drawList.clear();
         registry.view<Transform2D, Geometry>([&](Entity e, Transform2D& t, Geometry& g) {
             const sf::Transform tf = t.getLocalMatrix();
-            if (!tf.transformRect(localBounds(g)).findIntersection(visible)) return;   // hors champ
+            if (!tf.transformRect(localBounds(g)).findIntersection(visible) && !g.isHUD) return;   // hors champ
             m_drawList.push_back({ g.layer, sortY(t, g), &g, tf, nullptr });
             if (registry.hasComponent<DontDestroy>(e) && registry.getComponent<DontDestroy>(e).key == "Player") {
                 m_player = &m_drawList[m_drawList.size()-1];
@@ -83,7 +83,7 @@ public:
             m_drawList.push_back({ YSortQueue::kEntityLayer, item.y, nullptr, sf::Transform::Identity, &item.sprite });
 
         std::stable_sort(m_drawList.begin(), m_drawList.end(), [](const Entry& a, const Entry& b) {
-            return a.layer != b.layer ? a.layer < b.layer : a.y < b.y;
+            return (a.layer != b.layer ? a.layer < b.layer : a.y < b.y);
         });
 
         for (const Entry& entry : m_drawList) {
@@ -91,7 +91,13 @@ public:
             if (m_player!=nullptr && (entry.layer > m_player->layer || entry.layer == m_player->layer && entry.y > m_player->y))
                 states.shader = &m_transparencyShader;
             if (entry.tile) { m_target.draw(*entry.tile, states); continue; }
-            std::visit([&](const auto& d) { drawShape(d, entry.transform, states ); }, entry.geo->data);
+            const sf::View worldView = m_target.getView();
+            if (entry.geo->isHUD) {
+                states.shader = nullptr;
+                m_target.setView(m_target.getDefaultView());
+            }
+            std::visit([&](const auto& d) { drawShape(d, entry.transform, states); }, entry.geo->data);
+            if (entry.geo->isHUD) m_target.setView(worldView);
         }
         for (const auto& overlay : queue.overlays) overlay();
         queue.items.clear();

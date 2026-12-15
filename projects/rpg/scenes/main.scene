@@ -24,6 +24,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -96,20 +97,15 @@
                 "moveClip": "Run",
                 "attackPrefab": "prefab/attacks/slash.prefab",
                 "attackClip": "Attack1",
+                "attackSound": "punch",
                 "attackDuration": 0.5,
                 "attackHitTime": 0.20000000298023224,
                 "magicPrefab": "prefab/attacks/fireball.prefab",
                 "magicClip": "Special1",
                 "magicDuration": 0.6000000238418579,
-                "magicHitTime": 0.3499999940395355
-              }
-            },
-            {
-              "name": "PulseBehavior",
-              "properties": {
-                "speed": 4.0,
-                "amplitude": 0.20000000298023224,
-                "spin": 180.0
+                "magicHitTime": 0.3499999940395355,
+                "stepSound": "step",
+                "stepInterval": 0.3199999928474426
               }
             }
           ]
@@ -242,8 +238,8 @@
         },
         "Transform2D": {
           "position": [
-            -2917.703369140625,
-            1730.5401611328125
+            -2914.07861328125,
+            1736.279296875
           ],
           "rotation": -18.0,
           "scale": [
@@ -318,6 +314,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Polygon",
           "points": [
             [
@@ -395,6 +392,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -453,6 +451,69 @@
         "Dialog": {
           "json": "dialog.dialog",
           "speed": 0.03999999910593033
+        }
+      }
+    },
+    {
+      "id": 4389005839651108933,
+      "components": {
+        "Name": {
+          "name": "Feu de camp"
+        },
+        "Transform2D": {
+          "position": [
+            639.30126953125,
+            922.4105224609375
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioSource": {
+          "sound": "fire",
+          "playOnStart": true,
+          "spatial": true,
+          "volume": 1.0
+        }
+      }
+    },
+    {
+      "id": 3755505084182116532,
+      "components": {
+        "Name": {
+          "name": "Nouvelle entité"
+        },
+        "Transform2D": {
+          "position": [
+            558.6375732421875,
+            489.42559814453125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": true,
+          "shape": "Box",
+          "halfSize": [
+            16.0,
+            16.0
+          ],
+          "style": {
+            "fill": "#A4FF83B1",
+            "outline": "#00000000",
+            "outlineThickness": 0.0
+          }
+        },
+        "UIButton": {
+          "clickedColor": "#FF37F5FD"
         }
       }
     }

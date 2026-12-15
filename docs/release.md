@@ -1,6 +1,6 @@
 # faire une release bêta
 
-Une archive par système : éditeur, player, SDK, projet d'exemple, et sous Windows la chaîne de compilation. Le guide des testeurs, livré dans l'archive, est [docs/beta/LISEZMOI.md](beta/LISEZMOI.md).
+Une archive par système : éditeur, player, SDK, projet d'exemple, et sous Windows la chaîne de compilation. Le guide des testeurs, livré dans l'archive, est [docs/beta/README.md](beta/README.md).
 
 ## Linux
 
