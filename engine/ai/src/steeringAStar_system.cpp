@@ -152,7 +152,7 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                 SteeringAStarComponent::CaseCalcul& case_calcul = it2->second;
                                 if (case_calcul.resultat < distance || distance < 0.f)
                                 {
-                                    emplacement = case_calcul.position;
+                                    emplace = case_calcul.position;
                                     distance = case_calcul.resultat;
                                 }
                                 drapeau =true;
@@ -193,12 +193,12 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                 steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
                                 break;
                             case SteeringAStarComponent::GAUCHE:
-                                posi.x++;
+                                posi.x--;
                                 steeringSeekComponent.isActif = true;
                                 steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
                                 break;
                             case SteeringAStarComponent::DROITE:
-                                posi.x--;
+                                posi.x++;
                                 steeringSeekComponent.isActif = true;
                                 steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
                                 break;
@@ -231,12 +231,12 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                     steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
                                     break;
                                 case SteeringAStarComponent::GAUCHE:
-                                    emplace.x++;
+                                    emplace.x--;
                                     steeringSeekComponent.isActif = true;
                                     steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
                                     break;
                                 case SteeringAStarComponent::DROITE:
-                                    emplace.x--;
+                                    emplace.x++;
                                     steeringSeekComponent.isActif = true;
                                     steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
                                     break;
