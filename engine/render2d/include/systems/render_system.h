@@ -20,7 +20,7 @@ public:
     explicit RenderSystem(sf::RenderTarget& target, LooseFileLoader& textureLoader) : m_target(target), m_textureLoader(textureLoader) {
         priority = 10; // s'exécute en dernier, après physique et script
         ++YSortQueue::of(m_target).consumers;
-        m_transparencyShader.loadFromFile("../../../../projects/rpg/assets/shaders/transparency.frag", sf::Shader::Type::Fragment);
+        m_transparencyShader.loadFromFile("shaders/transparency.frag", sf::Shader::Type::Fragment);
     }
     ~RenderSystem() override { --YSortQueue::of(m_target).consumers; }
 
