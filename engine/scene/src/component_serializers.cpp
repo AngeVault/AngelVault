@@ -350,13 +350,12 @@ void registerBuiltins(SerializerRegistry& reg) {
             s.m_TailleTile = vec2(j.value("TailleTile", Json()),s.m_TailleTile);
         });
 
-    reg.add<SteeringAStarComponent>("SteeringAStarComponent",
-        [](SteeringAStarComponent& s, const SaveContext&) {
+    reg.add<SteeringAStarComponent>("SteeringAStarComponent",[](SteeringAStarComponent& s, const SaveContext&) {
             return Json{ { "isActif", s.isActif } , {"m_destination", vec2(s.m_destination) } };
         },
         [](SteeringAStarComponent& s, const Json& j, const LoadContext&) {
             s.isActif  = value(j, "isActif", s.isActif);
-            s.m_destination = vec2(j.value("destination", Json()),s.m_destination);
+            s.m_destination = vec2(j.value("m_destination", Json()),s.m_destination);
         });
 
     reg.add<SteeringComponent>("Steering",

@@ -46,8 +46,8 @@
         },
         "Transform2D": {
           "position": [
-            -384.0,
-            736.0
+            -960.2823486328125,
+            576.15869140625
           ],
           "rotation": 0.0,
           "scale": [
@@ -139,8 +139,8 @@
         },
         "Transform2D": {
           "position": [
-            -384.0,
-            736.0
+            -960.2823486328125,
+            576.15869140625
           ],
           "rotation": 0.0,
           "scale": [
@@ -253,6 +253,13 @@
             16.0
           ]
         },
+        "SteeringAStarComponent": {
+          "isActif": true,
+          "m_destination": [
+            -950.0,
+            570.0
+          ]
+        },
         "Steering": {
           "direction": [
             0.0,
@@ -271,7 +278,7 @@
           "isActif": true
         },
         "SteeringWander": {
-          "isActif": true,
+          "isActif": false,
           "lockable": false,
           "nameZone": "zoneWanderTest"
         },

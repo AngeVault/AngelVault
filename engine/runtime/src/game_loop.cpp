@@ -9,6 +9,7 @@
 #include "systems/steeringSeek_system.h"
 #include "systems/steeringFlee_system.h"
 #include "systems/steeringWander_system.h"
+#include "systems/steeringAStar_system.h"
 #include "systems/wanderZone_system.h"
 #include "system/UI.h"
 #include "system/dialog_system.h"
@@ -52,6 +53,7 @@ void Game::init() {
     m_systems.addSystem<SteeringSeekSystem>();
     m_systems.addSystem<SteeringFleeSystem>();
     m_systems.addSystem<SteeringWanderSystem>();
+    m_systems.addSystem<SteeringAStarSystem>();
     m_systems.addSystem<SystemUI>(m_scene, *this, *m_window);   // boutons et texte (UIButton + UIText)
     // Systèmes de jeu du projet (REGISTER_SYSTEM, dossier systems/ du projet)
     for (const GameSystemInfo& info : GameSystemRegistry::get().all()) m_systems.add(info.create(*this, m_scene));

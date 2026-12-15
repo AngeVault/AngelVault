@@ -6,6 +6,8 @@
 #include "components/tableau_deplacement.h"
 #include <SFML/System/Vector2.hpp>
 #include <queue>
+#include "ecs/reflect.h"
+#include "ecs/property.h"
 
 
 
@@ -38,3 +40,10 @@ struct SteeringAStarComponent
     std::unordered_map<sf::Vector2i, CaseCalcul, Vector2iHash> m_parcoureMap;
     std::priority_queue<CaseCalcul,std::vector<CaseCalcul>, CompareCase> m_priorityQueue;
 };
+template<>
+inline ReflectedComponent reflectComponent<SteeringAStarComponent>(SteeringAStarComponent& rb) {
+    return { "SteeringSeekComponent", {
+                    { "isActif",       PropertyInfo::Type::Bool, &rb.isActif       },
+                    { "m_destination", PropertyInfo::Type::Vec2f, &rb.m_destination }
+    } };
+}

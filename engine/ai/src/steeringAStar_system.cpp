@@ -30,6 +30,14 @@ void GenerateParcoureMap(sf::Vector2f& positionF,SteeringAStarComponent& steerin
     }
     sf::Vector2i destination = tableauDeplacement.getPosition(steeringAStarComponent.m_destination);
     sf::Vector2i positionI = tableauDeplacement.getPosition(positionF);
+    if (auto it = tableauDeplacement.m_TableauDeplacementMap.find(sf::Vector2i{0,0}); it != tableauDeplacement.m_TableauDeplacementMap.end())
+    {
+
+    }
+    else
+    {
+        tableauDeplacement.initTableauDeplacement();
+    }
     if (auto it = tableauDeplacement.m_TableauDeplacementMap.find(destination); it != tableauDeplacement.m_TableauDeplacementMap.end())
     {
         CaseAi caseAi = it->second;
@@ -175,12 +183,12 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                 steeringAStarComponent.m_parcoureMap.clear();
                                 break;
                             case SteeringAStarComponent::HAUT:
-                                posi.y++;
+                                posi.y--;
                                 steeringSeekComponent.isActif = true;
                                 steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
                                 break;
                             case SteeringAStarComponent::BAS:
-                                posi.y--;
+                                posi.y++;
                                 steeringSeekComponent.isActif = true;
                                 steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
                                 break;
@@ -213,12 +221,12 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                     steeringAStarComponent.m_parcoureMap.clear();
                                     break;
                                 case SteeringAStarComponent::HAUT:
-                                    emplace.y++;
+                                    emplace.y--;
                                     steeringSeekComponent.isActif = true;
                                     steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
                                     break;
                                 case SteeringAStarComponent::BAS:
-                                    emplace.y--;
+                                    emplace.y++;
                                     steeringSeekComponent.isActif = true;
                                     steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
                                     break;
