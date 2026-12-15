@@ -10,6 +10,7 @@ class PulseBehavior : public IBehavior {
 public:
     PROPERTY(float, speed, 4.f)
     PROPERTY(float, amplitude, 0.2f)
+    PROPERTY(float, rotation, 0.2f)
 
     void onStart(Entity self, Registry& registry) override {
         if (registry.hasComponent<Transform2D>(self)) m_base = registry.getComponent<Transform2D>(self).getScale();
@@ -20,6 +21,7 @@ public:
         m_time += dt;
         Transform2D& t = registry.getComponent<Transform2D>(self);
         t.setScale(m_base * (1.f + amplitude * std::sin(m_time * speed)));
+        t.rotate(sf::degrees(rotation * dt));
     }
 
 private:

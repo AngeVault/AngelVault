@@ -57,6 +57,13 @@ add_executable(AngeVaultEditor WIN32
         # icônes + QSS (accessibles via ":/resources/...")
 )
 
+if(WIN32)  # Cible Windows 10 pour exposer les déclarations des API DPI utilisées par l’éditeur.
+  target_compile_definitions(AngeVaultEditor PRIVATE
+          WINVER=0x0A00
+          _WIN32_WINNT=0x0A00
+  )
+endif()
+
 # Icônes des fichiers du panneau Project : toutes les images de assets/icons/files/
 # sont ajoutées automatiquement (":/resources/icons/files/<nom>.png"), sans toucher resources.qrc.
 file(GLOB AV_FILE_ICONS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/icons/files/*.png")

@@ -25,7 +25,7 @@ SystemUI::SystemUI(sf::RenderTarget& renderTarget, Game& game, sf::RenderWindow&
 
 
 void SystemUI::onUpdate(Registry &registry, float dt) {
-    sf::View worldView = m_renderTarget.getDefaultView();
+    sf::View worldView = m_renderTarget.getView();
     registry.view<UIButton, Transform2D>([&](Entity e, UIButton& ui, Transform2D transform) {
             if (!registry.hasComponent<Geometry>(e)) return;
                 auto& geo = registry.getComponent<Geometry>(e);
@@ -68,11 +68,12 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
        });
     registry.view<UIText, Transform2D>([&](Entity e, UIText& ui, Transform2D& transform) {
 
-        if (ui.isHUD)m_renderTarget.setView(worldView);
+        if (ui.isHUD)m_renderTarget.setView(m_renderTarget.getDefaultView());
         m_text->setString(ui.text);
         transform.setPosition({transform.getPosition().x+ui.offset.x-(m_text->getGlobalBounds().size.x/2*!ui.isHUD), transform.getPosition().y+ui.offset.y});
         m_renderTarget.draw(*m_text, transform.getLocalMatrix());
         transform.setPosition({transform.getPosition().x-ui.offset.x+(m_text->getGlobalBounds().size.x/2*!ui.isHUD), transform.getPosition().y-ui.offset.y});
+        m_renderTarget.setView(worldView);
     });
 }
 

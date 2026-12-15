@@ -1,0 +1,34 @@
+{
+  "unitsPerMeter": 64,
+  "flipY": true,
+  "buses": [
+    { "name": "music", "volume": 0.8 },
+    { "name": "world", "volume": 1.0 },
+    { "name": "sfx", "parent": "world", "volume": 1.0 },
+    { "name": "ambiance", "parent": "world", "volume": 1.0 }
+  ],
+  "sounds": {
+    "punch": {
+      "file": "assets/sounds/punch.wav",
+      "bus": "sfx",
+      "volume": [0.8, 1.0],
+      "pitch": [0.9, 1.1],
+      "maxInstances": 3
+    },
+    "step": {
+      "files": ["assets/sounds/step_grass_1.wav", "assets/sounds/step_grass_2.wav"],
+      "bus": "sfx",
+      "volume": [0.20, 0.45],
+      "pitch": [0.92, 1.08],
+      "maxInstances": 2
+    },
+    "fire": {
+      "file": "assets/sounds/fire.ogg",
+      "bus": "ambiance",
+      "loop": true,
+      "stream": true,
+      "volume": 1.5,
+      "spatial": { "attenuation": "linear", "minDistance": 96, "maxDistance": 900 }
+    }
+  }
+}

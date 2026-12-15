@@ -87,7 +87,7 @@ void SteeringFleeSystem::onUpdate(Registry& registry, float dt)
 
                                 float cross = steeringCoponent.direction.x * evitablePos.y - steeringCoponent.direction.y * evitablePos.x;
                                 float dot   = steeringCoponent.direction.x * evitablePos.x + steeringCoponent.direction.y * evitablePos.y;
-                                float degres = std::atan2f(cross, dot) * 180.0f / 3.14159265f; // degrés signés
+                                float degres = std::atan2(cross, dot) * 180.0f / 3.14159265f; // degrés signés
 
 
                                 if (temp->distanfceAdaptable)
@@ -106,8 +106,8 @@ void SteeringFleeSystem::onUpdate(Registry& registry, float dt)
                                                 }else
                                                 {
                                                     float rad = degresAdapter * 3.14159265f / 180.0f;
-                                                    float c = std::cosf(rad);
-                                                    float s = std::sinf(rad);
+                                                    float c = std::cos(rad);
+                                                    float s = std::sin(rad);
                                                     direction.x += steeringCoponent.direction.x * c - steeringCoponent.direction.y * s;
                                                     direction.y += steeringCoponent.direction.x * s + steeringCoponent.direction.y * c;
                                                 }
@@ -120,11 +120,11 @@ void SteeringFleeSystem::onUpdate(Registry& registry, float dt)
                                         direction.x += evitablePos.x;
                                         direction.y += evitablePos.y;
                                     }else{
-                                        float rad = std::atan2f(cross, dot);
+                                        float rad = std::atan2(cross, dot);
                                         float maxAngle = temp->angle * 3.14159265f / 180.0f;
                                         rad = std::max(-maxAngle, std::min(maxAngle, rad));
-                                        float c = std::cosf(rad);
-                                        float s = std::sinf(rad);
+                                        float c = std::cos(rad);
+                                        float s = std::sin(rad);
                                         direction.x += steeringCoponent.direction.x * c - steeringCoponent.direction.y * s;
                                         direction.y += steeringCoponent.direction.x * s + steeringCoponent.direction.y * c;
                                     }
