@@ -61,6 +61,11 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
                        ui.isTrigered = false;
                        ui.triggerEvent = true;
                    }
+                   else
+                   {
+                       data->style.fillColor = ui.defaultColor;
+                       ui.isTrigered = false;
+                   }
                }
                else if (auto data = std::get_if<Geometry::CircleData>(&geo.data)) {
                    if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->radius*2 && mousePos.y < buttonPos.y + data->radius*2 && mousePos.x+data->radius*2 > buttonPos.x && mousePos.y+data->radius*2 > buttonPos.y)) {
