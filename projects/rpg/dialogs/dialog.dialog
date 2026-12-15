@@ -1,5 +1,6 @@
 {
   "format": "angeVault.dialog",
   "version": 2,
-  "dialog": ["dans la grote dans la montaigne", "il y'a une epee", "va la chercher"]
+  "HUD": true,
+  "dialog": ["dans la grote dans la montagne", "il y a une epee", "va la chercher"]
 }

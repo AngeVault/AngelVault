@@ -65,7 +65,7 @@ public:
         m_drawList.clear();
         registry.view<Transform2D, Geometry>([&](Entity, Transform2D& t, Geometry& g) {
             const sf::Transform tf = t.getLocalMatrix();
-            if (!tf.transformRect(localBounds(g)).findIntersection(visible)) return;   // hors champ
+            if (!tf.transformRect(localBounds(g)).findIntersection(visible) && !g.isHUD) return;   // hors champ
             m_drawList.push_back({ g.layer, sortY(t, g), &g, tf, nullptr });
         });
 
@@ -75,12 +75,19 @@ public:
             m_drawList.push_back({ YSortQueue::kEntityLayer, item.y, nullptr, sf::Transform::Identity, &item.sprite });
 
         std::stable_sort(m_drawList.begin(), m_drawList.end(), [](const Entry& a, const Entry& b) {
-            return a.layer != b.layer ? a.layer < b.layer : a.y < b.y;
+            return (a.layer != b.layer ? a.layer < b.layer : a.y < b.y);
         });
 
         for (const Entry& entry : m_drawList) {
             if (entry.tile) { m_target.draw(*entry.tile); continue; }
+            sf::View worldView = m_target.getView();
+        if (entry.geo->isHUD)
+                m_target.setView(m_target.getDefaultView());
+
             std::visit([&](const auto& d) { drawShape(d, entry.transform); }, entry.geo->data);
+
+            if (entry.geo->isHUD)
+                m_target.setView(worldView);
         }
         for (const auto& overlay : queue.overlays) overlay();
         queue.items.clear();
@@ -113,6 +120,7 @@ private:
     }
 
     void drawShape(const Geometry::BoxData& d, const sf::Transform& tf) {
+
         m_rect.setSize(d.halfSize * 2.f);
         m_rect.setOrigin(d.halfSize);
         applyStyle(m_rect, d.style);
