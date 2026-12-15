@@ -10,11 +10,7 @@ using ReflectorFn = std::function<ReflectedComponent(Registry&, Entity)>;
 
 class ComponentRegistry {
 public:
-    static ComponentRegistry& get() {
-        static ComponentRegistry instance;
-        return instance;
-    }
-
+    static ComponentRegistry& get();
     // Enregistre un type de composant avec sa fonction de réflexion
     template<typename T>
     void registerComponent() {

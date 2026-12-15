@@ -30,7 +30,6 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
         sf::Vector2f buttonPos = transform.getPosition();
         if (geo.isHUD) {
             mousePos = m_renderTarget.mapPixelToCoords(sf::Mouse::getPosition(m_window));
-            std::cout << mousePos.x << ", " << mousePos.y << std::endl;
             buttonPos = m_renderTarget.mapPixelToCoords(sf::Vector2i(transform.getPosition()));
         }
         else {
@@ -91,6 +90,7 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
        });
     registry.view<UIText, Transform2D>([&](Entity e, UIText& ui, Transform2D& transform) {
 
+        if (ui.isHUD)m_renderTarget.setView(m_renderTarget.getDefaultView());
         m_text->setString(ui.text);
         if (ui.drawAsHUD) {
             m_renderTarget.setView(worldView);
@@ -107,6 +107,7 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
         m_renderTarget.draw(*m_text, transform.getLocalMatrix());
         transform.setPosition({transform.getPosition().x-ui.offset.x+(m_text->getGlobalBounds().size.x/2*!ui.drawAsHUD), transform.getPosition().y-ui.offset.y});
         ui.drawAsHUD = ui.isHUD;
+        m_renderTarget.setView(worldView);
     });
 }
 

@@ -37,6 +37,9 @@
 #include <typeinfo>
 
 #include "components/Dialog.h"
+#include "components/audio_listener.h"
+#include "components/audio_source.h"
+#include "components/audio_zone.h"
 #include "components/UIButton.h"
 
 
@@ -1171,6 +1174,59 @@ std::vector<ComponentDesc> build() {
         list.push_back(d);
     }
 
+    // ---------------------------------------------------------------- AudioSource
+    {
+        using C = AudioSource;
+        ComponentDesc d{ "AudioSource" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<C>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<C>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<C>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(stringRef<C>(r, e, QObject::tr("Son"), [](C& c) -> std::string& { return c.sound; }));
+            f.push_back(boolRef<C>(r, e, QObject::tr("Au démarrage"), [](C& c) -> bool& { return c.playOnStart; }));
+            f.push_back(boolRef<C>(r, e, QObject::tr("Spatial"), [](C& c) -> bool& { return c.spatial; }));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Volume"), [](C& c) -> float& { return c.volume; }, 0, 4, 0.05));
+            return f;
+        };
+        list.push_back(d);
+    }
+
+    // ---------------------------------------------------------------- AudioListener
+    {
+        using C = AudioListener;
+        ComponentDesc d{ "AudioListener" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<C>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<C>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<C>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            return std::vector<FieldDesc>{ floatRef<C>(r, e, QObject::tr("Hauteur"), [](C& c) -> float& { return c.height; }, 0, 10000, 1) };
+        };
+        list.push_back(d);
+    }
+
+    // ---------------------------------------------------------------- AudioZone
+    {
+        using C = AudioZone;
+        ComponentDesc d{ "AudioZone" };
+        d.has = [](Registry& r, Entity e) { return r.hasComponent<C>(e); };
+        d.add = [](Registry& r, Entity e) { r.addComponent<C>(e); };
+        d.remove = [](Registry& r, Entity e) { r.removeComponent<C>(e); };
+        d.fields = [](Registry& r, Entity e) {
+            std::vector<FieldDesc> f;
+            f.push_back(stringRef<C>(r, e, QObject::tr("Bus"), [](C& c) -> std::string& { return c.bus; }));
+            f.push_back(boolRef<C>(r, e, QObject::tr("Toute la scène"), [](C& c) -> bool& { return c.global; }));
+            f.push_back(vecRef<C>(r, e, QObject::tr("Demi-taille"), [](C& c) -> sf::Vector2f& { return c.halfSize; }));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Réverb"), [](C& c) -> float& { return c.reverb; }, 0, 1, 0.05));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Taille pièce"), [](C& c) -> float& { return c.roomSize; }, 0, 1, 0.05));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Amorti"), [](C& c) -> float& { return c.damping; }, 0, 1, 0.05));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Passe-bas"), [](C& c) -> float& { return c.lowPass; }, 0, 20000, 100));
+            f.push_back(floatRef<C>(r, e, QObject::tr("Fondu"), [](C& c) -> float& { return c.fade; }, 0, 10, 0.1));
+            return f;
+        };
+        list.push_back(d);
+    }
+
     // rangement du panneau composants : ce qui n'est pas listé vient du projet (REGISTER_COMPONENT)
     static const QHash<QString, std::pair<QString, QString>> meta = {
         { "Transform2D", { "base", "move" } },       { "DontDestroy", { "base", "lock" } },
@@ -1188,6 +1244,8 @@ std::vector<ComponentDesc> build() {
         { "Pickup", { "gameplay", "gem" } },         { "Chest", { "gameplay", "chest" } },
         { "QuestGiver", { "gameplay", "flag" } },    { "QuestObjective", { "gameplay", "check" } },
         { "Inventory", { "gameplay", "bag" } },
+        { "AudioSource", { "audio", "speaker" } },   { "AudioListener", { "audio", "ear" } },
+        { "AudioZone", { "audio", "echo" } },
     };
     for (ComponentDesc& d : list) {
         const auto it = meta.find(d.name);
@@ -1207,6 +1265,7 @@ const std::vector<ComponentCategory>& componentCategories() {
         { "map", QObject::tr("carte"), "grid" },
         { "ui", QObject::tr("interface"), "text" },
         { "gameplay", QObject::tr("gameplay"), "sword" },
+        { "audio", QObject::tr("audio"), "speaker" },
         { kBehaviorCategory, QObject::tr("comportements"), "code" },
         { kGameCategory, QObject::tr("jeu"), "cube" },
     };
@@ -1221,9 +1280,23 @@ const std::vector<ComponentCategory>& componentCategories() {
  *
  * @return A constant reference to the cached component descriptor list.
  */
+namespace {
+std::vector<ComponentDesc> g_descriptors;
+int g_descriptorsRevision = -1;
+}
+
 const std::vector<ComponentDesc>& componentDescriptors() {
-    static const std::vector<ComponentDesc> list = build();
-    return list;
+    const int revision = GameComponentRegistry::get().revision();
+    if (revision != g_descriptorsRevision) {
+        g_descriptors = build();
+        g_descriptorsRevision = revision;
+    }
+    return g_descriptors;
+}
+
+void clearComponentDescriptors() {
+    g_descriptors.clear();
+    g_descriptorsRevision = -1;
 }
 
 /**

@@ -21,7 +21,7 @@ struct EditorCamera {
     sf::Vector2f position{ 0.f, 0.f };   // centre de la vue, en unités monde
     float zoom = 1.f;
     float minZoom = 0.05f;
-    float maxZoom = 8.f;
+    float maxZoom = 12.f;
 
     sf::View makeView(sf::Vector2u windowSize) const {
         return sf::View(position, { windowSize.x / zoom, windowSize.y / zoom });
@@ -78,6 +78,7 @@ private:
     void frame(sf::RenderWindow& target);
     void drawGrid(sf::RenderTarget& target);
     void drawCameras(sf::RenderTarget& target);
+    void drawAudioZones(sf::RenderTarget& target);
     void drawScreenIcon(sf::RenderTarget& target, const sf::Texture& icon, sf::Vector2f at, sf::Vector2f origin);
     void drawSelection(sf::RenderTarget& target);
     void drawGizmo(sf::RenderTarget& target);

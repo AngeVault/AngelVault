@@ -83,8 +83,8 @@
         },
         "Transform2D": {
           "position": [
-            0.0,
-            0.0
+            -0.883087158203125,
+            -2.6492462158203125
           ],
           "rotation": 0.0,
           "scale": [
@@ -143,6 +143,34 @@
           ]
         }
       }
+    },
+    {
+      "id": 3722771009002701173,
+      "components": {
+        "Name": {
+          "name": "titre"
+        },
+        "Transform2D": {
+          "position": [
+            90.84857177734375,
+            38.14617919921875
+          ],
+          "rotation": 0.0,
+          "scale": [
+            3.200000047683716,
+            3.0
+          ],
+          "depth": 0.0
+        },
+        "UIText": {
+          "text": "L'ui marche pas",
+          "HUD": true,
+          "offset": [
+            0.0,
+            0.0
+          ]
+        }
+      }
     }
   ],
   "editor": {
@@ -154,15 +182,16 @@
       "Play"
     ],
     "categoryParent": {
+      "bouton": "menu",
       "Play": "bouton",
-      "background": "menu",
-      "bouton": "menu"
+      "background": "menu"
     },
     "entityCategory": {
       "17048811644190208951": "background",
       "11902169910770324464": "camera",
       "9030160103142735576": "Play",
-      "15163579350587055319": "Play"
+      "15163579350587055319": "Play",
+      "3722771009002701173": "menu"
     }
   }
 }

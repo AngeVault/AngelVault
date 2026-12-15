@@ -1,4 +1,4 @@
-#pragma once
+    #pragma once
 #include "ecs/reflect.h"
 #include <SFML/System/Vector2.hpp>
 

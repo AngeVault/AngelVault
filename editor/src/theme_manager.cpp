@@ -1,4 +1,5 @@
 #include "theme_manager.h"
+#include "titleBar.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -28,6 +29,7 @@ ThemeManager::ThemeManager(QWidget* dialogParent) : QObject(dialogParent), m_par
         { tr("Kindred fleur spirituelle (image)"), ":/resources/style/kindred_blossom.qss" },
         { tr("Très sombre"), ":/resources/style/very_dark.qss" },
         { tr("Trans"), ":/resources/style/trans.qss" },
+        { tr("P'tits Malins"), ":/resources/style/ptits_malins.qss" },
     };
 }
 
@@ -69,6 +71,8 @@ bool ThemeManager::apply(const QString& path, bool showErrors) {
         updateChecks();   // remet la coche sur le thème réellement actif
         return false;
     }
+    // un thème sans logo ne le remet pas à zéro tout seul : la propriété garderait celui du thème d'avant
+    for (TitleBar* bar : m_parent->window()->findChildren<TitleBar*>()) bar->setLogo(QString());
     qApp->setStyleSheet(QString::fromUtf8(file.readAll()));
     m_current = path;
     QSettings().setValue(kSettingsKey, path);
