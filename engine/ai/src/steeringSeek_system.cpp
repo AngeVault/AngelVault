@@ -6,6 +6,7 @@
 #include "ecs/entity.h"
 #include "ecs/registry.h"
 #include "components/transform2d.h"
+#include "components/steeringAStar_component.h"
 #include <iostream>
 
 #include "components/steeringSeek_component.h"
@@ -47,6 +48,13 @@ void SteeringSeekSystem::onUpdate(Registry& registry, float dt)
 
                     steeringCoponent.direction.x = pos.x;
                     steeringCoponent.direction.y = pos.y;
+                    if (registry.hasComponent<SteeringAStarComponent>(e)) {
+                        auto& steeringAStarCoponent = registry.getComponent<SteeringAStarComponent>(e);
+                        if (steeringAStarCoponent.isActif)
+                        {
+                            if (norme < 70.f) steeringSeekComponent.isActif = false;
+                        }
+                    }
                     if (norme < 30.f) steeringSeekComponent.isActif = false;
                 }
             }else

@@ -209,7 +209,7 @@ inline void TableauDeplacement::setBas(sf::Vector2i v, bool b)
 
 inline void TableauDeplacement::setBlocus(sf::Vector2i v, bool b)
 {
-    if (v.x == 0 || v.y == 0 || v.x == m_Taille.x - 1 || v.y == m_Taille.y - 1)
+    if (v.x != 0 && v.y != 0 && v.x != m_Taille.x - 1 && v.y != m_Taille.y - 1)
     {
         if (auto it = m_TableauDeplacementMap.find(sf::Vector2i(v.x, v.y)); it != m_TableauDeplacementMap.end())
         {

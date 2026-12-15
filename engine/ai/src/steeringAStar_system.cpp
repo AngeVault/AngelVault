@@ -8,6 +8,7 @@
 #include "components/transform2d.h"
 #include "components/steeringSeek_component.h"
 #include "ecs/entity.h"
+#include "components/name.h"
 #include "ecs/registry.h"
 #include <SFML/System/Vector2.hpp>
 #include <cmath>
@@ -20,8 +21,14 @@ float GetDistance(sf::Vector2f a, sf::Vector2f b)
     float distanceY = abs(a.y - b.y);
     return std::sqrtf((distanceX * distanceX)+(distanceY * distanceY));
 }
+float GetDistance(sf::Vector2i a, sf::Vector2i b)
+{
+    int distanceX = abs(a.x - b.x);
+    int distanceY = abs(a.y - b.y);
+    return std::sqrt((distanceX * distanceX)+(distanceY * distanceY));
+}
 
-void GenerateParcoureMap(sf::Vector2f& positionF,SteeringAStarComponent& steeringAStarComponent, Entity entity, TableauDeplacement& tableauDeplacement)
+void GenerateParcoureMap(sf::Vector2f& positionF,SteeringAStarComponent& steeringAStarComponent, Entity entity, TableauDeplacement& tableauDeplacement, Registry& registry)
 {
     steeringAStarComponent.m_parcoureMap.clear();
     while (!steeringAStarComponent.m_priorityQueue.empty())
@@ -37,6 +44,15 @@ void GenerateParcoureMap(sf::Vector2f& positionF,SteeringAStarComponent& steerin
     else
     {
         tableauDeplacement.initTableauDeplacement();
+        registry.view<NameComponent >([&](Entity n, NameComponent& nameComponent) {
+            for (int x = 5; x < 13; ++x)
+            {
+                for (int y = 4; y < 13; ++y)
+                {
+                    tableauDeplacement.setBlocus(sf::Vector2i{x,y}, false);
+                }
+            }
+        });
     }
     if (auto it = tableauDeplacement.m_TableauDeplacementMap.find(destination); it != tableauDeplacement.m_TableauDeplacementMap.end())
     {
@@ -46,71 +62,73 @@ void GenerateParcoureMap(sf::Vector2f& positionF,SteeringAStarComponent& steerin
             steeringAStarComponent.isActif = false;
             return;
         }
-        steeringAStarComponent.m_parcoureMap.emplace(destination, SteeringAStarComponent::CaseCalcul(GetDistance(steeringAStarComponent.m_destination,positionF), 0.f, destination, SteeringAStarComponent::ARRIVER));
+        steeringAStarComponent.m_parcoureMap.emplace(destination, SteeringAStarComponent::CaseCalcul(GetDistance(destination,positionI), 0.f, destination, SteeringAStarComponent::ARRIVER));
         steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(destination)->second);
         bool trouver = false;
         while (!steeringAStarComponent.m_priorityQueue.empty()&& trouver == false)
         {
             const auto  recherche = steeringAStarComponent.m_priorityQueue.top();
             steeringAStarComponent.m_priorityQueue.pop();
-            if (auto it2 = tableauDeplacement.m_TableauDeplacementMap.find(recherche.position); it2 != tableauDeplacement.m_TableauDeplacementMap.end())
-            {
-                CaseAi caseAiRecherche = it2->second;
-                sf::Vector2i get = recherche.position;
-                if (caseAiRecherche.bas)
+
+                if (auto it2 = tableauDeplacement.m_TableauDeplacementMap.find(recherche.position); it2 != tableauDeplacement.m_TableauDeplacementMap.end())
                 {
-                    get.y++;
-                    if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
-                    {}
-                    else
+                    CaseAi caseAiRecherche = it2->second;
+                    sf::Vector2i get = recherche.position;
+                    if (caseAiRecherche.bas)
                     {
-                        steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(tableauDeplacement.getPosition(get),positionF), GetDistance(steeringAStarComponent.m_destination,tableauDeplacement.getPosition(get)), get, SteeringAStarComponent::HAUT));
-                        steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        get.y++;
+                        if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
+                        {}
+                        else
+                        {
+                            steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(get,positionI), recherche.parcourue + 1.f , get, SteeringAStarComponent::HAUT));
+                            steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        }
+                        get.y--;
                     }
-                    get.y--;
-                }
-                if (caseAiRecherche.haut)
-                {
-                    get.y--;
-                    if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
-                    {}
-                    else
+                    if (caseAiRecherche.haut)
                     {
-                        steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(tableauDeplacement.getPosition(get),positionF), GetDistance(steeringAStarComponent.m_destination,tableauDeplacement.getPosition(get)), get, SteeringAStarComponent::HAUT));
-                        steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        get.y--;
+                        if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
+                        {}
+                        else
+                        {
+                            steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(get,positionI), recherche.parcourue + 1.f, get, SteeringAStarComponent::BAS));
+                            steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        }
+                        get.y++;
                     }
-                    get.y++;
-                }
-                if (caseAiRecherche.gauche)
-                {
-                    get.x--;
-                    if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
-                    {}
-                    else
+                    if (caseAiRecherche.gauche)
                     {
-                        steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(tableauDeplacement.getPosition(get),positionF), GetDistance(steeringAStarComponent.m_destination,tableauDeplacement.getPosition(get)), get, SteeringAStarComponent::DROITE));
-                        steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        get.x--;
+                        if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
+                        {}
+                        else
+                        {
+                            steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(get,positionI), recherche.parcourue + 1.f, get, SteeringAStarComponent::DROITE));
+                            steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        }
+                        get.x++;
                     }
-                    get.x++;
-                }
-                if (caseAiRecherche.droite)
-                {
-                    get.x++;
-                    if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
-                    {}
-                    else
+                    if (caseAiRecherche.droite)
                     {
-                        steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(tableauDeplacement.getPosition(get),positionF), GetDistance(steeringAStarComponent.m_destination,tableauDeplacement.getPosition(get)), get, SteeringAStarComponent::GAUCHE));
-                        steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        get.x++;
+                        if (auto it3 = steeringAStarComponent.m_parcoureMap.find(get); it3 != steeringAStarComponent.m_parcoureMap.end())
+                        {}
+                        else
+                        {
+                            steeringAStarComponent.m_parcoureMap.emplace(get, SteeringAStarComponent::CaseCalcul(GetDistance(get,positionI), recherche.parcourue + 1.f, get, SteeringAStarComponent::GAUCHE));
+                            steeringAStarComponent.m_priorityQueue.push(steeringAStarComponent.m_parcoureMap.find(get)->second);
+                        }
+                        get.x--;
                     }
-                    get.x--;
+
+                    if (recherche.position == positionI)
+                    {
+                        trouver = true;
+                    }
                 }
 
-                if (recherche.position == positionI)
-                {
-                    trouver = true;
-                }
-            }
         }
     }
     else
@@ -145,9 +163,9 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                 {
                     for (int y = 0; y < 3; ++y)
                     {
-                        if (auto it = tableauDeplacement.m_TableauDeplacementMap.find(sf::Vector2i(emplacement.x +x-1, emplacement.y +y+1)); it != tableauDeplacement.m_TableauDeplacementMap.end())
+                        if (auto it = tableauDeplacement.m_TableauDeplacementMap.find(sf::Vector2i(emplacement.x +x-1, emplacement.y +y-1)); it != tableauDeplacement.m_TableauDeplacementMap.end())
                         {
-                            if (auto it2 = steeringAStarComponent.m_parcoureMap.find(sf::Vector2i(emplacement.x +x-1, emplacement.y +y+1)); it2 != steeringAStarComponent.m_parcoureMap.end())
+                            if (auto it2 = steeringAStarComponent.m_parcoureMap.find(sf::Vector2i(emplacement.x +x-1, emplacement.y +y-1)); it2 != steeringAStarComponent.m_parcoureMap.end())
                             {
                                 SteeringAStarComponent::CaseCalcul& case_calcul = it2->second;
                                 if (case_calcul.resultat < distance || distance < 0.f)
@@ -156,11 +174,7 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                     distance = case_calcul.resultat;
                                 }
                                 drapeau =true;
-                            }else
-                            {
-
                             }
-
                         }
                     }
                 }
@@ -248,7 +262,7 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                 if (!drapeau)
                 {
                     sf::Vector2f pos = transform2D.getPosition();
-                    GenerateParcoureMap(pos, steeringAStarComponent, e, tableauDeplacement);
+                    GenerateParcoureMap(pos, steeringAStarComponent, e, tableauDeplacement, registry);
                 }
             }
         });
