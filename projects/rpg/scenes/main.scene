@@ -493,8 +493,8 @@
       "sound"
     ],
     "categoryParent": {
-      "pnj": "histoir",
-      "colectible": "histoir"
+      "colectible": "histoir",
+      "pnj": "histoir"
     },
     "entityCategory": {
       "7001000000000000002": "transi",
