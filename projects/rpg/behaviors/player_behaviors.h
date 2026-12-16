@@ -98,12 +98,12 @@ public:
 
             if(Input::getButtonDown("noclip")) {
                 if (!isNoclip) {
-                    registry.removeComponent<Collider2D>(self);
+                    //registry.removeComponent<Collider2D>(self);
                     speed = 1000;
                     isNoclip = true;
                 }
                 else {
-                    registry.addComponent<Collider2D>(self)
+                    //registry.addComponent<Collider2D>(self)
                     speed = lastSpeed;
                     isNoclip = false;
 
@@ -138,7 +138,6 @@ private:
     Action action;
     float savedFps = 12.f;
     sf::Vector2f facing{ 0.f, 1.f };
-    sf
     bool isNoclip = false;
     float lastSpeed = speed;
 };
