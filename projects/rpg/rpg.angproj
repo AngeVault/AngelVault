@@ -10,7 +10,8 @@
     "scenes/donjon.scene",
     "scenes/montagne.scene",
     "scenes/donjonSam.scene",
-    "scenes/menu.scene"
+    "scenes/menu.scene",
+    "scenes/gif.scene"
   ],
   "paths": {
     "assets": "assets",

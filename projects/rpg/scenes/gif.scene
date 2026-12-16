@@ -1,0 +1,12 @@
+{
+  "format": "angeVault.scene",
+  "version": 1,
+  "name": "gif",
+  "map": null,
+  "entities": [],
+  "editor": {
+    "categories": [],
+    "categoryParent": {},
+    "entityCategory": {}
+  }
+}
