@@ -45,13 +45,17 @@ void GenerateParcoureMap(sf::Vector2f& positionF,SteeringAStarComponent& steerin
     {
         tableauDeplacement.initTableauDeplacement();
         registry.view<NameComponent >([&](Entity n, NameComponent& nameComponent) {
-            for (int x = 5; x < 13; ++x)
+            if (nameComponent.name == "montagne")
             {
-                for (int y = 4; y < 13; ++y)
+                for (int x = 5; x < 13; ++x)
                 {
-                    tableauDeplacement.setBlocus(sf::Vector2i{x,y}, false);
+                    for (int y = 4; y < 13; ++y)
+                    {
+                        tableauDeplacement.setBlocus(sf::Vector2i{x,y}, false);
+                    }
                 }
             }
+
         });
     }
     if (auto it = tableauDeplacement.m_TableauDeplacementMap.find(destination); it != tableauDeplacement.m_TableauDeplacementMap.end())
