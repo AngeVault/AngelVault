@@ -1,0 +1,44 @@
+{
+  "format": "angeVault.tileset",
+  "version": 1,
+  "name": "Spruce_01_Body_000",
+  "image": "assets/tilesets/vege/Spruce/x320p_Spritesheets/Spruce_01/Spruce_01_Body_000.png",
+  "tileSize": [
+    240,
+    320
+  ],
+  "margin": 0,
+  "spacing": 0,
+  "columns": 4,
+  "count": 16,
+  "anchor": [
+    120.0,
+    260.0
+  ],
+  "solid": true,
+  "autotile": "none",
+  "animations": [
+    {
+      "tile": 0,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameTime": 0.07999999821186066
+    }
+  ]
+}

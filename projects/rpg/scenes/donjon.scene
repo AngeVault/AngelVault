@@ -5,63 +5,6 @@
   "map": null,
   "entities": [
     {
-      "id": 464593280822282587,
-      "components": {
-        "Name": {
-          "name": "tilemap_iso_4"
-        },
-        "Transform2D": {
-          "position": [
-            0.0,
-            0.0
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Tilemap": {
-          "file": "maps/tilemap_iso_4.map",
-          "visible": true
-        },
-        "TableauDeplacement": {
-          "Taille": [
-            32.0,
-            32.0
-          ],
-          "TailleTile": [
-            128.0,
-            64.0
-          ]
-        }
-      }
-    },
-    {
-      "id": 7001000000000000104,
-      "components": {
-        "Name": {
-          "name": "Entree"
-        },
-        "Transform2D": {
-          "position": [
-            -860.916259765625,
-            1432.6044921875
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "SpawnPoint": {
-          "name": "entree"
-        }
-      }
-    },
-    {
       "id": 988864687314316360,
       "components": {
         "Name": {
@@ -133,15 +76,15 @@
       }
     },
     {
-      "id": 407660619127509449,
+      "id": 7209161683049817819,
       "components": {
         "Name": {
-          "name": "ennemi"
+          "name": "pnj"
         },
         "Transform2D": {
           "position": [
-            -293.9737854003906,
-            894.4957275390625
+            374.562744140625,
+            1137.0189208984375
           ],
           "rotation": 0.0,
           "scale": [
@@ -154,41 +97,35 @@
           "layer": 1,
           "isHud": false,
           "shape": "Sprite",
-          "texture": "assets\\characters\\Enemy 1\\Walk.png",
+          "texture": "assets/characters/NPC1/Idle.png",
           "rect": [
             0,
             0,
-            128,
+            126,
             128
           ],
           "tint": "#FFFFFFFF"
         },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
         "Collider2D": {
           "offset": [
-            3.01312255859375,
-            18.50140380859375
+            -0.928558349609375,
+            4.25469970703125
           ],
           "isTrigger": false,
           "restitution": 0.20000000298023224,
           "friction": 0.4000000059604645,
           "shape": "Box",
           "halfSize": [
-            10.872650146484375,
-            8.69964599609375
+            119.75308227539063,
+            96.53982543945313
           ]
         },
+        "Interactable": {
+          "enabled": true
+        },
         "SpriteAnimator": {
-          "folder": "assets\\characters\\Enemy 1",
-          "clip": "Walk",
+          "folder": "assets/characters/NPC1",
+          "clip": "Idle",
           "frameSize": [
             128.0,
             128.0
@@ -199,277 +136,26 @@
           "fps": 12.0,
           "loop": true,
           "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "SteeringAStarComponent": {
-          "isActif": false,
-          "m_destination": [
-            0.0,
-            84.0
-          ]
-        },
-        "Steering": {
-          "direction": [
-            0.0,
-            0.0
-          ],
-          "rapidite": 0.0
-        },
-        "SteeringSeek": {
-          "isActif": false,
-          "positionCible": [
-            0.0,
+            1.0,
             0.0
           ]
         },
-        "SteeringFlee": {
-          "isActif": true
+        "QuestObjective": {
+          "quest": "epee_perdue",
+          "reward": "epee",
+          "rewardCount": 1
         },
-        "SteeringWander": {
-          "isActif": true,
-          "lockable": false,
-          "nameZone": "Erance Dongeon"
-        },
-        "Life": {
-          "actualLife": 100.0,
-          "maxLife": 100.0,
-          "regenlLife": 0.0
-        },
-        "Npc": {
-          "ennemies": true,
-          "vision": 300.0
-        },
-        "Stats": {
-          "force": 2.0,
-          "agilite": 2.0,
-          "constitution": 2.0,
-          "intelligence": 1.0,
-          "sagesse": 1.0,
-          "Volonte": 1.0,
-          "charisme": 1.0
-        }
-      }
-    },
-    {
-      "id": 10382323197969965665,
-      "components": {
-        "Name": {
-          "name": "Player"
-        },
-        "Transform2D": {
-          "position": [
-            -718.7769775390625,
-            1378.02392578125
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets/characters/body/Idle.png",
-          "rect": [
-            0,
-            256,
-            128,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
-        "Collider2D": {
-          "offset": [
-            0.7665443420410156,
-            15.5765380859375
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            5.294269561767578,
-            8.5765380859375
-          ]
-        },
-        "DontDestroy": {
-          "key": "Player"
-        },
-        "Interactor": {
-          "action": "interagir"
-        },
-        "SpriteAnimator": {
-          "folder": "assets/characters/body",
-          "clip": "Idle",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 15.0,
-          "loop": true,
-          "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "Inventory": {
-          "capacity": 20,
-          "maxStack": 99,
-          "stacks": []
-        },
-        "Script": {
-          "behaviors": [
-            {
-              "name": "PlayerBehavior",
-              "properties": {
-                "speed": 120.0,
-                "shakeOnJump": 0.4000000059604645,
-                "idleClip": "Idle",
-                "moveClip": "Run",
-                "attackPrefab": "prefab/attacks/slash.prefab",
-                "attackClip": "Attack1",
-                "attackSound": "punch",
-                "attackDuration": 0.5,
-                "attackHitTime": 0.20000000298023224,
-                "magicPrefab": "prefab/attacks/fireball.prefab",
-                "magicClip": "Special1",
-                "magicDuration": 0.6000000238418579,
-                "magicHitTime": 0.3499999940395355,
-                "stepSound": "step",
-                "stepInterval": 0.3199999928474426
-              }
-            }
-          ]
-        },
-        "Life": {
-          "actualLife": 100.0,
-          "maxLife": 100.0,
-          "regenlLife": 0.0
-        }
-      }
-    },
-    {
-      "id": 9227770053825629613,
-      "components": {
-        "Name": {
-          "name": "CameraEntity"
-        },
-        "Transform2D": {
-          "position": [
-            -718.7769775390625,
-            1378.02392578125
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Camera2d": {
-          "zoom": 3.0,
-          "minZoom": 2.0,
-          "maxZoom": 4.0,
-          "rotation": 0.0,
-          "priority": 3,
-          "active": true,
-          "blendTime": 0.0
-        },
-        "CameraFollow": {
-          "target": 10382323197969965665,
+        "UIText": {
+          "text": "!",
+          "HUD": false,
           "offset": [
             0.0,
-            0.0
-          ],
-          "smoothTime": 0.15000000596046448,
-          "maxSpeed": 0.0,
-          "deadZone": [
-            0.0,
-            0.0
-          ],
-          "lookAhead": 20.0,
-          "lookAheadTime": 0.30000001192092896,
-          "snapOnStart": true
-        },
-        "CameraBounds": {
-          "min": [
-            -100000.0,
-            -150.0
-          ],
-          "max": [
-            100000.0,
-            100000.0
-          ],
-          "limitZoom": true
-        },
-        "CameraControl": {
-          "actionX": "CameraX",
-          "actionY": "CameraY",
-          "actionZoom": "Zoom",
-          "actionZoomWheel": "ZoomWheel",
-          "panEnabled": true,
-          "zoomEnabled": true,
-          "panSpeed": 800.0,
-          "zoomSpeed": 1.5,
-          "wheelStep": 0.15000000596046448,
-          "zoomSharpness": 12.0
-        },
-        "DontDestroy": {
-          "key": "Camera"
-        }
-      }
-    },
-    {
-      "id": 15400232576267367339,
-      "components": {
-        "Name": {
-          "name": "Erance Dongeon"
-        },
-        "Transform2D": {
-          "position": [
-            73.55584716796875,
-            1123.233642578125
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Collider2D": {
-          "offset": [
-            -1.793548583984375,
-            26.692626953125
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            443.1935119628906,
-            304.3819580078125
+            -80.0
           ]
         },
-        "wanderZone": {
-          "x": true
+        "Dialog": {
+          "json": "/dialogs/dialog_fin.dialog",
+          "speed": 0.03999999910593033
         }
       }
     },
@@ -519,8 +205,8 @@
         },
         "Transform2D": {
           "position": [
-            440.22967529296875,
-            1141.172607421875
+            -740.7605590820313,
+            745.5145874023438
           ],
           "rotation": 0.0,
           "scale": [
@@ -569,17 +255,12 @@
           ],
           "openTime": 0.44999998807907104
         },
-        "QuestObjective": {
-          "quest": "epee_perdue",
-          "reward": "potion_soin",
-          "rewardCount": 1
-        },
         "Inventory": {
           "capacity": 20,
           "maxStack": 99,
           "stacks": [
             {
-              "item": "epee",
+              "item": "potion_soin",
               "count": 1
             },
             {
@@ -591,15 +272,15 @@
       }
     },
     {
-      "id": 12809118930586390671,
+      "id": 464593280822282587,
       "components": {
         "Name": {
-          "name": "ennemi"
+          "name": "tilemap_iso_4"
         },
         "Transform2D": {
           "position": [
-            -165.97378540039063,
-            1370.7537841796875
+            0.0,
+            0.0
           ],
           "rotation": 0.0,
           "scale": [
@@ -608,118 +289,22 @@
           ],
           "depth": 0.0
         },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets\\characters\\Enemy 1\\Walk.png",
-          "rect": [
-            0,
-            0,
-            128,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
-        "Collider2D": {
-          "offset": [
-            3.01312255859375,
-            18.50140380859375
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            10.872650146484375,
-            8.69964599609375
-          ]
-        },
-        "SpriteAnimator": {
-          "folder": "assets\\characters\\Enemy 1",
-          "clip": "Walk",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 12.0,
-          "loop": true,
-          "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "SteeringAStarComponent": {
-          "isActif": false,
-          "m_destination": [
-            0.0,
-            84.0
-          ]
-        },
-        "Steering": {
-          "direction": [
-            0.0,
-            0.0
-          ],
-          "rapidite": 0.0
-        },
-        "SteeringSeek": {
-          "isActif": false,
-          "positionCible": [
-            0.0,
-            0.0
-          ]
-        },
-        "SteeringFlee": {
-          "isActif": true
-        },
-        "SteeringWander": {
-          "isActif": true,
-          "lockable": false,
-          "nameZone": "Erance Dongeon"
-        },
-        "Life": {
-          "actualLife": 100.0,
-          "maxLife": 100.0,
-          "regenlLife": 0.0
-        },
-        "Npc": {
-          "ennemies": true,
-          "vision": 300.0
-        },
-        "Stats": {
-          "force": 2.0,
-          "agilite": 2.0,
-          "constitution": 2.0,
-          "intelligence": 1.0,
-          "sagesse": 1.0,
-          "Volonte": 1.0,
-          "charisme": 1.0
+        "Tilemap": {
+          "file": "maps/tilemap_iso_4.map",
+          "visible": true
         }
       }
     },
     {
-      "id": 4348389524329906786,
+      "id": 7001000000000000104,
       "components": {
         "Name": {
-          "name": "ennemi"
+          "name": "Entree"
         },
         "Transform2D": {
           "position": [
-            -260.8341979980469,
-            1123.663330078125
+            -860.916259765625,
+            1432.6044921875
           ],
           "rotation": 0.0,
           "scale": [
@@ -728,345 +313,8 @@
           ],
           "depth": 0.0
         },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets\\characters\\Enemy 1\\Walk.png",
-          "rect": [
-            0,
-            0,
-            128,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
-        "Collider2D": {
-          "offset": [
-            3.01312255859375,
-            18.50140380859375
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            10.872650146484375,
-            8.69964599609375
-          ]
-        },
-        "SpriteAnimator": {
-          "folder": "assets\\characters\\Enemy 1",
-          "clip": "Walk",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 12.0,
-          "loop": true,
-          "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "SteeringAStarComponent": {
-          "isActif": false,
-          "m_destination": [
-            0.0,
-            84.0
-          ]
-        },
-        "Steering": {
-          "direction": [
-            0.0,
-            0.0
-          ],
-          "rapidite": 0.0
-        },
-        "SteeringSeek": {
-          "isActif": false,
-          "positionCible": [
-            0.0,
-            0.0
-          ]
-        },
-        "SteeringFlee": {
-          "isActif": true
-        },
-        "SteeringWander": {
-          "isActif": true,
-          "lockable": false,
-          "nameZone": "Erance Dongeon"
-        },
-        "Life": {
-          "actualLife": 100.0,
-          "maxLife": 100.0,
-          "regenlLife": 0.0
-        },
-        "Npc": {
-          "ennemies": true,
-          "vision": 300.0
-        },
-        "Stats": {
-          "force": 2.0,
-          "agilite": 2.0,
-          "constitution": 2.0,
-          "intelligence": 1.0,
-          "sagesse": 1.0,
-          "Volonte": 1.0,
-          "charisme": 1.0
-        }
-      }
-    },
-    {
-      "id": 8002460587823075755,
-      "components": {
-        "Name": {
-          "name": "ennemi"
-        },
-        "Transform2D": {
-          "position": [
-            90.02621459960938,
-            929.6859741210938
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets\\characters\\Enemy 1\\Walk.png",
-          "rect": [
-            0,
-            0,
-            128,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
-        "Collider2D": {
-          "offset": [
-            3.01312255859375,
-            18.50140380859375
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            10.872650146484375,
-            8.69964599609375
-          ]
-        },
-        "SpriteAnimator": {
-          "folder": "assets\\characters\\Enemy 1",
-          "clip": "Walk",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 12.0,
-          "loop": true,
-          "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "SteeringAStarComponent": {
-          "isActif": false,
-          "m_destination": [
-            0.0,
-            84.0
-          ]
-        },
-        "Steering": {
-          "direction": [
-            0.0,
-            0.0
-          ],
-          "rapidite": 0.0
-        },
-        "SteeringSeek": {
-          "isActif": false,
-          "positionCible": [
-            0.0,
-            0.0
-          ]
-        },
-        "SteeringFlee": {
-          "isActif": true
-        },
-        "SteeringWander": {
-          "isActif": true,
-          "lockable": false,
-          "nameZone": "Erance Dongeon"
-        },
-        "Life": {
-          "actualLife": 100.0,
-          "maxLife": 100.0,
-          "regenlLife": 0.0
-        },
-        "Npc": {
-          "ennemies": true,
-          "vision": 300.0
-        },
-        "Stats": {
-          "force": 2.0,
-          "agilite": 2.0,
-          "constitution": 2.0,
-          "intelligence": 1.0,
-          "sagesse": 1.0,
-          "Volonte": 1.0,
-          "charisme": 1.0
-        }
-      }
-    },
-    {
-      "id": 12707785017748760839,
-      "components": {
-        "Name": {
-          "name": "ennemi"
-        },
-        "Transform2D": {
-          "position": [
-            45.574745178222656,
-            1228.6656494140625
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets\\characters\\Enemy 1\\Walk.png",
-          "rect": [
-            0,
-            0,
-            128,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
-        "Collider2D": {
-          "offset": [
-            3.01312255859375,
-            18.50140380859375
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            10.872650146484375,
-            8.69964599609375
-          ]
-        },
-        "SpriteAnimator": {
-          "folder": "assets\\characters\\Enemy 1",
-          "clip": "Walk",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 12.0,
-          "loop": true,
-          "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "SteeringAStarComponent": {
-          "isActif": false,
-          "m_destination": [
-            0.0,
-            84.0
-          ]
-        },
-        "Steering": {
-          "direction": [
-            0.0,
-            0.0
-          ],
-          "rapidite": 0.0
-        },
-        "SteeringSeek": {
-          "isActif": false,
-          "positionCible": [
-            0.0,
-            0.0
-          ]
-        },
-        "SteeringFlee": {
-          "isActif": true
-        },
-        "SteeringWander": {
-          "isActif": true,
-          "lockable": false,
-          "nameZone": "Erance Dongeon"
-        },
-        "Life": {
-          "actualLife": 100.0,
-          "maxLife": 100.0,
-          "regenlLife": 0.0
-        },
-        "Npc": {
-          "ennemies": true,
-          "vision": 300.0
-        },
-        "Stats": {
-          "force": 2.0,
-          "agilite": 2.0,
-          "constitution": 2.0,
-          "intelligence": 1.0,
-          "sagesse": 1.0,
-          "Volonte": 1.0,
-          "charisme": 1.0
+        "SpawnPoint": {
+          "name": "entree"
         }
       }
     }
@@ -1078,11 +326,11 @@
     ],
     "categoryParent": {},
     "entityCategory": {
-      "464593280822282587": "map",
-      "7001000000000000104": "autre",
       "988864687314316360": "autre",
       "7001000000000000105": "autre",
-      "7001000000000000106": "autre"
+      "7001000000000000106": "autre",
+      "464593280822282587": "map",
+      "7001000000000000104": "autre"
     }
   }
 }
