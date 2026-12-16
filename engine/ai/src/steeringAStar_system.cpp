@@ -160,6 +160,16 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
             sf::Vector2i  emplacement = tableauDeplacement.getPosition(transform2D.getPosition());
             if (steeringAStarComponent.isActif)
             {
+                sf::Vector2i destination = tableauDeplacement.getPosition(steeringAStarComponent.m_destination);
+                sf::Vector2f destWorld = tableauDeplacement.getPosition(destination);
+                sf::Vector2f pos = transform2D.getPosition();
+                if (GetDistance(pos, destWorld) < 70.f)
+                {
+                    steeringAStarComponent.isActif = false;
+                    steeringAStarComponent.m_parcoureMap.clear();
+                    steeringSeekComponent.isActif = false;
+                    return;
+                }
                 sf::Vector2i emplace = {-1,-1};
                 float distance = -1.f;
                 bool drapeau =false;
@@ -178,6 +188,11 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                                     distance = case_calcul.resultat;
                                 }
                                 drapeau =true;
+                                if (case_calcul.direction == SteeringAStarComponent::ARRIVER)
+                                {
+                                    steeringAStarComponent.isActif = false;
+                                    steeringAStarComponent.m_parcoureMap.clear();
+                                }
                             }
                         }
                     }
@@ -187,78 +202,69 @@ void SteeringAStarSystem::onUpdate(Registry& registry, float dt)
                     sf::Vector2f pos = transform2D.getPosition();
                     sf::Vector2i posi = tableauDeplacement.getPosition(pos);
 
-                    if (auto it = steeringAStarComponent.m_parcoureMap.find(tableauDeplacement.getPosition(pos)); it != steeringAStarComponent.m_parcoureMap.end())
+                    if (steeringAStarComponent.m_currentTarget != sf::Vector2i{-1, -1})
                     {
-                        if (!steeringSeekComponent.isActif)
+                        if (posi != steeringAStarComponent.m_currentTarget)
                         {
-                            SteeringAStarComponent::CaseCalcul caseCalul = it->second;
+                            sf::Vector2f targetWorld = tableauDeplacement.getPosition(steeringAStarComponent.m_currentTarget);
                             steeringSeekComponent.isActif = true;
-                            switch (caseCalul.direction) // nom de ton champ enum
+                            steeringSeekComponent.positionCible = targetWorld;
+                            return;
+                        }
+                        steeringAStarComponent.m_currentTarget = sf::Vector2i{-1, -1};
+                    }
+
+                    if (auto it = steeringAStarComponent.m_parcoureMap.find(posi); it != steeringAStarComponent.m_parcoureMap.end())
+                    {
+                        SteeringAStarComponent::CaseCalcul caseCalul = it->second;
+                        steeringSeekComponent.isActif = true;
+
+                        if (caseCalul.direction == SteeringAStarComponent::ARRIVER)
+                        {
+                            steeringAStarComponent.isActif = false;
+                            steeringAStarComponent.m_parcoureMap.clear();
+                            steeringSeekComponent.isActif = false;
+                            return;
+                        }
+                        else
+                        {
+                            sf::Vector2i nextPos = posi;
+                            switch (caseCalul.direction)
                             {
-                                case SteeringAStarComponent::ARRIVER:
-                                // C'est la destination → fin de la reconstruction du chemin
-                                steeringAStarComponent.isActif = false;
-                                steeringAStarComponent.m_parcoureMap.clear();
-                                break;
-                            case SteeringAStarComponent::HAUT:
-                                posi.y--;
-                                steeringSeekComponent.isActif = true;
-                                steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
-                                break;
-                            case SteeringAStarComponent::BAS:
-                                posi.y++;
-                                steeringSeekComponent.isActif = true;
-                                steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
-                                break;
-                            case SteeringAStarComponent::GAUCHE:
-                                posi.x--;
-                                steeringSeekComponent.isActif = true;
-                                steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
-                                break;
-                            case SteeringAStarComponent::DROITE:
-                                posi.x++;
-                                steeringSeekComponent.isActif = true;
-                                steeringSeekComponent.positionCible = tableauDeplacement.getPosition(posi);
-                                break;
+                                case SteeringAStarComponent::HAUT:    nextPos.y--; break;
+                                case SteeringAStarComponent::BAS:     nextPos.y++; break;
+                                case SteeringAStarComponent::GAUCHE:  nextPos.x--; break;
+                                case SteeringAStarComponent::DROITE:  nextPos.x++; break;
                             }
+                            steeringAStarComponent.m_currentTarget = nextPos;
+                            steeringSeekComponent.positionCible = tableauDeplacement.getPosition(nextPos);
                         }
                     }
                     else
                     {
                         if (auto it = steeringAStarComponent.m_parcoureMap.find(emplace); it != steeringAStarComponent.m_parcoureMap.end())
                         {
-                            if (!steeringSeekComponent.isActif)
+                            SteeringAStarComponent::CaseCalcul caseCalul = it->second;
+                            steeringSeekComponent.isActif = true;
+
+                            if (caseCalul.direction == SteeringAStarComponent::ARRIVER)
                             {
-                                SteeringAStarComponent::CaseCalcul caseCalul = it->second;
-                                steeringSeekComponent.isActif = true;
-                                switch (caseCalul.direction) // nom de ton champ enum
+                                steeringAStarComponent.isActif = false;
+                                steeringAStarComponent.m_parcoureMap.clear();
+                                steeringSeekComponent.isActif = false;
+                            }
+                            else
+                            {
+                                sf::Vector2i nextPos = emplace;
+                                switch (caseCalul.direction)
                                 {
-                                    case SteeringAStarComponent::ARRIVER:
-                                    // C'est la destination → fin de la reconstruction du chemin
-                                    steeringAStarComponent.isActif = false;
-                                    steeringAStarComponent.m_parcoureMap.clear();
-                                    break;
-                                case SteeringAStarComponent::HAUT:
-                                    emplace.y--;
-                                    steeringSeekComponent.isActif = true;
-                                    steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
-                                    break;
-                                case SteeringAStarComponent::BAS:
-                                    emplace.y++;
-                                    steeringSeekComponent.isActif = true;
-                                    steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
-                                    break;
-                                case SteeringAStarComponent::GAUCHE:
-                                    emplace.x--;
-                                    steeringSeekComponent.isActif = true;
-                                    steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
-                                    break;
-                                case SteeringAStarComponent::DROITE:
-                                    emplace.x++;
-                                    steeringSeekComponent.isActif = true;
-                                    steeringSeekComponent.positionCible = tableauDeplacement.getPosition(emplace);
-                                    break;
+                                    case SteeringAStarComponent::HAUT:    nextPos.y--; break;
+                                    case SteeringAStarComponent::BAS:     nextPos.y++; break;
+                                    case SteeringAStarComponent::GAUCHE:  nextPos.x--; break;
+                                    case SteeringAStarComponent::DROITE:  nextPos.x++; break;
                                 }
+                                steeringAStarComponent.m_currentTarget = nextPos;
+                                steeringSeekComponent.positionCible = tableauDeplacement.getPosition(nextPos);
                             }
                         }
                     }

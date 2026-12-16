@@ -7,6 +7,7 @@
 #include "components/steering_component.h"
 #include "components/steeringSeek_component.h"
 #include "components/steeringFlee_component.h"
+#include "components/steeringAStar_component.h"
 #include "components/transform2d.h"
 #include "components/rigid_body2d.h"
 #include "components/name.h"
@@ -62,25 +63,34 @@ public:
                                             rigidBody.mass = 60 + stats.constitution*2 ;
                                         }
                                     }
-                                    registry.view<NameComponent,Transform2D,RigidBody2D>([&](Entity i, NameComponent& nameComponent, Transform2D& transform, RigidBody2D& rigidBody)
+                                    registry.view<NameComponent,Transform2D,RigidBody2D, Collider2D>([&](Entity i, NameComponent& nameComponent, Transform2D& transform, RigidBody2D& rigidBody, Collider2D& collider)
                                     {
                                         if (nameComponent.name == "Player")
                                         {
                                             sf::Vector2f distance = {0,0};
                                             sf::Vector2f pos = registry.getComponent<Transform2D>(e).getPosition();
+                                            //pos += registry.getComponent<Collider2D>(e).offset;
                                             sf::Vector2f posi = transform.getPosition();
+                                            //posi += collider.offset;
                                             distance.x = (pos.x - posi.x)*(pos.x - posi.x);
                                             distance.y = (pos.y - posi.y)*(pos.y - posi.y);
                                             if (sqrtf(distance.x + distance.y) < npc.vision)
                                             {
                                                 registry.getComponent<SteeringSeekComponent>(e).positionCible = posi;
+                                                registry.getComponent<SteeringSeekComponent>(e).isActif = true;
+                                                if (registry.hasComponent<SteeringAStarComponent>(e))
+                                                {
+                                                    auto& aStar = registry.getComponent<SteeringAStarComponent>(e);
+                                                    aStar.isActif = false;
+                                                    aStar.m_parcoureMap.clear();
+                                                }
                                             }
                                             if (registry.hasComponent<Life>(i))
                                             {
                                                 if (sqrtf(distance.x + distance.y) < 50)
                                                 {
-                                                    auto&  life = registry.getComponent<Life>(i);
-                                                    life.actualLife -= stats.force*10*dt;
+                                                    auto&  lifee = registry.getComponent<Life>(i);
+                                                    lifee.actualLife -= stats.force*10*dt;
                                                 }
                                             }
                                         }
@@ -174,8 +184,8 @@ public:
                                             {
                                                 if (registry.hasComponent<Life>(i))
                                                 {
-                                                    auto&  life = registry.getComponent<Life>(i);
-                                                    life.actualLife -= stats.force*10*dt;
+                                                    auto&  lifee = registry.getComponent<Life>(i);
+                                                    lifee.actualLife -= stats.force*10*dt;
                                                 }
                                             }
                                         }

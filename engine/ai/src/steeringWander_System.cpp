@@ -7,6 +7,7 @@
 #include "components/steering_component.h"
 #include "components/steeringWander_component.h"
 #include "components/steeringSeek_component.h"
+#include "components/steeringAStar_component.h"
 #include "components/transform2d.h"
 #include "../../physics2d/include/components/collider2d.h"
 #include "components/wanderZone_component.h"
@@ -152,7 +153,22 @@ void SteeringWanderSystem::onUpdate(Registry& registry, float dt)
             {
                 const Collider2D& collider2D = registry.getComponent<Collider2D>(found->second);
                 const Transform2D& transform2D = registry.getComponent<Transform2D>(found->second);
-                if (steeringSeekComponent.isActif)
+                if (registry.hasComponent<SteeringAStarComponent>(e))
+                {
+                    if (steeringWanderComponent.lockable)
+                    {
+                        if (!pointInShape(steeringSeekComponent.positionCible, collider2D, transform2D))
+                        {
+                            steeringSeekComponent.isActif = false;
+                        }
+                    }
+                    auto& AStar = registry.getComponent<SteeringAStarComponent>(e);
+                    if (AStar.isActif == false)
+                    {
+                        AStar.m_destination = randompointInShape(collider2D,transform2D);
+                        AStar.isActif = true;
+                    }
+                }else if (steeringSeekComponent.isActif)
                 {
                     if (steeringWanderComponent.lockable)
                     {

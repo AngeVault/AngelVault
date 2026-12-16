@@ -58,6 +58,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -124,7 +125,18 @@
                 "speed": 250.0,
                 "shakeOnJump": 0.4000000059604645,
                 "idleClip": "Idle",
-                "moveClip": "Run"
+                "moveClip": "Run",
+                "attackPrefab": "prefab/attacks/slash.prefab",
+                "attackClip": "Attack1",
+                "attackSound": "punch",
+                "attackDuration": 0.5,
+                "attackHitTime": 0.20000000298023224,
+                "magicPrefab": "prefab/attacks/fireball.prefab",
+                "magicClip": "Special1",
+                "magicDuration": 0.6000000238418579,
+                "magicHitTime": 0.3499999940395355,
+                "stepSound": "step",
+                "stepInterval": 0.3199999928474426
               }
             }
           ]
@@ -219,6 +231,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Box",
           "halfSize": [
             16.0,
@@ -278,7 +291,7 @@
           "isActif": true
         },
         "SteeringWander": {
-          "isActif": false,
+          "isActif": true,
           "lockable": false,
           "nameZone": "zoneWanderTest"
         },
