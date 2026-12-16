@@ -5,169 +5,6 @@
   "map": null,
   "entities": [
     {
-      "id": 7001000000000000105,
-      "components": {
-        "Name": {
-          "name": "Sortie"
-        },
-        "Transform2D": {
-          "position": [
-            -1018.8889770507813,
-            1498.2464599609375
-          ],
-          "rotation": 26.999984741210938,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Collider2D": {
-          "offset": [
-            10.188934326171875,
-            -8.4072265625
-          ],
-          "isTrigger": true,
-          "restitution": 0.0,
-          "friction": 0.0,
-          "shape": "Box",
-          "halfSize": [
-            73.89407348632813,
-            47.5185546875
-          ]
-        },
-        "MapTransition": {
-          "scene": "scenes/main.scene",
-          "spawn": "sortie_donjon"
-        }
-      }
-    },
-    {
-      "id": 7001000000000000106,
-      "components": {
-        "Name": {
-          "name": "Coffre"
-        },
-        "Transform2D": {
-          "position": [
-            440.22967529296875,
-            1141.172607421875
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "shape": "Sprite",
-          "texture": "assets/tilesets/fantasy_iso/chest_a.png",
-          "rect": [
-            0,
-            0,
-            102,
-            94
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "Collider2D": {
-          "offset": [
-            0.0,
-            20.0
-          ],
-          "isTrigger": true,
-          "restitution": 0.0,
-          "friction": 0.0,
-          "shape": "Box",
-          "halfSize": [
-            44.0,
-            28.0
-          ]
-        },
-        "Interactable": {
-          "enabled": true
-        },
-        "Chest": {
-          "key": "cle",
-          "opened": false,
-          "openTexture": "",
-          "openOffset": [
-            0.0,
-            94.0
-          ],
-          "openTime": 0.44999998807907104
-        },
-        "QuestObjective": {
-          "quest": "epee_perdue",
-          "reward": "potion_soin",
-          "rewardCount": 1
-        },
-        "Inventory": {
-          "capacity": 20,
-          "maxStack": 99,
-          "stacks": [
-            {
-              "item": "epee",
-              "count": 1
-            },
-            {
-              "item": "gold",
-              "count": 20
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": 464593280822282587,
-      "components": {
-        "Name": {
-          "name": "tilemap_iso_4"
-        },
-        "Transform2D": {
-          "position": [
-            0.0,
-            0.0
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Tilemap": {
-          "file": "maps/tilemap_iso_4.map",
-          "visible": true
-        }
-      }
-    },
-    {
-      "id": 7001000000000000104,
-      "components": {
-        "Name": {
-          "name": "Entree"
-        },
-        "Transform2D": {
-          "position": [
-            -860.916259765625,
-            1432.6044921875
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "SpawnPoint": {
-          "name": "entree"
-        }
-      }
-    },
-    {
       "id": 988864687314316360,
       "components": {
         "Name": {
@@ -230,11 +67,254 @@
             256.0,
             256.0
           ],
-          "reverb": 0.45,
-          "roomSize": 0.85,
-          "damping": 0.6,
+          "reverb": 0.44999998807907104,
+          "roomSize": 0.8500000238418579,
+          "damping": 0.6000000238418579,
           "lowPass": 0.0,
           "fade": 1.0
+        }
+      }
+    },
+    {
+      "id": 7209161683049817819,
+      "components": {
+        "Name": {
+          "name": "pnj"
+        },
+        "Transform2D": {
+          "position": [
+            374.562744140625,
+            1137.0189208984375
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Sprite",
+          "texture": "assets/characters/NPC1/Idle.png",
+          "rect": [
+            0,
+            0,
+            126,
+            128
+          ],
+          "tint": "#FFFFFFFF"
+        },
+        "Collider2D": {
+          "offset": [
+            -0.928558349609375,
+            4.25469970703125
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            119.75308227539063,
+            96.53982543945313
+          ]
+        },
+        "Interactable": {
+          "enabled": true
+        },
+        "SpriteAnimator": {
+          "folder": "assets/characters/NPC1",
+          "clip": "Idle",
+          "frameSize": [
+            128.0,
+            128.0
+          ],
+          "frames": 15,
+          "directions": 8,
+          "startAngle": 0.0,
+          "fps": 12.0,
+          "loop": true,
+          "facing": [
+            1.0,
+            0.0
+          ]
+        },
+        "QuestObjective": {
+          "quest": "epee_perdue",
+          "reward": "epee",
+          "rewardCount": 1
+        },
+        "UIText": {
+          "text": "!",
+          "HUD": false,
+          "offset": [
+            0.0,
+            -80.0
+          ]
+        },
+        "Dialog": {
+          "json": "/dialogs/dialog_fin.dialog",
+          "speed": 0.03999999910593033
+        }
+      }
+    },
+    {
+      "id": 7001000000000000105,
+      "components": {
+        "Name": {
+          "name": "Sortie"
+        },
+        "Transform2D": {
+          "position": [
+            -1018.8889770507813,
+            1498.2464599609375
+          ],
+          "rotation": 26.999984741210938,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            10.188934326171875,
+            -8.4072265625
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Box",
+          "halfSize": [
+            73.89407348632813,
+            47.5185546875
+          ]
+        },
+        "MapTransition": {
+          "scene": "scenes/main.scene",
+          "spawn": "sortie_donjon"
+        }
+      }
+    },
+    {
+      "id": 7001000000000000106,
+      "components": {
+        "Name": {
+          "name": "Coffre"
+        },
+        "Transform2D": {
+          "position": [
+            -740.7605590820313,
+            745.5145874023438
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Sprite",
+          "texture": "assets/tilesets/fantasy_iso/chest_a.png",
+          "rect": [
+            0,
+            0,
+            102,
+            94
+          ],
+          "tint": "#FFFFFFFF"
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            20.0
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Box",
+          "halfSize": [
+            44.0,
+            28.0
+          ]
+        },
+        "Interactable": {
+          "enabled": true
+        },
+        "Chest": {
+          "key": "cle",
+          "opened": false,
+          "openTexture": "",
+          "openOffset": [
+            0.0,
+            94.0
+          ],
+          "openTime": 0.44999998807907104
+        },
+        "Inventory": {
+          "capacity": 20,
+          "maxStack": 99,
+          "stacks": [
+            {
+              "item": "potion_soin",
+              "count": 1
+            },
+            {
+              "item": "gold",
+              "count": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 464593280822282587,
+      "components": {
+        "Name": {
+          "name": "tilemap_iso_4"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Tilemap": {
+          "file": "maps/tilemap_iso_4.map",
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": 7001000000000000104,
+      "components": {
+        "Name": {
+          "name": "Entree"
+        },
+        "Transform2D": {
+          "position": [
+            -860.916259765625,
+            1432.6044921875
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "SpawnPoint": {
+          "name": "entree"
         }
       }
     }
@@ -246,11 +326,11 @@
     ],
     "categoryParent": {},
     "entityCategory": {
+      "988864687314316360": "autre",
       "7001000000000000105": "autre",
       "7001000000000000106": "autre",
       "464593280822282587": "map",
-      "7001000000000000104": "autre",
-      "988864687314316360": "autre"
+      "7001000000000000104": "autre"
     }
   }
 }

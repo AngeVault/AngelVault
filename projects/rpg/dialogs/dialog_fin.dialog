@@ -1,0 +1,6 @@
+{
+  "format": "angeVault.dialog",
+  "version": 2,
+  "HUD": false,
+  "dialog": ["Tu veux l'epee ?", "je sais pas l'utiliser dans tous les cas", "je voulais m'en servire pour recuperer le tresor de la grotte", "mais sans la cle impossible d'ouvrir le coffre"]
+}
