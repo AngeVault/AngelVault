@@ -37,12 +37,13 @@ public:
     explicit TilemapRenderer(IResourceLoader& loader) : m_loader(loader) {}
 
     // `offset` : position de la carte dans le monde (Transform2D) ; `time` : secondes, pour les animations
-    void draw(sf::RenderTarget& target, const TileMapData& map, int layer, sf::Vector2f offset, float time) {
+    void draw(sf::RenderTarget& target, const TileMapData& map, int layer, sf::Vector2f offset, float time, const sf::Shader* shader = nullptr) {
         if (map.width() <= 0 || map.height() <= 0 || map.tilesets.empty() || !map.validLayer(layer)) return;
         // un layer surélevé est dessiné plus haut mais trié selon sa case au sol
         const float lift = map.layer(layer)->height;
         offset.y -= lift;
         begin(target, map, offset);
+        m_shader = shader;
         m_sortLift = lift;
         m_layer = layer;
         m_mode = map.layer(layer)->mode;
@@ -101,6 +102,7 @@ public:
 private:
     void begin(sf::RenderTarget& target, const TileMapData& map, sf::Vector2f offset) {
         m_mode = TileLayerMode::Below;
+        m_shader = nullptr;
         m_sortLift = 0.f;
         m_target = &target;
         m_map = &map;
@@ -161,6 +163,7 @@ private:
     void flushBatches() {
         m_batching = false;
         sf::RenderStates states;
+        states.shader = m_shader;
         for (std::size_t i = 0; i < m_used; ++i) {
             const Batch& b = m_batches[i];
             if (b.vertices.empty()) continue;
@@ -363,6 +366,7 @@ private:
     sf::Color m_tint = sf::Color::White;
     float m_time = 0.f;
     YSortQueue* m_queue = nullptr;
+    const sf::Shader* m_shader = nullptr;
 };
 
 // Système ECS : dessine les layers de toutes les entités Tilemap (priorité 8, après les caméras)
@@ -403,9 +407,9 @@ public:
                 continue;
             }
             const float time = m_time;
-            auto draw = [this, entry, time] { m_renderer.draw(m_target, *entry.map, entry.layer, entry.offset, time); };
+            auto draw = [this, entry, time](const sf::Shader* shader) { m_renderer.draw(m_target, *entry.map, entry.layer, entry.offset, time, shader); };
             if (queue.hasConsumer()) queue.overlays.push_back(draw);
-            else draw();
+            else draw(nullptr);
         }
     }
 

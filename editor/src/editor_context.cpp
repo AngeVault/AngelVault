@@ -8,6 +8,8 @@
 #include "components/script_component.h"
 #include "ecs/behavior_factory.h"
 #include "ecs/game_components.h"
+#include "game_module.h"
+#include "scene/missing_components.h"
 #include "scene/prefab.h"
 #include "scene/tilemaps.h"
 #include "components/transform2d.h"
@@ -346,6 +348,8 @@ bool EditorContext::openProject(const QString& path, QString* error) {
     Project project;
     std::string err;
     if (!project.load(toUtf8(path), &err)) { if (error) *error = fromUtf8(err); return false; }
+    // avant la scène ; sans module ses composants restent manquants mais gardés : on peut compiler puis relancer
+    if (!GameModule::load(project.directory(), &err)) std::cerr << "[Module] " << err << std::endl;
     m_project = std::move(project);
     const QString start = fromUtf8(m_project.resolve(m_project.startScene));
     if (QFileInfo::exists(start)) {
@@ -606,6 +610,7 @@ bool EditorContext::addComponent(Entity e, const QString& key) {
         if (d.name != name) continue;
         if (!d.add || d.has(m_scene, e)) return false;
         d.add(m_scene, e);
+        removeMissing(e, name.toStdString());   // le vrai composant remplace l'ancien json
         emit entityModified(e, nullptr);
         emit componentsChanged(e);
         return true;
@@ -620,6 +625,42 @@ bool EditorContext::hasComponent(Entity e, const QString& key) {
     for (const ComponentDesc& d : componentDescriptors())
         if (d.name == name) return d.has(m_scene, e);
     return false;
+}
+
+bool EditorContext::reloadGameModule(QString* error) {
+    if (!hasProject()) return false;
+    if (m_pending) commitChanges();
+    const Snapshot snapshot = captureSnapshot();
+    const bool dirty = m_dirty;
+    // avant le déchargement, plus rien ne doit venir du code du jeu : widgets, entités, pools, descripteurs
+    emit codeUnloading();
+    resetScene();
+    m_scene.clearPools();
+    clearComponentDescriptors();
+    std::string err;
+    const bool ok = GameModule::reload(toUtf8(projectDir()), &err);
+    if (!ok) {
+        std::cerr << "[Module] " << err << std::endl;
+        if (error) *error = fromUtf8(err);
+    }
+    restoreSnapshot(snapshot);   // module raté : ses composants restent manquants mais gardés
+    setDirty(dirty);
+    emit codeReloaded();
+    return ok;
+}
+
+void EditorContext::removeMissingComponent(Entity e, const std::string& name) {
+    if (!isValid(e) || !removeMissing(e, name)) return;
+    emit entityModified(e, nullptr);
+    emit componentsChanged(e);
+}
+
+bool EditorContext::removeMissing(Entity e, const std::string& name) {
+    if (!m_scene.hasComponent<MissingComponents>(e)) return false;
+    Json& missing = m_scene.getComponent<MissingComponents>(e).components;
+    if (missing.erase(name) == 0) return false;
+    if (missing.empty()) m_scene.removeComponent<MissingComponents>(e);
+    return true;
 }
 
 void EditorContext::removeBehavior(Entity e, std::size_t index) {

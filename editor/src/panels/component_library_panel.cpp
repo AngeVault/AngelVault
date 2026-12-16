@@ -28,8 +28,10 @@
 #include <QStyledItemDelegate>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QVariantAnimation>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <functional>
 
@@ -295,12 +297,7 @@ private:
 ComponentLibraryPanel::ComponentLibraryPanel(EditorContext& context, QWidget* parent) : QWidget(parent), m_ctx(context) {
     setObjectName("componentLibraryPanel");
 
-    for (const ComponentDesc& d : componentDescriptors())
-        if (d.add) m_entries.push_back({ "component:" + d.name, d.name, d.category, d.icon });
-    for (const std::string& name : BehaviorFactory::get().names()) {
-        const QString n = QString::fromStdString(name);
-        m_entries.push_back({ "behavior:" + n, n, kBehaviorCategory, "code" });
-    }
+    buildEntries();
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(8, 6, 8, 6);
@@ -369,11 +366,22 @@ ComponentLibraryPanel::ComponentLibraryPanel(EditorContext& context, QWidget* pa
     connect(&m_ctx, &EditorContext::componentsChanged, this, &ComponentLibraryPanel::refreshPresence);
     connect(&m_ctx, &EditorContext::entityModified, this, &ComponentLibraryPanel::refreshPresence);
     connect(&m_ctx, &EditorContext::sceneChanged, this, &ComponentLibraryPanel::refreshPresence);
+    connect(&m_ctx, &EditorContext::codeReloaded, this, [this] { buildEntries(); rebuildCards(); refreshPresence(); });
     connect(&m_ctx, &EditorContext::documentChanged, this, [this] {
         const QString file = m_ctx.hasProject() ? m_ctx.projectDir() + "/editor.json" : QString();
         if (file != m_file) load();
     });
     load();
+}
+
+void ComponentLibraryPanel::buildEntries() {
+    m_entries.clear();
+    for (const ComponentDesc& d : componentDescriptors())
+        if (d.add) m_entries.push_back({ "component:" + d.name, d.name, d.category, d.icon });
+    for (const std::string& name : BehaviorFactory::get().names()) {
+        const QString n = QString::fromStdString(name);
+        m_entries.push_back({ "behavior:" + n, n, kBehaviorCategory, "code" });
+    }
 }
 
 void ComponentLibraryPanel::resizeEvent(QResizeEvent* e) {
@@ -634,4 +642,51 @@ QString ComponentLibraryPanel::uniqueFolderName(const QString& base) const {
     QString name = base;
     for (int n = 2; folderIndex(name) >= 0; ++n) name = QString("%1 %2").arg(base).arg(n);
     return name;
+}
+
+namespace {
+// voile de la couleur d'accent qui pulse deux fois puis se retire
+class FlashOverlay : public QWidget {
+public:
+    FlashOverlay(QWidget* parent, QColor color) : QWidget(parent), m_color(color) {
+        setObjectName("flashOverlay");
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setGeometry(parent->rect());
+        raise();
+        show();
+        auto* anim = new QVariantAnimation(this);
+        anim->setDuration(700);
+        anim->setStartValue(0.0);
+        anim->setEndValue(1.0);
+        connect(anim, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+            m_alpha = std::abs(std::sin(v.toDouble() * 2.0 * 3.14159265)) * 0.28;
+            update();
+        });
+        connect(anim, &QVariantAnimation::finished, this, &QObject::deleteLater);
+        anim->start();
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        QColor c = m_color;
+        c.setAlphaF(m_alpha);
+        p.fillRect(rect(), c);
+        QColor border = m_color;
+        border.setAlphaF(std::min(1.0, m_alpha * 3.0));
+        p.setPen(QPen(border, 2));
+        p.drawRect(rect().adjusted(1, 1, -1, -1));
+    }
+
+private:
+    QColor m_color;
+    double m_alpha = 0.0;
+};
+}
+
+void ComponentLibraryPanel::reveal() {
+    m_search->setFocus(Qt::OtherFocusReason);
+    m_search->selectAll();
+    for (QWidget* old : findChildren<QWidget*>("flashOverlay", Qt::FindDirectChildrenOnly)) old->deleteLater();
+    new FlashOverlay(this, m_accent);
 }

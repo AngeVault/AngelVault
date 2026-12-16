@@ -9,12 +9,14 @@
         <file>style/kindred_blossom.qss</file>
         <file>style/very_dark.qss</file>
         <file>style/trans.qss</file>
+        <file>style/ptits_malins.qss</file>
         <file>backgrounds/sakura_cat.jpg</file>
         <file>backgrounds/kindred_blossom.jpg</file>
         <file>icons/close.png</file>
         <file>icons/minimize.png</file>
         <file>icons/maximize.png</file>
         <file>icons/icon.png</file>
+        <file>icons/ptits_malins.png</file>
         <file>icons/collapse_hide.png</file>
         <file>icons/collapse_show.png</file>
         <file>icons/default_size.png</file>

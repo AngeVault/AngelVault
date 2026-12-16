@@ -22,6 +22,15 @@
     { "name": "x64-debug-no-editor", "displayName": "x64 Debug (sans editeur, sans Qt)", "inherits": "x64-debug",
       "cacheVariables": { "AV_BUILD_EDITOR": "OFF" } },
     { "name": "dev", "displayName": "Linux/macOS dev", "inherits": "base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
+    { "name": "release", "displayName": "Linux release (archive)", "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+    { "name": "mingw-base", "hidden": true, "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" } },
+    { "name": "mingw-debug", "displayName": "Windows MinGW Debug", "inherits": "mingw-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
+    { "name": "mingw-release", "displayName": "Windows MinGW release (archive)", "inherits": "mingw-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } }
   ]
 }

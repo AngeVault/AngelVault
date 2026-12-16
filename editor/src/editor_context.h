@@ -121,6 +121,8 @@ public:
     QString scenePath() const { return m_scenePath; }   // "" = scène jamais enregistrée
     QString sceneName() const;                          // "main.scene" (ou "Sans titre")
     bool openProject(const QString& angprojPath, QString* error = nullptr);   // + sa scène de départ
+    // hot reload après compilation : la scène passe par un instantané, l'historique reste valable
+    bool reloadGameModule(QString* error = nullptr);
     bool openScene(const QString& path, QString* error = nullptr);
     bool saveScene(QString* error = nullptr);                                // dans scenePath()
     bool saveSceneAs(const QString& path, QString* error = nullptr);         // et l'ajoute au projet
@@ -128,7 +130,7 @@ public:
     bool setSystemEnabled(const QString& name, bool enabled, QString* error = nullptr);
     void newScene();                                                         // vide, sans chemin
     std::string sceneSnapshot();   // la scène en JSON : le mode Jouer charge une copie
-    // Remplit une scène neuve avec des entités créées en code (ex. loadRpgEntities de rpg_scene.h)
+    // Remplit une scène neuve avec des entités créées en code
     void importEntities(const std::function<void(Registry&)>& fill);
 
     // --- Annuler / Rétablir (Ctrl+Z / Ctrl+Y) ---
@@ -150,6 +152,7 @@ public:
     // --- Comportements (Script) et prefabs : glisser-déposer ---
     bool addBehavior(Entity e, const std::string& name);    // ajoute au Script de l'entité (créé si besoin)
     void removeBehavior(Entity e, std::size_t index);       // retire le Script s'il devient vide
+    void removeMissingComponent(Entity e, const std::string& name);   // composant dont le code n'est pas chargé
     // carte du panneau composants : "component:<nom>" ou "behavior:<nom>"
     bool addComponent(Entity e, const QString& key);
     bool hasComponent(Entity e, const QString& key);
@@ -197,6 +200,8 @@ public:
     void setBrushShape(BrushShape shape);
 
 signals:
+    void codeUnloading();   // le code du jeu va être déchargé : lâcher tout ce qui en vient, tout de suite
+    void codeReloaded();    // nouveaux composants, behaviors et systèmes
     void sceneChanged();                          // entités ajoutées / supprimées / renommées
     void selectionChanged(Entity e);              // NULL_ENTITY si plus rien n'est sélectionné
     void entityModified(Entity e, QObject* source);
@@ -216,6 +221,7 @@ signals:
     void undoStateChanged();                      // canUndo() / canRedo() ont pu changer      // pour la barre d'état (glisser-déposer, prefabs...)                       // autre projet / scène ouverte, ou enregistrée sous un autre nom
 
 private:
+    bool removeMissing(Entity e, const std::string& name);   // sans signal
     Registry m_scene;
     Entity m_selected = NULL_ENTITY;
     QStringList m_categories;                   // noms uniques, l'ordre = l'affichage

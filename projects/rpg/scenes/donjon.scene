@@ -204,6 +204,39 @@
           "spawn": ""
         }
       }
+    },
+    {
+      "id": 16513199250676078716,
+      "components": {
+        "Name": {
+          "name": "Acoustique donjon"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioZone": {
+          "bus": "world",
+          "global": true,
+          "halfSize": [
+            256.0,
+            256.0
+          ],
+          "reverb": 0.45,
+          "roomSize": 0.85,
+          "damping": 0.6,
+          "lowPass": 0.0,
+          "fade": 1.0
+        }
+      }
     }
   ],
   "editor": {

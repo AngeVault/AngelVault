@@ -24,9 +24,12 @@ class QPushButton;
 // Couleur des icônes réduire / agrandir / fermer, réglable depuis le QSS
 // (les PNG sont blancs : un thème clair les passe en foncé) :
 //     TitleBar#titleBar { qproperty-iconColor: #5a3a48; }
+// Logo à la place de l'icône de la fenêtre, lui aussi depuis le QSS (vide = icône de la fenêtre) :
+//     TitleBar#titleBar { qproperty-logo: ":/resources/icons/ptits_malins.png"; }
 class TitleBar : public QWidget {
     Q_OBJECT
     Q_PROPERTY(QColor iconColor READ iconColor WRITE setIconColor)
+    Q_PROPERTY(QString logo READ logo WRITE setLogo)
 public:
     static constexpr int kHeight = 36;
 
@@ -50,6 +53,8 @@ public:
 
     QColor iconColor() const { return m_iconColor; }
     void setIconColor(const QColor& color);
+    QString logo() const { return m_logo; }
+    void setLogo(const QString& path);
     void setActive(bool active);
 
 signals:
@@ -64,6 +69,7 @@ protected:
 private:
     QIcon captionIcon(const QString& path) const;   // icône teintée avec m_iconColor
     void refreshCaptionIcons();
+    void refreshIcon();
     QPushButton* makeCaptionButton(const char* objectName, const QString& iconPath, const QString& tip);
     void updateTitleGeometry();
 
@@ -76,6 +82,8 @@ private:
     QPushButton* m_maximize = nullptr;
     QPushButton* m_close = nullptr;
     QColor m_iconColor;            // invalide = icônes d'origine
+    QIcon m_windowIcon;
+    QString m_logo;
     bool m_maximized = false;
     QString m_fullTitle;
 };

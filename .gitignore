@@ -1,6 +1,7 @@
 # Build
 out/
 build/
+.build/
 cmake-build-*/
 CMakeUserPresets.json
 compile_commands.json

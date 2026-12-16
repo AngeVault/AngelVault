@@ -103,7 +103,21 @@ void TitleBar::setTitle(const QString& title) {
 }
 
 void TitleBar::setIcon(const QIcon& icon) {
-    m_icon->setPixmap(icon.isNull() ? QPixmap() : icon.pixmap(QSize(16, 16), devicePixelRatioF()));
+    m_windowIcon = icon;
+    refreshIcon();
+}
+
+void TitleBar::setLogo(const QString& path) {
+    if (path == m_logo) return;
+    m_logo = path;
+    refreshIcon();
+}
+
+// logo du thème en plus grand que l'icône : il remplit la hauteur de la barre
+void TitleBar::refreshIcon() {
+    const QIcon icon = m_logo.isEmpty() ? m_windowIcon : QIcon(m_logo);
+    const int size = m_logo.isEmpty() ? 16 : 28;
+    m_icon->setPixmap(icon.isNull() ? QPixmap() : icon.pixmap(QSize(size, size), devicePixelRatioF()));
 }
 
 bool TitleBar::isDraggableAt(const QPoint& pos) const {

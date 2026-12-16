@@ -37,10 +37,13 @@ Game::Game(sf::RenderWindow& target) : m_window(&target) {
 
 Game::~Game() {
     if (InputManager::current() == &m_input) InputManager::setCurrent(nullptr);
+    if (SoundManager::current() == &m_sounds) SoundManager::setCurrent(nullptr);
 }
 
 void Game::init() {
     InputManager::setCurrent(&m_input);   // Input::getAxis(...) lit ce Game
+    m_audio.init();                       // sans carte son le jeu tourne muet
+    SoundManager::setCurrent(&m_sounds);
     syncScene();                          // taille valide dès onStart
     m_systems.addSystem<TilemapRenderSystem>(m_scene, m_textureLoader);   // cartes (composant Tilemap), sous les entités
     m_systems.addSystem<SpriteAnimationSystem>();
@@ -69,6 +72,7 @@ void Game::setAssetDir(const std::string& dir) {
     m_textureLoader.setBaseDir(dir);
     loadPostProcess();   // le chemin du shader est relatif au projet
     loadFont();
+    loadSounds();
 }
 
 void Game::applySettings(const GameSettings& settings) {
@@ -106,6 +110,13 @@ void Game::loadFont() {
     if (m_settings.font.empty()) return;
     const std::string path = resolve(m_settings.font);
     if (!m_font.openFromFile(std::filesystem::path(std::u8string(path.begin(), path.end())))) std::cerr << "[Game] police introuvable : " << path << "\n";
+}
+
+// banque facultative : un projet sans sons n'affiche pas d'erreur
+void Game::loadSounds() {
+    const std::string bank = resolve("assets/sounds.json");
+    if (std::filesystem::exists(std::filesystem::path(std::u8string(bank.begin(), bank.end())))) m_sounds.load(bank, m_assetDir);
+    else m_sounds.setBank({}, m_assetDir);
 }
 
 // recrée dans le même objet : m_window garde son adresse
@@ -148,10 +159,12 @@ void Game::handleEvents() {
 
 void Game::tick(float dt) {
     InputManager::setCurrent(&m_input);
+    SoundManager::setCurrent(&m_sounds);
     m_input.update();                 // état des actions pour cette frame
     syncScene();
     m_scene.clear(sf::Color::Black);
     m_systems.update(m_registry, dt); // tous les systems, dont RenderSystem
+    m_sounds.update(dt);              // libère les sons finis
     m_scene.display();
     m_postProcess.draw(m_scene.getTexture(), *m_window);   // à l'écran, à travers le shader s'il y en a un
     m_registry.flushPendingDestroys();
