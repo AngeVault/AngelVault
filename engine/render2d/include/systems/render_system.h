@@ -20,7 +20,7 @@ public:
     explicit RenderSystem(sf::RenderTarget& target, LooseFileLoader& textureLoader) : m_target(target), m_textureLoader(textureLoader) {
         priority = 10; // s'exécute en dernier, après physique et script
         ++YSortQueue::of(m_target).consumers;
-        m_transparencyShader.loadFromFile("shaders/transparency.frag", sf::Shader::Type::Fragment);
+        m_shaderLoaded = m_transparencyShader.loadFromFile("shaders/transparency.frag", sf::Shader::Type::Fragment);
     }
     ~RenderSystem() override { --YSortQueue::of(m_target).consumers; }
 
@@ -66,12 +66,15 @@ public:
     void onUpdate(Registry& registry, float) override {
         const sf::FloatRect visible = viewBounds();
         m_drawList.clear();
+        m_hasPlayer = false;
         registry.view<Transform2D, Geometry>([&](Entity e, Transform2D& t, Geometry& g) {
             const sf::Transform tf = t.getLocalMatrix();
             if (!tf.transformRect(localBounds(g)).findIntersection(visible) && !g.isHUD) return;   // hors champ
             m_drawList.push_back({ g.layer, sortY(t, g), &g, tf, nullptr });
             if (registry.hasComponent<DontDestroy>(e) && registry.getComponent<DontDestroy>(e).key == "Player") {
-                m_player = &m_drawList[m_drawList.size()-1];
+                m_hasPlayer = true;
+                m_playerLayer = g.layer;
+                m_playerY = m_drawList.back().y;
                 m_transparencyShader.setUniform("playerPos", sf::Vector2f(m_target.mapCoordsToPixel(t.getPosition())));
                 m_transparencyShader.setUniform("screenSize", sf::Vector2f(m_target.getSize()));
             }
@@ -88,24 +91,36 @@ public:
 
         for (const Entry& entry : m_drawList) {
             sf::RenderStates states = sf::RenderStates::Default;
-            if (m_player!=nullptr && (entry.layer > m_player->layer || entry.layer == m_player->layer && entry.y > m_player->y))
+            const bool fade = fades() && !(entry.geo && entry.geo->isHUD) && (entry.layer > m_playerLayer || (entry.layer == m_playerLayer && entry.y > m_playerY));
+            if (fade) {
                 states.shader = &m_transparencyShader;
+                m_transparencyShader.setUniform("textured", !entry.geo || textured(*entry.geo));
+            }
             if (entry.tile) { m_target.draw(*entry.tile, states); continue; }
             const sf::View worldView = m_target.getView();
-            if (entry.geo->isHUD) {
-                states.shader = nullptr;
-                m_target.setView(m_target.getDefaultView());
-            }
+            if (entry.geo->isHUD) m_target.setView(m_target.getDefaultView());
             std::visit([&](const auto& d) { drawShape(d, entry.transform, states); }, entry.geo->data);
             if (entry.geo->isHUD) m_target.setView(worldView);
         }
-        for (const auto& overlay : queue.overlays) overlay();
+        // le layer supérieur (plafond) est toujours devant le joueur
+        if (fades()) m_transparencyShader.setUniform("textured", true);
+        for (const auto& overlay : queue.overlays) overlay(fades() ? &m_transparencyShader : nullptr);
         queue.items.clear();
         queue.overlays.clear();
     }
 
 private:
     struct Entry { int layer; float y; const Geometry* geo; sf::Transform transform; const sf::Sprite* tile; };
+
+    bool fades() const { return m_shaderLoaded && m_hasPlayer; }
+
+    // sans texture, le shader ne garde que la couleur de la forme
+    static bool textured(const Geometry& g) {
+        return std::visit([](const auto& d) {
+            if constexpr (std::is_same_v<std::decay_t<decltype(d)>, Geometry::SpriteData>) return true;
+            else return !d.style.textureId.empty();
+        }, g.data);
+    }
 
     // zone vue par la caméra, dans le monde (rotation comprise)
     sf::FloatRect viewBounds() const {
@@ -122,7 +137,6 @@ private:
     }
 
     void drawShape(const Geometry::SpriteData& d, const sf::Transform& tf, sf::RenderStates states) {
-        states.shader = &m_transparencyShader;
         states.transform = tf;
         m_sprite.setTexture(m_textureLoader.loadTexture(d.textureId));
         m_sprite.setTextureRect(d.rect);
@@ -168,6 +182,10 @@ private:
     sf::ConvexShape m_polygon;
 
     sf::Shader m_transparencyShader;
+    bool m_shaderLoaded = false;
 
-    Entry* m_player = nullptr;
+    // copiés : les entrées de m_drawList bougent au tri
+    bool m_hasPlayer = false;
+    int m_playerLayer = 0;
+    float m_playerY = 0.f;
 };
