@@ -54,6 +54,10 @@ add_executable(test_quest test_quest.cpp)
 target_link_libraries(test_quest PRIVATE AngeVault::Gameplay)
 add_test(NAME test_quest COMMAND test_quest)
 
+add_executable(test_steering test_steering.cpp)
+target_link_libraries(test_steering PRIVATE AngeVault::Ai)
+add_test(NAME test_steering COMMAND test_steering)
+
 add_executable(test_combat test_combat.cpp)
 target_link_libraries(test_combat PRIVATE rpg_project)
 target_compile_definitions(test_combat PRIVATE AV_RPG_DIR="${PROJECT_SOURCE_DIR}/projects/rpg")
@@ -70,3 +74,4 @@ add_test(NAME test_sound COMMAND test_sound)
 add_executable(test_audio_system test_audio_system.cpp)
 target_link_libraries(test_audio_system PRIVATE AngeVault::Audio)
 add_test(NAME test_audio_system COMMAND test_audio_system)
+

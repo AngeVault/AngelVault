@@ -25,6 +25,16 @@
         "Tilemap": {
           "file": "maps/montagne.map",
           "visible": true
+        },
+        "TableauDeplacement": {
+          "Taille": [
+            18.0,
+            18.0
+          ],
+          "TailleTile": [
+            128.0,
+            64.0
+          ]
         }
       }
     },
@@ -36,8 +46,8 @@
         },
         "Transform2D": {
           "position": [
-            -384.0,
-            736.0
+            -0.1276264190673828,
+            84.74571228027344
           ],
           "rotation": 0.0,
           "scale": [
@@ -69,16 +79,16 @@
         },
         "Collider2D": {
           "offset": [
-            0.0,
-            0.0
+            0.94219970703125,
+            22.11212158203125
           ],
           "isTrigger": false,
           "restitution": 0.20000000298023224,
           "friction": 0.4000000059604645,
           "shape": "Box",
           "halfSize": [
-            16.0,
-            32.0
+            9.97003173828125,
+            9.88787841796875
           ]
         },
         "Interactor": {
@@ -129,8 +139,8 @@
         },
         "Transform2D": {
           "position": [
-            -384.0,
-            736.0
+            -0.1276264190673828,
+            84.74571228027344
           ],
           "rotation": 0.0,
           "scale": [
@@ -193,12 +203,12 @@
       "id": 10986695221944961247,
       "components": {
         "Name": {
-          "name": "Nouvelle entité"
+          "name": "ennemi"
         },
         "Transform2D": {
           "position": [
             0.0,
-            955.666748046875
+            1113.3201904296875
           ],
           "rotation": 0.0,
           "scale": [
@@ -243,6 +253,13 @@
             16.0
           ]
         },
+        "SteeringAStarComponent": {
+          "isActif": true,
+          "m_destination": [
+            0.0,
+            84.0
+          ]
+        },
         "Steering": {
           "direction": [
             0.0,
@@ -251,7 +268,7 @@
           "rapidite": 0.0
         },
         "SteeringSeek": {
-          "isActif": true,
+          "isActif": false,
           "positionCible": [
             0.0,
             0.0
@@ -259,6 +276,11 @@
         },
         "SteeringFlee": {
           "isActif": true
+        },
+        "SteeringWander": {
+          "isActif": false,
+          "lockable": false,
+          "nameZone": "zoneWanderTest"
         },
         "Life": {
           "actualLife": 1000.0,
@@ -277,6 +299,43 @@
           "sagesse": 1.0,
           "Volonte": 1.0,
           "charisme": 1.0
+        }
+      }
+    },
+    {
+      "id": 3375093707791344790,
+      "components": {
+        "Name": {
+          "name": "zoneWanderTest"
+        },
+        "Transform2D": {
+          "position": [
+            -222.96343994140625,
+            873.0176391601563
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            25.863540649414063,
+            -17.69757080078125
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            146.6382293701172,
+            98.060546875
+          ]
+        },
+        "wanderZone": {
+          "x": true
         }
       }
     }

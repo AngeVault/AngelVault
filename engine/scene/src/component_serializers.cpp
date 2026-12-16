@@ -21,9 +21,13 @@
 #include "components/rigid_body2d.h"
 #include "components/script_component.h"
 #include "components/transform2d.h"
+#include "components/wanderZone_component.h"
 #include "components/steering_component.h"
 #include "components/steeringSeek_component.h"
 #include "components/steeringFlee_component.h"
+#include "components/steeringWander_component.h"
+#include "components/tableau_deplacement.h"
+#include "components/steeringAStar_component.h"
 #include "components/UIText.h"
 #include "components/UIButton.h"
 #include "tilemap/tilemap.h"
@@ -37,6 +41,7 @@
 #include "components/audio_listener.h"
 #include "components/audio_source.h"
 #include "components/audio_zone.h"
+
 
 using namespace SceneJson;
 
@@ -335,6 +340,31 @@ void registerBuiltins(SerializerRegistry& reg) {
             t.data.reset();   // rechargée par loadTilemaps()
         });
 
+    reg.add<WanderZoneComponent>("wanderZone",
+    [](WanderZoneComponent& s, const SaveContext&){
+        return Json{ { "x", s.x }};
+    },
+    [](WanderZoneComponent& s, const Json& j, const LoadContext&){
+        s.x = value(j, "x", s.x);
+    });
+
+    reg.add<TableauDeplacement>("TableauDeplacement",
+        [](TableauDeplacement& s, const SaveContext&) {
+            return Json{ { "Taille", vec2(s.m_Taille) }, { "TailleTile", vec2(s.m_TailleTile) } };
+        },
+        [](TableauDeplacement& s, const Json& j, const LoadContext&) {
+            s.m_Taille = vec2(j.value("Taille", Json()), s.m_Taille);
+            s.m_TailleTile = vec2(j.value("TailleTile", Json()),s.m_TailleTile);
+        });
+
+    reg.add<SteeringAStarComponent>("SteeringAStarComponent",[](SteeringAStarComponent& s, const SaveContext&) {
+            return Json{ { "isActif", s.isActif } , {"m_destination", vec2(s.m_destination) } };
+        },
+        [](SteeringAStarComponent& s, const Json& j, const LoadContext&) {
+            s.isActif  = value(j, "isActif", s.isActif);
+            s.m_destination = vec2(j.value("m_destination", Json()),s.m_destination);
+        });
+
     reg.add<SteeringComponent>("Steering",
         [](SteeringComponent& s, const SaveContext&) {
             return Json{ { "direction", vec2(s.direction) }, { "rapidite", s.rapidite } };
@@ -357,6 +387,15 @@ void registerBuiltins(SerializerRegistry& reg) {
         },
         [](SteeringFleeComponent& s, const Json& j, const LoadContext&) {
             s.isActif  = value(j, "isActif", s.isActif);
+        });
+
+    reg.add<SteeringWanderComponent>("SteeringWander",[](SteeringWanderComponent& s, const SaveContext&) {
+            return Json{ { "isActif",  s.isActif }, { "lockable",  s.lockable }, { "nameZone",  s.nameZone } };
+        },
+        [](SteeringWanderComponent& s, const Json& j, const LoadContext&) {
+            s.isActif  = value(j, "isActif", s.isActif);
+            s.lockable  = value(j, "lockable", s.lockable);
+            s.nameZone  = value(j, "nameZone", s.nameZone);
         });
 
     reg.add<UIText>("UIText",
