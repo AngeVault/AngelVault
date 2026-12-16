@@ -10,6 +10,8 @@
 #include <cmath>
 #include <vector>
 
+#include "components/dont_destroy.h"
+
 // Dessine les entités (Transform2D + Geometry), triées par calque (Geometry::layer) puis par Y :
 // sur un même calque, ce qui est plus bas à l'écran (les « pieds ») passe devant.
 // Les tiles « tri en Y » des tilemaps (YSortQueue) sont mélangées à ce tri.
@@ -18,6 +20,7 @@ public:
     explicit RenderSystem(sf::RenderTarget& target, LooseFileLoader& textureLoader) : m_target(target), m_textureLoader(textureLoader) {
         priority = 10; // s'exécute en dernier, après physique et script
         ++YSortQueue::of(m_target).consumers;
+        m_shaderLoaded = m_transparencyShader.loadFromFile("shaders/transparency.frag", sf::Shader::Type::Fragment);
     }
     ~RenderSystem() override { --YSortQueue::of(m_target).consumers; }
 
@@ -63,10 +66,18 @@ public:
     void onUpdate(Registry& registry, float) override {
         const sf::FloatRect visible = viewBounds();
         m_drawList.clear();
-        registry.view<Transform2D, Geometry>([&](Entity, Transform2D& t, Geometry& g) {
+        m_hasPlayer = false;
+        registry.view<Transform2D, Geometry>([&](Entity e, Transform2D& t, Geometry& g) {
             const sf::Transform tf = t.getLocalMatrix();
-            if (!tf.transformRect(localBounds(g)).findIntersection(visible)) return;   // hors champ
+            if (!tf.transformRect(localBounds(g)).findIntersection(visible) && !g.isHUD) return;   // hors champ
             m_drawList.push_back({ g.layer, sortY(t, g), &g, tf, nullptr });
+            if (registry.hasComponent<DontDestroy>(e) && registry.getComponent<DontDestroy>(e).key == "Player") {
+                m_hasPlayer = true;
+                m_playerLayer = g.layer;
+                m_playerY = m_drawList.back().y;
+                m_transparencyShader.setUniform("playerPos", sf::Vector2f(m_target.mapCoordsToPixel(t.getPosition())));
+                m_transparencyShader.setUniform("screenSize", sf::Vector2f(m_target.getSize()));
+            }
         });
 
         // Tiles « tri en Y » déposées par le TilemapRenderSystem (arbres, murs...)
@@ -75,20 +86,41 @@ public:
             m_drawList.push_back({ YSortQueue::kEntityLayer, item.y, nullptr, sf::Transform::Identity, &item.sprite });
 
         std::stable_sort(m_drawList.begin(), m_drawList.end(), [](const Entry& a, const Entry& b) {
-            return a.layer != b.layer ? a.layer < b.layer : a.y < b.y;
+            return (a.layer != b.layer ? a.layer < b.layer : a.y < b.y);
         });
 
         for (const Entry& entry : m_drawList) {
-            if (entry.tile) { m_target.draw(*entry.tile); continue; }
-            std::visit([&](const auto& d) { drawShape(d, entry.transform); }, entry.geo->data);
+            sf::RenderStates states = sf::RenderStates::Default;
+            const bool fade = fades() && !(entry.geo && entry.geo->isHUD) && (entry.layer > m_playerLayer || (entry.layer == m_playerLayer && entry.y > m_playerY));
+            if (fade) {
+                states.shader = &m_transparencyShader;
+                m_transparencyShader.setUniform("textured", !entry.geo || textured(*entry.geo));
+            }
+            if (entry.tile) { m_target.draw(*entry.tile, states); continue; }
+            const sf::View worldView = m_target.getView();
+            if (entry.geo->isHUD) m_target.setView(m_target.getDefaultView());
+            std::visit([&](const auto& d) { drawShape(d, entry.transform, states); }, entry.geo->data);
+            if (entry.geo->isHUD) m_target.setView(worldView);
         }
-        for (const auto& overlay : queue.overlays) overlay();
+        // le layer supérieur (plafond) est toujours devant le joueur
+        if (fades()) m_transparencyShader.setUniform("textured", true);
+        for (const auto& overlay : queue.overlays) overlay(fades() ? &m_transparencyShader : nullptr);
         queue.items.clear();
         queue.overlays.clear();
     }
 
 private:
     struct Entry { int layer; float y; const Geometry* geo; sf::Transform transform; const sf::Sprite* tile; };
+
+    bool fades() const { return m_shaderLoaded && m_hasPlayer; }
+
+    // sans texture, le shader ne garde que la couleur de la forme
+    static bool textured(const Geometry& g) {
+        return std::visit([](const auto& d) {
+            if constexpr (std::is_same_v<std::decay_t<decltype(d)>, Geometry::SpriteData>) return true;
+            else return !d.style.textureId.empty();
+        }, g.data);
+    }
 
     // zone vue par la caméra, dans le monde (rotation comprise)
     sf::FloatRect viewBounds() const {
@@ -104,34 +136,38 @@ private:
         else shape.setTexture(&m_textureLoader.loadTexture(style.textureId), true);
     }
 
-    void drawShape(const Geometry::SpriteData& d, const sf::Transform& tf) {
+    void drawShape(const Geometry::SpriteData& d, const sf::Transform& tf, sf::RenderStates states) {
+        states.transform = tf;
         m_sprite.setTexture(m_textureLoader.loadTexture(d.textureId));
         m_sprite.setTextureRect(d.rect);
         m_sprite.setColor(d.tint);
         m_sprite.setOrigin({ d.rect.size.x / 2.f, d.rect.size.y / 2.f });
-        m_target.draw(m_sprite, tf);
+        m_target.draw(m_sprite, states);
     }
 
-    void drawShape(const Geometry::BoxData& d, const sf::Transform& tf) {
+    void drawShape(const Geometry::BoxData& d, const sf::Transform& tf, sf::RenderStates states) {
+        states.transform = tf;
         m_rect.setSize(d.halfSize * 2.f);
         m_rect.setOrigin(d.halfSize);
         applyStyle(m_rect, d.style);
-        m_target.draw(m_rect, tf);
+        m_target.draw(m_rect, states);
     }
 
-    void drawShape(const Geometry::CircleData& d, const sf::Transform& tf) {
+    void drawShape(const Geometry::CircleData& d, const sf::Transform& tf, sf::RenderStates states) {
+        states.transform = tf;
         m_circle.setRadius(d.radius);
         m_circle.setOrigin({ d.radius, d.radius });
         applyStyle(m_circle, d.style);
-        m_target.draw(m_circle, tf);
+        m_target.draw(m_circle, states);
     }
 
-    void drawShape(const Geometry::PolygonData& d, const sf::Transform& tf) {
+    void drawShape(const Geometry::PolygonData& d, const sf::Transform& tf, sf::RenderStates states) {
+        states.transform = tf;
         if (d.points.size() < 3) return;
         m_polygon.setPointCount(d.points.size());
         for (std::size_t i = 0; i < d.points.size(); ++i) m_polygon.setPoint(i, d.points[i]);
         applyStyle(m_polygon, d.style);
-        m_target.draw(m_polygon, tf);
+        m_target.draw(m_polygon, states);
     }
 
     sf::RenderTarget& m_target;
@@ -144,4 +180,12 @@ private:
     sf::RectangleShape m_rect;
     sf::CircleShape m_circle;
     sf::ConvexShape m_polygon;
+
+    sf::Shader m_transparencyShader;
+    bool m_shaderLoaded = false;
+
+    // copiés : les entrées de m_drawList bougent au tri
+    bool m_hasPlayer = false;
+    int m_playerLayer = 0;
+    float m_playerY = 0.f;
 };

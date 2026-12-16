@@ -24,6 +24,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -313,6 +314,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Polygon",
           "points": [
             [
@@ -390,6 +392,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Sprite",
           "texture": "assets/characters/body/Idle.png",
           "rect": [
@@ -476,6 +479,43 @@
           "volume": 1.0
         }
       }
+    },
+    {
+      "id": 3755505084182116532,
+      "components": {
+        "Name": {
+          "name": "Nouvelle entité"
+        },
+        "Transform2D": {
+          "position": [
+            558.6375732421875,
+            489.42559814453125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": true,
+          "shape": "Box",
+          "halfSize": [
+            16.0,
+            16.0
+          ],
+          "style": {
+            "fill": "#A4FF83B1",
+            "outline": "#00000000",
+            "outlineThickness": 0.0
+          }
+        },
+        "UIButton": {
+          "clickedColor": "#FF37F5FD"
+        }
+      }
     }
   ],
   "editor": {
@@ -489,8 +529,8 @@
       "colectible"
     ],
     "categoryParent": {
-      "pnj": "histoir",
-      "colectible": "histoir"
+      "colectible": "histoir",
+      "pnj": "histoir"
     },
     "entityCategory": {
       "18092514487157541069": "Personnages",

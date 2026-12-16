@@ -7,7 +7,9 @@ struct UIText {
     std::string text;
     std::string defaultText;
     sf::Vector2f offset;
+    float HUDOffset = 0.f;
     bool isHUD = false;
+    bool drawAsHUD = false;
 };
 
 

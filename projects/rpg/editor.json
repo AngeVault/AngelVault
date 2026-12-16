@@ -4,6 +4,11 @@
             "component:Transform2D"
         ],
         "folders": [
+            {
+                "items": [
+                ],
+                "name": "dossier"
+            }
         ]
     }
 }

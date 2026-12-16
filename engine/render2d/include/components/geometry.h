@@ -28,4 +28,5 @@ struct Geometry {
     using GeoData = std::variant<BoxData, CircleData, PolygonData, SpriteData>;
     GeoData data;
 	int layer = 0;
-}; 
+    bool isHUD = false;
+};

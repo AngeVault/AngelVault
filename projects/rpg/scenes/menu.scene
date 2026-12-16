@@ -24,6 +24,7 @@
         },
         "Geometry": {
           "layer": -2,
+          "isHud": false,
           "shape": "Box",
           "halfSize": [
             960.0,
@@ -95,6 +96,7 @@
         },
         "Geometry": {
           "layer": 1,
+          "isHud": false,
           "shape": "Box",
           "halfSize": [
             155.25912475585938,
@@ -111,8 +113,7 @@
           "spawn": ""
         },
         "UIButton": {
-          "With": 70,
-          "Height": 40
+          "clickedColor": "#000000FF"
         }
       }
     },
@@ -152,8 +153,8 @@
         },
         "Transform2D": {
           "position": [
-            90.84857177734375,
-            38.14617919921875
+            -796.13134765625,
+            -533.528564453125
           ],
           "rotation": 0.0,
           "scale": [
@@ -164,7 +165,7 @@
         },
         "UIText": {
           "text": "L'ui marche pas",
-          "HUD": true,
+          "HUD": false,
           "offset": [
             0.0,
             0.0
