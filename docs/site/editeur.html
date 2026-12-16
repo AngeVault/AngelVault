@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éditeur — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Éditeur</h1>
+<p class="lead">L'éditeur Qt crée et modifie les maps, place et configure les objets, et lance le jeu sans le quitter. Il n'utilise que l'API publique du moteur : ce qu'il écrit est exactement ce que le jeu lit.</p>
+
+<h2>Panneaux</h2>
+<p>Tous les panneaux sont des docks : déplaçables, empilables en onglets, détachables dans une fenêtre, masquables automatiquement sur un bord. <b>Affichage &gt; Fenêtres</b> les réaffiche et peut verrouiller la disposition.</p>
+<table>
+  <tr><th>Panneau</th><th>Raccourci</th><th>Rôle</th></tr>
+  <tr><td>Hierarchy</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>1</kbd></td><td>Entités de la scène, rangées par catégories ; glisser-déposer pour réordonner</td></tr>
+  <tr><td>Inspector</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>2</kbd></td><td>Composants de l'entité sélectionnée, générés depuis leur réflexion ; ajout, retrait, behaviors</td></tr>
+  <tr><td>Project</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>3</kbd></td><td>Fichiers du projet ; glisser une image, un prefab ou un <code>.h</code> sur la scène ou une entité</td></tr>
+  <tr><td>Console</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>4</kbd></td><td>Sortie du moteur et du jeu, erreurs de compilation</td></tr>
+  <tr><td>Tile Palette</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>5</kbd></td><td>Tilesets de la map, outils de peinture, layers</td></tr>
+  <tr><td>Component Library</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>6</kbd></td><td>Tous les composants disponibles, à glisser sur une entité</td></tr>
+</table>
+<p>Disposition par défaut : Hierarchy et Tile Palette à gauche, Inspector à droite, Project, Console et Library en bas, la vue scène au centre.</p>
+
+<h2>Vue scène</h2>
+<table>
+  <tr><th>Action</th><th>Commande</th></tr>
+  <tr><td>Se déplacer</td><td>Clic droit ou clic molette glissé</td></tr>
+  <tr><td>Zoomer</td><td>Molette, centré sur la souris</td></tr>
+  <tr><td>Recadrer sur la map</td><td><kbd>F</kbd> ou <kbd>Ctrl</kbd>+<kbd>0</kbd></td></tr>
+  <tr><td>Grille</td><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td></tr>
+  <tr><td>Afficher les collisions</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd></td></tr>
+  <tr><td>Supprimer la sélection</td><td><kbd>Suppr</kbd></td></tr>
+</table>
+
+<h2>Outils</h2>
+<table>
+  <tr><th>Outil</th><th>Touche</th><th>Usage</th></tr>
+  <tr><td>Sélection</td><td><kbd>V</kbd></td><td>Sélectionner et déplacer des entités</td></tr>
+  <tr><td>Taille</td><td><kbd>R</kbd></td><td>Redimensionner la forme ou la collision. <kbd>Maj</kbd> : garder les proportions, <kbd>Ctrl</kbd> : arrondir à la demi-case</td></tr>
+  <tr><td>Pinceau</td><td><kbd>B</kbd></td><td>Peindre des tiles. <kbd>Maj</kbd>+clic : ligne droite, <kbd>Alt</kbd>+clic : pipette</td></tr>
+  <tr><td>Gomme</td><td><kbd>E</kbd></td><td>Effacer des cases</td></tr>
+  <tr><td>Remplir</td><td><kbd>G</kbd></td><td>Remplir une zone de cases identiques</td></tr>
+  <tr><td>Pipette</td><td><kbd>I</kbd></td><td>Prendre la tile d'une case</td></tr>
+  <tr><td>Taille du pinceau</td><td><kbd>[</kbd> <kbd>]</kbd>, <kbd>-</kbd> <kbd>+</kbd>, <kbd>Ctrl</kbd>+molette</td><td></td></tr>
+</table>
+
+<h2>Maps et tilesets</h2>
+<h3>Créer une map</h3>
+<p>Une nouvelle map est orthogonale (cases 32×32) ou isométrique (128×64), avec trois layers : <b>fond</b>, <b>principal</b> (trié avec les entités) et <b>supérieur</b>. Ses dimensions se changent à tout moment, le contenu est gardé depuis le coin haut-gauche.</p>
+<h3>Layers</h3>
+<p>Le layer actif est mis en avant dans la palette et dans la vue. Chaque layer a un mode (dessous, trié en Y, dessus), une hauteur, et peut être masqué dans l'éditeur seulement.</p>
+<h3>Importer un tileset</h3>
+<p>Depuis la palette, choisissez une feuille d'images, ou un dossier d'images séparées assemblées en une feuille (des images numérotées <code>0001.png</code>… deviennent une animation). La fenêtre de tileset découpe la feuille (taille, marge, espacement), règle l'ancre et l'échelle, marque le tileset comme solide ou trié en Y, désigne les pièces d'autotile et crée les tiles animées. Le résultat est enregistré en <code>.tileset</code>.</p>
+<h3>Autotile</h3>
+<p>Avec un tileset autotile, le pinceau peint un <em>terrain</em> : les transitions avec les cases voisines se posent seules. Toutes les tiles restent sélectionnables à la main.</p>
+
+<h2>Entités et objets</h2>
+<ul>
+  <li><b>Créer</b> : depuis la hiérarchie, ou en glissant une image (sprite) ou un prefab sur la vue.</li>
+  <li><b>Configurer</b> : l'inspecteur affiche les champs de chaque composant ; un coffre, un PNJ, une porte ou un ennemi se règlent ici, sans code.</li>
+  <li><b>Prefab</b> : clic droit sur une entité dans la hiérarchie &gt; Créer un prefab, ou glisser l'entité dans le panneau Project.</li>
+  <li><b>Copier / coller</b> : <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd>, les copies reçoivent de nouveaux ids.</li>
+  <li><b>Composants manquants</b> : grisés tant que le code du projet n'est pas compilé, mais jamais perdus.</li>
+</ul>
+
+<h2>Mode test</h2>
+<table>
+  <tr><th>Action</th><th>Raccourci</th><th>Effet</th></tr>
+  <tr><td>Jouer</td><td><kbd>F5</kbd></td><td>Lance la scène dans l'éditeur, à partir d'une copie : la scène éditée n'est pas touchée</td></tr>
+  <tr><td>Pause</td><td><kbd>F6</kbd></td><td>Fige le jeu</td></tr>
+  <tr><td>Arrêter</td><td><kbd>Maj</kbd>+<kbd>F5</kbd></td><td>Retour à l'éditeur, scène intacte</td></tr>
+  <tr><td>Fenêtre séparée</td><td><kbd>Ctrl</kbd>+<kbd>F5</kbd></td><td>Enregistre puis lance <code>AngeVaultPlayer</code> sur la scène ouverte</td></tr>
+  <tr><td>Compiler</td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Compile le code du projet et le recharge à chaud</td></tr>
+  <tr><td>Systèmes</td><td>Exécuter &gt; Systèmes</td><td>Active / désactive des systèmes, enregistré dans le <code>.angproj</code></td></tr>
+</table>
+
+<h2>Réglages du projet</h2>
+<ul>
+  <li><b>Édition &gt; Input Manager</b> : actions et liens (<code>assets/input.cfg</code>).</li>
+  <li><b>Édition &gt; Paramètres du jeu</b> : fenêtre, vsync, antialiasing, shader de post-process avec un curseur par <code>@param</code>, police (<code>assets/settings.cfg</code>).</li>
+  <li><b>Édition &gt; Préférences</b> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) et thèmes de l'éditeur (sombre, néon rose, ou un fichier <code>.qss</code>).</li>
+</ul>
+
+<h2>Raccourcis</h2>
+<table>
+  <tr><th>Raccourci</th><th>Action</th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Ouvrir un projet ou une scène</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nouvelle scène</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd></td><td>Enregistrer / Enregistrer sous</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Annuler</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> ou <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>Z</kbd></td><td>Rétablir</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>X</kbd> / <kbd>C</kbd> / <kbd>V</kbd></td><td>Couper / copier / coller</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>N</kbd></td><td>Nouveau dossier (panneau Project)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>1</kbd>…<kbd>6</kbd></td><td>Afficher / masquer un panneau</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd></td><td>Recharger le thème</td></tr>
+  <tr><td><kbd>F11</kbd></td><td>Plein écran</td></tr>
+  <tr><td><kbd>Alt</kbd>+<kbd>F4</kbd></td><td>Quitter</td></tr>
+</table>
+
+<h2>Principes d'ergonomie</h2>
+<ul>
+  <li>Pas de texte explicatif dans l'interface : icônes, couleurs, aperçus, surbrillance au survol, glisser-déposer, retour visuel immédiat.</li>
+  <li>Seuls les tooltips portent du texte, un ou deux mots.</li>
+  <li>Si une action n'est pas compréhensible sans texte, c'est l'ergonomie qui change, pas le texte qui s'ajoute.</li>
+</ul>
+
+<footer>AngeVault · Éditeur</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

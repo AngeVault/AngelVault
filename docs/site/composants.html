@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Référence des composants — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Référence des composants</h1>
+<p class="lead">Tous les composants du moteur, avec leur clé dans les fichiers <code>.scene</code>, leurs champs et leurs valeurs par défaut. Les champs marqués <span class="tag">état</span> sont gérés par les systèmes et jamais sauvegardés.</p>
+
+<div class="note"><p>Unités : positions et tailles en pixels du monde, angles en degrés, durées en secondes. Les couleurs s'écrivent <code>"#RRGGBBAA"</code> dans les fichiers.</p></div>
+
+<h2>Base</h2>
+
+<h3>Name</h3>
+<p>Nom affiché dans la hiérarchie. Clé <code>Name</code>, type C++ <code>NameComponent</code>.</p>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th></tr>
+<tr><td><code>name</code></td><td>string</td><td><code>""</code></td></tr></table>
+
+<h3>Transform2D</h3>
+<p>Position, rotation, échelle. Sauvegardé avec <code>position</code>, <code>rotation</code>, <code>scale</code>, <code>depth</code>.</p>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th></tr>
+<tr><td>position</td><td>Vector2f</td><td><code>(0, 0)</code></td></tr>
+<tr><td>rotation</td><td>sf::Angle</td><td><code>0°</code></td></tr>
+<tr><td>scale</td><td>Vector2f</td><td><code>(1, 1)</code></td></tr>
+<tr><td><code>depth</code></td><td>float</td><td><code>0</code></td></tr></table>
+
+<h3>Script</h3>
+<p>Liste de behaviors (voir <a href="ecs.html#behaviors">Behaviors</a>). Sauvegardé ainsi :</p>
+<pre><code class="lang-json">"Script": { "behaviors": [ { "name": "PlayerBehavior", "properties": { "speed": 250 } } ] }</code></pre>
+
+<h3>DontDestroy</h3>
+<p>L'entité survit aux changements de scène. Une seule par clé. La clé <code>"Player"</code> désigne le joueur pour les transitions, la transparence et les dialogues.</p>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th></tr>
+<tr><td><code>key</code></td><td>string</td><td><code>""</code> (ex. <code>"Player"</code>, <code>"Camera"</code>)</td></tr></table>
+
+<h3>PersistentId</h3>
+<p>Identifiant 64 bits stable, écrit comme <code>"id"</code> de chaque entité dans les fichiers. Donné automatiquement ; sert aux liens entre entités et à se souvenir des objets ramassés ou ouverts.</p>
+
+<h2>Rendu</h2>
+
+<h3>Geometry</h3>
+<p>Ce qui est dessiné. <code>shape</code> choisit la variante.</p>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>shape</code></td><td><code>Box | Circle | Polygon | Sprite</code></td><td>—</td><td>Variante</td></tr>
+<tr><td><code>layer</code></td><td>int</td><td><code>0</code></td><td>Calque de tri, plus grand = devant</td></tr>
+<tr><td><code>isHud</code></td><td>bool</td><td><code>false</code></td><td>Dessiné en coordonnées d'écran</td></tr>
+<tr><td><code>halfSize</code> / <code>radius</code> / <code>points</code></td><td>—</td><td>—</td><td>Forme, selon la variante</td></tr>
+<tr><td><code>style</code></td><td>objet</td><td>blanc, sans contour</td><td><code>fillColor</code>, <code>outlineColor</code>, <code>outlineThickness</code>, <code>textureId</code></td></tr>
+<tr><td><code>texture</code></td><td>string</td><td>—</td><td>Sprite : chemin de l'image</td></tr>
+<tr><td><code>rect</code></td><td>[x, y, w, h]</td><td>image entière</td><td>Sprite : morceau de l'image</td></tr>
+<tr><td><code>tint</code></td><td>couleur</td><td>blanc</td><td>Sprite : teinte multipliée</td></tr></table>
+
+<h3>SpriteAnimator</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>folder</code></td><td>string</td><td><code>""</code></td><td>Dossier des planches, relatif au projet</td></tr>
+<tr><td><code>clip</code></td><td>string</td><td><code>"Idle"</code></td><td>Planche jouée : <code>&lt;folder&gt;/&lt;clip&gt;.png</code></td></tr>
+<tr><td><code>frameSize</code></td><td>Vector2f</td><td><code>(128, 128)</code></td><td>Taille d'une case</td></tr>
+<tr><td><code>frames</code></td><td>int</td><td><code>1</code></td><td>Colonnes de la planche</td></tr>
+<tr><td><code>directions</code></td><td>int</td><td><code>1</code></td><td>Lignes de la planche</td></tr>
+<tr><td><code>startAngle</code></td><td>float</td><td><code>0</code></td><td>Angle de la ligne 0 (0 = droite), puis sens horaire</td></tr>
+<tr><td><code>fps</code></td><td>float</td><td><code>12</code></td><td>Images par seconde</td></tr>
+<tr><td><code>loop</code></td><td>bool</td><td><code>true</code></td><td>Boucle</td></tr>
+<tr><td><code>facing</code></td><td>Vector2f</td><td><code>(0, 1)</code></td><td>Direction regardée, choisit la ligne</td></tr></table>
+
+<h3>Camera2d</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>zoom</code></td><td>float</td><td><code>1</code></td><td>2 = deux fois plus près</td></tr>
+<tr><td><code>minZoom</code> / <code>maxZoom</code></td><td>float</td><td><code>0.25</code> / <code>4</code></td><td>Bornes de <code>setZoom</code></td></tr>
+<tr><td><code>rotation</code></td><td>float</td><td><code>0</code></td><td>Degrés</td></tr>
+<tr><td><code>priority</code></td><td>int</td><td><code>0</code></td><td>La plus grande parmi les actives est affichée</td></tr>
+<tr><td><code>active</code></td><td>bool</td><td><code>true</code></td><td>false = jamais affichée</td></tr>
+<tr><td><code>blendTime</code></td><td>float</td><td><code>0</code></td><td>Fondu quand elle devient la caméra affichée</td></tr></table>
+
+<h3>CameraFollow</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>target</code></td><td>Entity</td><td>aucune</td><td>Entité suivie (sauvegardée par <code>PersistentId</code>)</td></tr>
+<tr><td><code>offset</code></td><td>Vector2f</td><td><code>(0, 0)</code></td><td>Décalage par rapport à la cible</td></tr>
+<tr><td><code>smoothTime</code></td><td>float</td><td><code>0.15</code></td><td>Temps de rattrapage, 0 = collée</td></tr>
+<tr><td><code>maxSpeed</code></td><td>float</td><td><code>0</code></td><td>0 = illimitée</td></tr>
+<tr><td><code>deadZone</code></td><td>Vector2f</td><td><code>(0, 0)</code></td><td>Demi-taille de la zone où la cible bouge sans la caméra</td></tr>
+<tr><td><code>lookAhead</code></td><td>float</td><td><code>0</code></td><td>Avance dans le sens de la vitesse</td></tr>
+<tr><td><code>lookAheadTime</code></td><td>float</td><td><code>0.3</code></td><td>Lissage de l'avance</td></tr>
+<tr><td><code>snapOnStart</code></td><td>bool</td><td><code>true</code></td><td>Se place sur la cible à la première frame</td></tr></table>
+
+<h3>CameraBounds</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>min</code> / <code>max</code></td><td>Vector2f</td><td><code>(0, 0)</code></td><td>Zone du monde ; <code>max ≤ min</code> = pas de limite</td></tr>
+<tr><td><code>limitZoom</code></td><td>bool</td><td><code>true</code></td><td>Interdit un dézoom qui montrerait l'extérieur</td></tr></table>
+
+<h3>CameraControl</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>actionX</code> / <code>actionY</code></td><td>string</td><td><code>"CameraX"</code> / <code>"CameraY"</code></td><td>Actions de pan</td></tr>
+<tr><td><code>actionZoom</code> / <code>actionZoomWheel</code></td><td>string</td><td><code>"Zoom"</code> / <code>"ZoomWheel"</code></td><td>Zoom maintenu / par crans</td></tr>
+<tr><td><code>panEnabled</code> / <code>zoomEnabled</code></td><td>bool</td><td><code>true</code></td><td>Pas de pan si la caméra suit une cible</td></tr>
+<tr><td><code>panSpeed</code></td><td>float</td><td><code>800</code></td><td>Pixels d'écran par seconde</td></tr>
+<tr><td><code>zoomSpeed</code></td><td>float</td><td><code>1.5</code></td><td>Vitesse du zoom maintenu</td></tr>
+<tr><td><code>wheelStep</code></td><td>float</td><td><code>0.15</code></td><td>+15 % par cran</td></tr>
+<tr><td><code>zoomSharpness</code></td><td>float</td><td><code>12</code></td><td>Lissage, 0 = immédiat</td></tr></table>
+
+<h3>CameraShake</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>trauma</code></td><td>float</td><td><code>0</code></td><td>0..1, augmenté par <code>add()</code> ou <code>Camera::shake</code></td></tr>
+<tr><td><code>decay</code></td><td>float</td><td><code>1.5</code></td><td>Trauma perdu par seconde</td></tr>
+<tr><td><code>maxOffset</code></td><td>Vector2f</td><td><code>(24, 24)</code></td><td>Décalage maximal</td></tr>
+<tr><td><code>maxRotation</code></td><td>float</td><td><code>3</code></td><td>Degrés</td></tr>
+<tr><td><code>frequency</code></td><td>float</td><td><code>18</code></td><td>Hz</td></tr>
+<tr><td><code>exponent</code></td><td>float</td><td><code>2</code></td><td>Intensité = trauma<sup>exponent</sup></td></tr></table>
+
+<h3>DayNightCycle</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>hour</code></td><td>float</td><td><code>8</code></td><td>Heure de départ, 0..24</td></tr>
+<tr><td><code>minutesPerGameHour</code></td><td>float</td><td><code>10</code></td><td>Minutes réelles par heure de jeu</td></tr>
+<tr><td><code>paused</code></td><td>bool</td><td><code>false</code></td><td>Fige l'heure</td></tr>
+<tr><td><code>dawnHour</code> / <code>dayHour</code> / <code>duskHour</code> / <code>nightHour</code></td><td>float</td><td><code>5</code> / <code>8</code> / <code>18</code> / <code>21</code></td><td>Début de chaque période</td></tr>
+<tr><td><code>transitionHours</code></td><td>float</td><td><code>1</code></td><td>Durée du passage d'une couleur à l'autre</td></tr>
+<tr><td><code>dawnColor</code> … <code>nightColor</code></td><td>couleur</td><td>orangé, blanc, orangé, bleu nuit</td><td>Teinte de chaque période</td></tr>
+<tr><td><code>vignette</code></td><td>float</td><td><code>0.5</code></td><td>Bords assombris la nuit</td></tr></table>
+<p>Méthodes : <code>isNight()</code>, <code>darkness()</code> (0 = plein jour, 1 = nuit), <code>ambient()</code>.</p>
+
+<h2>Cartes</h2>
+
+<h3>Tilemap</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>file</code></td><td>string</td><td><code>""</code></td><td>Fichier <code>.map</code>, relatif au projet</td></tr>
+<tr><td><code>visible</code></td><td>bool</td><td><code>true</code></td><td>Dessinée ou non</td></tr>
+<tr><td>data</td><td>TileMapData</td><td>—</td><td><span class="tag">état</span> chargée par <code>loadTilemaps</code></td></tr></table>
+
+<h2>Physique</h2>
+
+<h3>RigidBody2D</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>mass</code></td><td>float</td><td><code>1</code></td><td></td></tr>
+<tr><td><code>linearDrag</code></td><td>float</td><td><code>0.05</code></td><td>Résistance proportionnelle à la vitesse</td></tr>
+<tr><td><code>friction</code></td><td>float</td><td><code>0.4</code></td><td></td></tr>
+<tr><td><code>isStatic</code></td><td>bool</td><td><code>false</code></td><td>Ne bouge jamais, masse infinie</td></tr>
+<tr><td><code>useGravity</code></td><td>bool</td><td><code>true</code></td><td>Mettez false pour une vue de dessus</td></tr>
+<tr><td><code>inertia</code></td><td>float</td><td><code>0</code></td><td></td></tr>
+<tr><td><code>fixedRotation</code></td><td>bool</td><td><code>false</code></td><td>Ignore les couples</td></tr>
+<tr><td>velocity, forceAccumulator, angularVelocity, torque, isGrounded</td><td>—</td><td>—</td><td><span class="tag">état</span></td></tr></table>
+<p>Méthodes : <code>applyForce</code>, <code>applyImpulse</code>, <code>applyTorque</code>.</p>
+
+<h3>Collider2D</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>shape</code></td><td><code>Box | Circle | Ellipse | Capsule | Polygon</code></td><td><code>Box</code></td><td>Variante</td></tr>
+<tr><td><code>halfSize</code></td><td>Vector2f</td><td><code>(16, 16)</code></td><td>Box</td></tr>
+<tr><td><code>radius</code></td><td>float</td><td><code>16</code> (Circle), <code>8</code> (Capsule)</td><td>Circle, Capsule</td></tr>
+<tr><td><code>radii</code></td><td>Vector2f</td><td><code>(16, 8)</code></td><td>Ellipse</td></tr>
+<tr><td><code>height</code></td><td>float</td><td><code>24</code></td><td>Capsule, demi-cercles compris</td></tr>
+<tr><td><code>points</code></td><td>[[x, y]…]</td><td>—</td><td>Polygon, relatifs au centre</td></tr>
+<tr><td><code>offset</code></td><td>Vector2f</td><td><code>(0, 0)</code></td><td>Décalage, tourne avec l'entité</td></tr>
+<tr><td><code>isTrigger</code></td><td>bool</td><td><code>false</code></td><td>Détecte sans bloquer</td></tr>
+<tr><td><code>restitution</code></td><td>float</td><td><code>0.2</code></td><td>Rebond 0..1</td></tr>
+<tr><td><code>friction</code></td><td>float</td><td><code>0.4</code></td><td>0..1</td></tr></table>
+
+<h2>Gameplay</h2>
+
+<h3>Interactor</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>action</code></td><td>string</td><td><code>"interagir"</code></td><td>Action d'entrée qui déclenche l'interaction</td></tr></table>
+
+<h3>Interactable</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>enabled</code></td><td>bool</td><td><code>true</code></td><td>false = verrouillé</td></tr></table>
+<p>Sur un <code>Pickup</code> ou un <code>MapTransition</code>, il remplace le simple contact par l'action.</p>
+
+<h3>Inventory</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>capacity</code></td><td>int</td><td><code>20</code></td><td>Nombre de cases, 0 = illimité</td></tr>
+<tr><td><code>maxStack</code></td><td>int</td><td><code>99</code></td><td>Taille d'une pile, 0 = illimité</td></tr>
+<tr><td><code>stacks</code></td><td>[{ item, count }]</td><td>vide</td><td>Contenu</td></tr></table>
+<p>Méthodes : <code>add</code>, <code>remove</code>, <code>count</code>, <code>has</code>, <code>space</code>.</p>
+
+<h3>Pickup</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th></tr>
+<tr><td><code>item</code></td><td>string</td><td><code>""</code></td></tr>
+<tr><td><code>count</code></td><td>int</td><td><code>1</code></td></tr></table>
+
+<h3>Chest</h3>
+<p>Son contenu est l'<code>Inventory</code> de la même entité.</p>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>key</code></td><td>string</td><td><code>""</code></td><td>Objet requis et consommé ; vide = pas verrouillé</td></tr>
+<tr><td><code>opened</code></td><td>bool</td><td><code>false</code></td><td></td></tr>
+<tr><td><code>openTexture</code></td><td>string</td><td><code>""</code></td><td>Image une fois ouvert ; vide = la même</td></tr>
+<tr><td><code>openOffset</code></td><td>Vector2f</td><td><code>(0, 0)</code></td><td>Décalage du rectangle du sprite une fois ouvert (planche)</td></tr>
+<tr><td><code>openTime</code></td><td>float</td><td><code>0.45</code></td><td>Durée de l'animation, 0 = instantané</td></tr></table>
+
+<h3>QuestGiver</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th></tr>
+<tr><td><code>quest</code></td><td>string</td><td><code>""</code></td></tr></table>
+
+<h3>QuestObjective</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>quest</code></td><td>string</td><td><code>""</code></td><td>Quête accomplie</td></tr>
+<tr><td><code>reward</code></td><td>string</td><td><code>""</code></td><td>Objet donné</td></tr>
+<tr><td><code>rewardCount</code></td><td>int</td><td><code>1</code></td><td></td></tr></table>
+
+<h2>Scène</h2>
+
+<h3>MapTransition</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>scene</code></td><td>string</td><td><code>""</code></td><td>Fichier <code>.scene</code> cible, relatif au projet</td></tr>
+<tr><td><code>spawn</code></td><td>string</td><td><code>""</code></td><td>Nom du <code>SpawnPoint</code> d'arrivée</td></tr></table>
+
+<h3>SpawnPoint</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th></tr>
+<tr><td><code>name</code></td><td>string</td><td><code>""</code></td></tr></table>
+
+<h2>Audio</h2>
+
+<h3>AudioSource</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>sound</code></td><td>string</td><td><code>""</code></td><td>Id de <code>assets/sounds.json</code></td></tr>
+<tr><td><code>playOnStart</code></td><td>bool</td><td><code>true</code></td><td></td></tr>
+<tr><td><code>spatial</code></td><td>bool</td><td><code>true</code></td><td>Suit le Transform2D, sinon son plat</td></tr>
+<tr><td><code>volume</code></td><td>float</td><td><code>1</code></td><td>Multiplie celui de la banque</td></tr></table>
+
+<h3>AudioListener</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>height</code></td><td>float</td><td><code>0</code></td><td>Hauteur au-dessus du sol : un son qui passe tout près ne saute plus d'une oreille à l'autre</td></tr></table>
+
+<h3>AudioZone</h3>
+<table><tr><th>Champ</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>bus</code></td><td>string</td><td><code>"sfx"</code></td><td>Bus affecté (la musique reste intacte)</td></tr>
+<tr><td><code>global</code></td><td>bool</td><td><code>false</code></td><td>Toute la scène, sinon le rectangle</td></tr>
+<tr><td><code>halfSize</code></td><td>Vector2f</td><td><code>(256, 256)</code></td><td>Demi-taille du rectangle</td></tr>
+<tr><td><code>reverb</code></td><td>float</td><td><code>0.5</code></td><td>Part de réverb 0..1</td></tr>
+<tr><td><code>roomSize</code></td><td>float</td><td><code>0.8</code></td><td>Longueur de la queue 0..1</td></tr>
+<tr><td><code>damping</code></td><td>float</td><td><code>0.5</code></td><td>Aigus absorbés 0..1</td></tr>
+<tr><td><code>lowPass</code></td><td>float</td><td><code>0</code></td><td>Hz, 0 = pas d'étouffement</td></tr>
+<tr><td><code>fade</code></td><td>float</td><td><code>1</code></td><td>Secondes pour entrer ou sortir</td></tr></table>
+
+<h2>Interface</h2>
+
+<h3>UIText</h3>
+<table><tr><th>Clé</th><th>Type</th><th>Description</th></tr>
+<tr><td><code>text</code></td><td>string</td><td>Texte affiché</td></tr>
+<tr><td><code>offset</code></td><td>Vector2f</td><td>Décalage par rapport à l'entité</td></tr>
+<tr><td><code>HUD</code></td><td>bool</td><td>Coordonnées d'écran</td></tr></table>
+
+<h3>UIButton</h3>
+<table><tr><th>Clé</th><th>Type</th><th>Description</th></tr>
+<tr><td><code>clickedColor</code></td><td>couleur</td><td>Teinte pendant le clic</td></tr></table>
+
+<h3>Dialog</h3>
+<table><tr><th>Clé</th><th>Type</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>json</code></td><td>string</td><td>—</td><td>Fichier <code>.dialog</code></td></tr>
+<tr><td><code>speed</code></td><td>float</td><td><code>0.04</code></td><td>Secondes par lettre</td></tr></table>
+
+<h2>IA</h2>
+<table><tr><th>Clé</th><th>Champs</th></tr>
+<tr><td><code>Steering</code></td><td><code>direction</code> (Vector2f normalisé), <code>rapidite</code> (0..1)</td></tr>
+<tr><td><code>SteeringSeek</code></td><td><code>isActif</code>, <code>positionCible</code></td></tr>
+<tr><td><code>SteeringFlee</code></td><td><code>isActif</code></td></tr></table>
+
+<h2>Particules</h2>
+<h3>ParticleEmitter</h3>
+<p>Non sauvegardé dans les scènes pour l'instant : se crée depuis le code (<code>ParticleManager</code>).</p>
+<table><tr><th>Champ</th><th>Défaut</th><th>Description</th></tr>
+<tr><td><code>emissionRate</code></td><td><code>0</code></td><td>Particules par seconde</td></tr>
+<tr><td><code>burstCount</code></td><td><code>0</code></td><td>Émission immédiate au démarrage</td></tr>
+<tr><td><code>duration</code></td><td><code>-1</code></td><td>&lt; 0 = sans fin</td></tr>
+<tr><td><code>emitting</code> / <code>destroyWhenFinished</code></td><td><code>true</code> / <code>false</code></td><td></td></tr>
+<tr><td><code>maxParticlesPerUpdate</code></td><td><code>256</code></td><td>Borne les pics après un ralentissement</td></tr>
+<tr><td><code>spawnShape</code></td><td><code>Point</code></td><td><code>Point</code>, <code>Rectangle</code> (<code>spawnArea</code>), <code>Circle</code> (<code>spawnRadius</code>)</td></tr>
+<tr><td><code>angleMinDegrees</code> / <code>angleMaxDegrees</code></td><td><code>0</code> / <code>360</code></td><td>Direction de départ</td></tr>
+<tr><td><code>speedMin</code> / <code>speedMax</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>acceleration</code></td><td><code>(0, 0)</code></td><td>Gravité, vent…</td></tr>
+<tr><td><code>lifetimeMin</code> / <code>lifetimeMax</code></td><td><code>0.5</code> / <code>1.5</code></td><td></td></tr>
+<tr><td><code>angularVelocityMin</code> / <code>Max</code></td><td><code>0</code></td><td>Degrés par seconde</td></tr>
+<tr><td><code>randomSeed</code></td><td><code>0</code></td><td>0 = graine déterministe basée sur l'entité</td></tr></table>
+
+<footer>AngeVault · Référence des composants</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

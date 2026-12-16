@@ -1,0 +1,9 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "name": "éditeur", "type": "cppdbg", "request": "launch", "program": "${workspaceFolder}/out/build/dev/bin/AngeVaultEditor", "cwd": "${workspaceFolder}/out/build/dev/bin", "MIMode": "gdb", "preLaunchTask": "build editor", "setupCommands": [{ "text": "-enable-pretty-printing", "ignoreFailures": true }] },
+        { "name": "rpg", "type": "cppdbg", "request": "launch", "program": "${workspaceFolder}/out/build/dev/bin/AngeVaultPlayer", "args": ["${workspaceFolder}/projects/rpg/rpg.angproj"], "cwd": "${workspaceFolder}/out/build/dev/bin", "MIMode": "gdb", "preLaunchTask": "build rpg", "setupCommands": [{ "text": "-enable-pretty-printing", "ignoreFailures": true }] },
+        { "name": "sandbox", "type": "cppdbg", "request": "launch", "program": "${workspaceFolder}/out/build/dev/bin/Sandbox", "cwd": "${workspaceFolder}/out/build/dev/bin", "MIMode": "gdb", "preLaunchTask": "build sandbox", "setupCommands": [{ "text": "-enable-pretty-printing", "ignoreFailures": true }] },
+        { "name": "cible cmake", "type": "cppdbg", "request": "launch", "program": "${command:cmake.launchTargetPath}", "cwd": "${command:cmake.launchTargetDirectory}", "MIMode": "gdb", "setupCommands": [{ "text": "-enable-pretty-printing", "ignoreFailures": true }] }
+    ]
+}

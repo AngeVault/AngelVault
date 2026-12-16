@@ -1,0 +1,11 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o",
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

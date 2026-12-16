@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECS et code de jeu — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>ECS et code de jeu</h1>
+<p class="lead">Tout le moteur repose sur un Entity-Component-System : les entités sont des identifiants, les composants des données, les systèmes de la logique. Les behaviors ajoutent des scripts par entité, à la manière des MonoBehaviour d'Unity.</p>
+
+<h2>Entités</h2>
+<p>Une <code>Entity</code> est un couple <code>{ index, generation }</code>. L'index est une place dans le registre, recyclée après destruction ; la génération augmente à chaque recyclage, ce qui invalide les anciennes références.</p>
+<pre><code class="lang-cpp">struct Entity {
+    uint32_t index = 0;
+    uint32_t generation = 0;
+};
+inline constexpr Entity NULL_ENTITY = { UINT32_MAX, 0 };</code></pre>
+<div class="note"><p>Une <code>Entity</code> change d'une session à l'autre. Pour la sauvegarde, chaque entité reçoit un <code>PersistentId</code> (64 bits aléatoires) : c'est lui qui est écrit dans les fichiers et qui relie les entités entre elles (par exemple <code>CameraFollow::target</code>).</p></div>
+
+<h2>Registry</h2>
+<p>Le <code>Registry</code> possède les entités et un pool par type de composant (sparse set : accès en O(1), itération contiguë).</p>
+<table>
+  <tr><th>Méthode</th><th>Effet</th></tr>
+  <tr><td><code>createEntity()</code></td><td>Nouvelle entité (recycle une place libre)</td></tr>
+  <tr><td><code>destroyEntity(e)</code></td><td>Marque l'entité ; la destruction a lieu à <code>flushPendingDestroys()</code>, en fin de frame</td></tr>
+  <tr><td><code>isValid(e)</code></td><td>Vrai si l'entité vit encore avec cette génération</td></tr>
+  <tr><td><code>addComponent&lt;T&gt;(e, args...)</code></td><td>Construit et retourne le composant</td></tr>
+  <tr><td><code>getComponent&lt;T&gt;(e)</code></td><td>Référence au composant (assert s'il manque)</td></tr>
+  <tr><td><code>hasComponent&lt;T&gt;(e)</code></td><td>Présence du composant (faux si l'entité est morte)</td></tr>
+  <tr><td><code>removeComponent&lt;T&gt;(e)</code></td><td>Retire le composant</td></tr>
+  <tr><td><code>view&lt;A, B...&gt;(fn)</code></td><td>Appelle <code>fn(e, a, b...)</code> pour chaque entité qui a tous ces composants, en partant du plus petit pool</td></tr>
+  <tr><td><code>forEachEntity(fn)</code></td><td>Toutes les entités vivantes, par index croissant</td></tr>
+  <tr><td><code>onConstruct&lt;T&gt;(cb)</code> / <code>onDestroy&lt;T&gt;(cb)</code></td><td>Rappel à l'ajout ou au retrait d'un composant T</td></tr>
+</table>
+<pre><code class="lang-cpp">Entity e = registry.createEntity();
+registry.addComponent&lt;Transform2D&gt;(e).setPosition({ 100.f, 50.f });
+registry.addComponent&lt;RigidBody2D&gt;(e).useGravity = false;
+
+registry.view&lt;Transform2D, RigidBody2D&gt;([&amp;](Entity e, Transform2D&amp; t, RigidBody2D&amp; rb) {
+    t.move(rb.velocity * dt);
+});</code></pre>
+<div class="warn"><p>Ne créez pas d'entité avec un composant itéré <em>pendant</em> la <code>view</code> de ce composant : le pool peut se réallouer. Collectez d'abord, créez ensuite (c'est ce que font <code>ParticleSystem</code> et <code>InteractionSystem</code>).</p></div>
+
+<h2>Systèmes</h2>
+<p>Un système hérite de <code>ISystem</code> et reçoit le registre à chaque frame.</p>
+<pre><code class="lang-cpp">struct ISystem {
+    virtual void onStart(Registry&amp; registry) {}
+    virtual void onUpdate(Registry&amp; registry, float dt) = 0;
+    virtual void onStop(Registry&amp; registry) {}
+    int priority = 0;      // ordre d'exécution, croissant
+    bool enabled = true;   // désactivé : onUpdate n'est plus appelé
+    std::string name;      // nom de la classe, rempli par le SystemManager
+};</code></pre>
+<p>Le <code>SystemManager</code> les garde triés par priorité et permet de les retrouver ou de les (dés)activer par nom : <code>find</code>, <code>setEnabled</code>, <code>isEnabled</code>, <code>list</code>. Repères de priorité : physique 0, collisions et gameplay 1, scripts 2, caméra 4–7, rendu 8–10, debug et UI 11–14. Voir <a href="architecture.html#ordre-des-systemes">l'ordre complet</a>.</p>
+
+<h3>Communication entre systèmes</h3>
+<p>Les systèmes du gameplay s'abonnent les uns aux autres par callbacks plutôt que de se connaître en dur :</p>
+<pre><code class="lang-cpp">auto&amp; collision = systems.addSystem&lt;CollisionSystem&gt;();
+auto&amp; interaction = systems.addSystem&lt;InteractionSystem&gt;(collision);
+interaction.addListener([](Registry&amp; r, Entity who, Entity target) {
+    // l'entité who vient d'interagir avec target
+});</code></pre>
+<p><code>CollisionSystem</code> expose aussi <code>onCollision</code> (un <code>CollisionInfo</code> par paire et par frame) et la liste des contacts de la dernière frame.</p>
+
+<h2>Behaviors</h2>
+<p>Un behavior est un script attaché à une entité, via le composant <code>Script</code>. Une entité peut en avoir plusieurs, exécutés dans l'ordre par le <code>ScriptSystem</code>.</p>
+<pre><code class="lang-cpp">struct IBehavior {
+    virtual void onStart(Entity self, Registry&amp; registry) {}
+    virtual void onUpdate(Entity self, Registry&amp; registry, float dt) = 0;
+    virtual void onDestroy(Entity self, Registry&amp; registry) {}
+    // un Interactor a activé cette entité (InteractionSystem)
+    virtual void onInteract(Entity self, Registry&amp; registry, Entity interactor) {}
+};</code></pre>
+
+<h3>Propriétés éditables</h3>
+<p><code>PROPERTY(type, nom, défaut)</code> déclare un champ et l'expose : il s'affiche dans l'inspecteur et s'enregistre dans la scène. Types acceptés : <code>float</code>, <code>int</code>, <code>bool</code>, <code>sf::Vector2f</code>, <code>std::string</code>.</p>
+<pre><code class="lang-cpp">// exemple : behaviors/pulse_behavior.h
+#pragma once
+#include "ecs/behavior.h"
+#include "ecs/behavior_factory.h"
+#include "ecs/registry.h"
+#include "components/transform2d.h"
+#include &lt;cmath&gt;
+
+class PulseBehavior : public IBehavior {
+public:
+    PROPERTY(float, speed, 2.f)
+    PROPERTY(float, amount, 0.2f)
+
+    void onUpdate(Entity self, Registry&amp; registry, float dt) override {
+        time += dt;
+        const float s = 1.f + std::sin(time * speed) * amount;
+        registry.getComponent&lt;Transform2D&gt;(self).setScale({ s, s });
+    }
+
+private:
+    float time = 0.f;   // pas de PROPERTY : ni affiché ni sauvegardé
+};
+REGISTER_BEHAVIOR(PulseBehavior)</code></pre>
+<p><code>REGISTER_BEHAVIOR</code> inscrit la classe dans la <code>BehaviorFactory</code> sous son nom. La scène enregistre ce nom et les propriétés ; au chargement, la fabrique recrée l'objet. Un behavior dont le code a disparu est conservé tel quel dans le fichier.</p>
+
+<h3>Depuis le code</h3>
+<pre><code class="lang-cpp">auto&amp; script = registry.addComponent&lt;Script&gt;(player);
+script.add&lt;PlayerBehavior&gt;();
+script.add&lt;PulseBehavior&gt;().speed = 4.f;
+
+if (auto* p = registry.getComponent&lt;Script&gt;(player).get&lt;PlayerBehavior&gt;()) p-&gt;speed = 300.f;</code></pre>
+
+<h2>Réflexion</h2>
+<p>Un composant devient éditable et sauvegardable en décrivant ses champs. <code>PropertyInfo</code> associe un nom, un type et un pointeur vers le champ.</p>
+<pre><code class="lang-cpp">template&lt;&gt;
+inline ReflectedComponent reflectComponent&lt;Chest&gt;(Chest&amp; c) {
+    return { "Chest", {
+        { "key", PropertyInfo::Type::String, &amp;c.key },
+        { "opened", PropertyInfo::Type::Bool, &amp;c.opened },
+        { "openTime", PropertyInfo::Type::Float, &amp;c.openTime },
+    } };
+}</code></pre>
+<p>Le moteur utilise cette description à trois endroits : l'inspecteur de l'éditeur, la sérialisation (<code>SerializerRegistry::addReflected&lt;T&gt;</code>) et les prefabs. Ajouter un champ réfléchi suffit à le rendre éditable et sauvegardé.</p>
+<div class="note"><p>Les champs qui ne rentrent pas dans les cinq types (couleurs, <code>Entity</code>, variantes, listes) ont un serializer écrit à la main dans <code>engine/scene/src/component_serializers.cpp</code>.</p></div>
+
+<h2>Code de jeu</h2>
+<p>Le code propre à un jeu ne va jamais dans <code>engine/</code>. Il est déclaré dans le projet et s'enregistre tout seul au chargement du module <code>game.so</code>, grâce à trois macros.</p>
+
+<h3>REGISTER_COMPONENT</h3>
+<pre><code class="lang-cpp">// projects/rpg/components/life.h
+#pragma once
+#include "ecs/game_components.h"
+
+struct Life {
+    float actualLife = 100.f;
+    float maxLife = 100.f;
+    float regenlLife = 0.f;
+};
+REGISTER_COMPONENT(Life, FIELD(actualLife), FIELD(maxLife), FIELD(regenlLife))</code></pre>
+<p>Une ligne, et le composant est proposé dans l'inspecteur, enregistré dans les scènes et les prefabs, et on peut glisser son fichier <code>.h</code> sur une entité. Dans le code, c'est un composant comme les autres : <code>registry.getComponent&lt;Life&gt;(e)</code>.</p>
+
+<h3>REGISTER_SYSTEM</h3>
+<pre><code class="lang-cpp">// projects/rpg/systems/spin_system.h
+#pragma once
+#include "game_systems.h"
+#include "components/transform2d.h"
+#include "../components/spin.h"
+
+class SpinSystem : public ISystem {
+public:
+    SpinSystem() { priority = 3; }
+    void onUpdate(Registry&amp; registry, float dt) override {
+        registry.view&lt;Spin, Transform2D&gt;([&amp;](Entity, Spin&amp; s, Transform2D&amp; t) {
+            const float sign = s.clockwise ? 1.f : -1.f;
+            t.rotate(sf::degrees(sign * s.degreesPerSecond * dt));
+        });
+    }
+};
+REGISTER_SYSTEM(SpinSystem)</code></pre>
+<p>Le système est ajouté à chaque <code>Game</code> (player et <kbd>F5</kbd>). Son constructeur peut être vide, ou prendre <code>Game&amp;</code>, ou <code>sf::RenderTarget&amp;</code> pour dessiner dans l'image du jeu.</p>
+
+<h3>REGISTER_BEHAVIOR</h3>
+<p>Voir <a href="#behaviors">Behaviors</a>. Les trois macros peuvent vivre dans un <code>.h</code> inclus plusieurs fois : l'enregistrement n'a lieu qu'une fois.</p>
+
+<h2>Module de jeu et rechargement à chaud</h2>
+<p>Le code du projet est compilé en module (<code>.build/game.so</code> / <code>game.dll</code>). L'API est dans <code>runtime/game_module.h</code> :</p>
+<table>
+  <tr><th>Fonction</th><th>Effet</th></tr>
+  <tr><td><code>GameModule::required(dir)</code></td><td>Le projet a un <code>CMakeLists.txt</code>, donc du code</td></tr>
+  <tr><td><code>GameModule::upToDate(dir)</code></td><td>Le module a été compilé contre ce moteur (<code>game.id</code> = <code>AngeVault.id</code>)</td></tr>
+  <tr><td><code>GameModule::load(dir)</code></td><td>Charge une copie dans <code>.build/loaded/</code> pour pouvoir recompiler pendant que l'éditeur tourne</td></tr>
+  <tr><td><code>GameModule::reload(dir)</code></td><td>Décharge puis recharge le module recompilé</td></tr>
+</table>
+<p>Pendant le chargement, <code>GameModuleTag::loading()</code> est vrai : les enregistrements faits à ce moment sont marqués et retirés des registres (<code>removeModule()</code>) avant le déchargement. Avant un rechargement, plus rien ne doit venir du code du module : l'éditeur prend une copie de la scène en mémoire, vide le registre (<code>clearPools()</code>), recharge le module, puis restaure la copie. Si la compilation échoue, les composants du jeu restent manquants mais gardés.</p>
+<div class="tip"><p>Un composant dont le code n'est pas chargé (module pas compilé, fichier supprimé) n'est pas perdu : il est gardé dans <code>MissingComponents</code> et réécrit tel quel à l'enregistrement. L'éditeur l'affiche grisé.</p></div>
+
+<footer>AngeVault · ECS et code de jeu</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

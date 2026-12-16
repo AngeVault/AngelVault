@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake",
+  "command": "/usr/bin/c++ -Drpg_game_EXPORTS -I/home/ange/CLionProjects/AngelVault/projects/rpg -I/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/generated -isystem /home/ange/CLionProjects/AngelVault/engine/core/include -isystem /home/ange/CLionProjects/AngelVault/engine/physics2d/include -isystem /home/ange/CLionProjects/AngelVault/engine/particles/include -isystem /home/ange/CLionProjects/AngelVault/engine/tilemap/include -isystem /home/ange/CLionProjects/AngelVault/engine/input/include -isystem /home/ange/CLionProjects/AngelVault/engine/gameplay/include -isystem /home/ange/CLionProjects/AngelVault/engine/render2d/include -isystem /home/ange/CLionProjects/AngelVault/engine/scene/include -isystem /home/ange/CLionProjects/AngelVault/engine/ai/include -isystem /home/ange/CLionProjects/AngelVault/engine/runtime/include -isystem /home/ange/CLionProjects/AngelVault/engine/ui/include -isystem /home/ange/CLionProjects/AngelVault/engine/audio/include -isystem /home/ange/CLionProjects/AngelVault/out/build/dev/_deps/sfml-src/include -isystem /home/ange/CLionProjects/AngelVault/out/build/dev/_deps/glm-src -isystem /home/ange/CLionProjects/AngelVault/out/build/dev/_deps/nlohmann_json-src/include -g -fPIC -fno-gnu-unique -o CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o -c /home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/generated/rpg_game_module.cpp",
+  "file": "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/generated/rpg_game_module.cpp",
+  "output": "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o"
+}
+]

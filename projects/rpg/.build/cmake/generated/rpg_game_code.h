@@ -1,0 +1,16 @@
+// généré par cmake depuis /home/ange/CLionProjects/AngelVault/projects/rpg : ne pas modifier
+#pragma once
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/behaviors/player_behaviors.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/behaviors/pulse_behavior.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/components/background_menu.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/components/combat/damage.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/components/life.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/components/npc.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/components/spin.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/components/stats.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/systems/background_menu.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/systems/combat/combat_system.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/systems/ennemy_system.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/systems/life_system.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/systems/link_life_stat_system.h"
+#include "/home/ange/CLionProjects/AngelVault/projects/rpg/systems/spin_system.h"

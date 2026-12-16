@@ -1,0 +1,3 @@
+/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/rpg_game.dir
+/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/edit_cache.dir
+/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/rebuild_cache.dir

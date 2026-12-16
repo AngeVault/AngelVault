@@ -1,0 +1,11 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        { "label": "configure", "type": "shell", "command": "cmake --preset dev", "problemMatcher": [] },
+        { "label": "build", "type": "shell", "command": "cmake --build out/build/dev", "group": { "kind": "build", "isDefault": true }, "problemMatcher": ["$gcc"] },
+        { "label": "build editor", "type": "shell", "command": "cmake --build out/build/dev --target AngeVaultEditor", "problemMatcher": ["$gcc"] },
+        { "label": "build rpg", "type": "shell", "command": "cmake --build out/build/dev --target AngeVaultPlayer && cmake -S projects/rpg -B projects/rpg/.build/cmake -G Ninja -DAngeVault_DIR=${workspaceFolder}/out/build/dev/sdk -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build projects/rpg/.build/cmake", "problemMatcher": ["$gcc"] },
+        { "label": "build sandbox", "type": "shell", "command": "cmake --build out/build/dev --target Sandbox", "problemMatcher": ["$gcc"] },
+        { "label": "tests", "type": "shell", "command": "cmake --build out/build/dev && ctest --test-dir out/build/dev --output-on-failure", "group": "test", "problemMatcher": ["$gcc"] }
+    ]
+}

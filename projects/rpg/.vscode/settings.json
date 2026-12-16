@@ -1,0 +1,7 @@
+// angevault
+{
+  "clangd.arguments": [ "--compile-commands-dir=${workspaceFolder}/.build/editor", "--query-driver=/usr/bin/c++" ],
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/.build/editor/compile_commands.json",
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": false
+}

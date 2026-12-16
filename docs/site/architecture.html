@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Architecture</h1>
+<p class="lead">Comment le moteur est découpé, comment les données circulent de l'éditeur au jeu, et ce qui se passe à chaque frame.</p>
+
+<h2>Les couches</h2>
+<p>Le moteur ne connaît ni l'éditeur ni les jeux. L'éditeur, le player et les tests sont des clients du moteur ; le code d'un jeu s'y branche par des registres, sans que le moteur le connaisse à la compilation.</p>
+<div class="diagram">
+  <div class="layer"><span class="lbl">Outils</span><span class="box hi">editor/</span><span class="box hi">player/</span><span class="box">tests/</span><span class="box">projects/sandbox</span></div>
+  <div class="arrow">↓ utilisent</div>
+  <div class="layer"><span class="lbl">Jeu</span><span class="box">components/</span><span class="box">behaviors/</span><span class="box">systems/</span><span class="box">→ .build/game.so</span></div>
+  <div class="arrow">↓ s'enregistre dans</div>
+  <div class="layer"><span class="lbl">Haut niveau</span><span class="box">runtime</span><span class="box">scene</span><span class="box">ui</span><span class="box">gameplay</span><span class="box">ai</span></div>
+  <div class="layer"><span class="lbl">Services</span><span class="box">render2d</span><span class="box">tilemap</span><span class="box">physics2d</span><span class="box">input</span><span class="box">audio</span><span class="box">particles</span></div>
+  <div class="layer"><span class="lbl">Base</span><span class="box hi">core</span><span class="box">ecs · math · composants de base</span></div>
+</div>
+
+<h2>Une seule bibliothèque</h2>
+<p>Tous les modules sont compilés dans une bibliothèque partagée, <code>libAngeVault</code> (cible <code>av_engine</code>, alias <code>AngeVault::Engine</code>). Chaque dossier de <code>engine/</code> appelle <code>av_module(Nom DEPS ...)</code>, qui :</p>
+<ul>
+  <li>ajoute ses <code>src/*.cpp</code> à <code>av_engine</code> et expose son <code>include/</code> ;</li>
+  <li>lie les dépendances externes (SFML, glm, json) ;</li>
+  <li>crée l'alias <code>AngeVault::&lt;Nom&gt;</code>, qui désigne en fait la bibliothèque entière ;</li>
+  <li>installe ses en-têtes dans le SDK.</li>
+</ul>
+<p>Après chaque compilation, <code>AngeVault.id</code> enregistre l'empreinte de la bibliothèque. Un module de jeu garde la sienne (<code>game.id</code>) : s'il a été compilé contre un autre moteur, il est refusé au lieu de planter sur une ABI différente.</p>
+
+<h3>Dépendances déclarées</h3>
+<table>
+  <tr><th>Module</th><th>Dépend de</th></tr>
+  <tr><td><code>core</code></td><td>SFML System, glm</td></tr>
+  <tr><td><code>input</code></td><td>SFML Window</td></tr>
+  <tr><td><code>physics2d</code>, <code>particles</code>, <code>ai</code></td><td>core</td></tr>
+  <tr><td><code>audio</code></td><td>core, json, miniaudio</td></tr>
+  <tr><td><code>tilemap</code></td><td>SFML Graphics, json, scene</td></tr>
+  <tr><td><code>render2d</code></td><td>core, physics2d, tilemap, input, SFML Graphics</td></tr>
+  <tr><td><code>gameplay</code></td><td>physics2d, input, render2d</td></tr>
+  <tr><td><code>scene</code></td><td>core, physics2d, render2d, ai, ui, audio, json</td></tr>
+  <tr><td><code>ui</code></td><td>runtime, core, scene, gameplay</td></tr>
+  <tr><td><code>runtime</code></td><td>render2d, input, scene, ai, ui, audio, SFML Window</td></tr>
+</table>
+<div class="warn"><p>Les dépendances entre modules sont déclarées mais pas vérifiées : comme tout finit dans la même bibliothèque, un module peut inclure n'importe quel autre. Il existe des cycles (<code>scene</code> ↔ <code>tilemap</code> / <code>render2d</code> / <code>ui</code>, <code>ui</code> ↔ <code>runtime</code>), surtout parce que <code>scene</code> connaît tous les composants pour les sérialiser. Séparer chaque module en sa propre bibliothèque demanderait de casser ces cycles d'abord.</p></div>
+
+<h2>L'ECS</h2>
+<p>Le cœur est un ECS à « sparse sets ». Une entité n'est qu'un numéro ; chaque type de composant a son propre pool, créé à la première utilisation.</p>
+<div class="diagram">
+  <div class="layer"><span class="lbl">sparse</span><span class="box">e0 → 1</span><span class="box">e1 → —</span><span class="box">e2 → 0</span><span class="box">e3 → 2</span></div>
+  <div class="arrow">↓ index dans</div>
+  <div class="layer"><span class="lbl">dense</span><span class="box hi">T de e2</span><span class="box hi">T de e0</span><span class="box hi">T de e3</span></div>
+</div>
+<ul>
+  <li><b>Accès</b> en O(1) : <code>sparse[entité]</code> donne la place dans <code>dense</code>.</li>
+  <li><b>Itération</b> contiguë : <code>view&lt;A, B&gt;</code> parcourt le plus petit pool et vérifie les autres.</li>
+  <li><b>Suppression</b> en O(1) : le dernier élément prend la place du supprimé.</li>
+  <li><b>Destruction différée</b> : <code>destroyEntity</code> marque, <code>flushPendingDestroys</code> détruit en fin de frame, pour qu'aucun système ne voie une entité disparaître au milieu de sa boucle.</li>
+  <li><b>Générations</b> : une place recyclée change de génération, une vieille <code>Entity</code> devient invalide au lieu de viser une autre entité.</li>
+</ul>
+
+<h2>Les registres</h2>
+<p>Le moteur ne connaît pas les types d'un jeu. Il tient des registres que le code remplit au chargement, par des variables statiques créées par les macros. C'est ce qui permet de charger, décharger et recharger le code d'un jeu sans recompiler le moteur.</p>
+<table>
+  <tr><th>Registre</th><th>Rempli par</th><th>Utilisé par</th></tr>
+  <tr><td><code>GameComponentRegistry</code></td><td><code>REGISTER_COMPONENT</code></td><td>Inspecteur, sérialisation, glisser un <code>.h</code></td></tr>
+  <tr><td><code>BehaviorFactory</code></td><td><code>REGISTER_BEHAVIOR</code></td><td>Chargement des scènes (nom → objet), inspecteur</td></tr>
+  <tr><td><code>GameSystemRegistry</code></td><td><code>REGISTER_SYSTEM</code></td><td>Chaque <code>Game</code> créé</td></tr>
+  <tr><td><code>SerializerRegistry</code></td><td>Composants du moteur + recopie des composants de jeu</td><td>Scènes, prefabs, copier-coller, undo</td></tr>
+  <tr><td><code>ComponentRegistry</code></td><td><code>reflectComponent&lt;T&gt;</code></td><td>Réflexion des composants du moteur</td></tr>
+</table>
+<p>Pendant le chargement du module de jeu, <code>GameModuleTag::loading()</code> est vrai : chaque entrée créée à ce moment est marquée, puis retirée (<code>removeModule()</code>) avant le déchargement, car ses fonctions vivent dans le code du module.</p>
+
+<h2>Des données au jeu</h2>
+<p>Une seule source de vérité : les fichiers du projet. L'éditeur les écrit, et tous les modes de jeu les lisent avec le même code (<code>scene_io</code>, <code>prefab</code>, <code>project</code>).</p>
+<div class="flow">
+  <div class="step"><b>Éditeur</b><span>modifie le Registry de la scène</span></div>
+  <div class="to">→</div>
+  <div class="step hi"><b>Fichiers</b><span>.angproj · .scene · .map · .tileset · .prefab · configs</span></div>
+  <div class="to">→</div>
+  <div class="step"><b>Jeu</b><span>F5 · Ctrl+F5 · AngeVaultPlayer</span></div>
+</div>
+<table>
+  <tr><th>Mode</th><th>D'où vient la scène</th></tr>
+  <tr><td><kbd>F5</kbd> (dans l'éditeur)</td><td>Copie JSON de la scène en mémoire, chargée dans un <code>Game</code> embarqué. La scène éditée n'est jamais touchée.</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F5</kbd></td><td>La scène est enregistrée, puis <code>AngeVaultPlayer</code> la lit sur le disque.</td></tr>
+  <tr><td>Player seul</td><td>La scène de départ du <code>.angproj</code>.</td></tr>
+</table>
+<p>Les liens entre entités passent par <code>PersistentId</code>, stable entre les sessions. Ce qui n'est pas compris (composant d'un module absent) est gardé dans <code>MissingComponents</code> et réécrit tel quel : aucune donnée n'est perdue parce que du code manque.</p>
+
+<h2>Une frame</h2>
+<p><code>Game::tick(dt)</code> :</p>
+<ol class="timeline">
+  <li><code>InputManager::update()</code> calcule l'état des actions de cette frame.</li>
+  <li>L'image du jeu (une <code>RenderTexture</code>) est vidée, et redimensionnée si la fenêtre a changé.</li>
+  <li><code>SystemManager::update()</code> appelle <code>onUpdate</code> de chaque système activé, par priorité croissante.</li>
+  <li><code>SoundManager::update()</code> libère les sons terminés.</li>
+  <li>L'image passe à l'écran à travers le shader de post-process.</li>
+  <li><code>Registry::flushPendingDestroys()</code> détruit les entités marquées.</li>
+  <li><code>InputManager::endFrame()</code> oublie les « down / up » et la molette.</li>
+</ol>
+<p>En mode autonome, <code>Game::run()</code> boucle sur les événements et <code>tick</code>. Dans l'éditeur, la vue de jeu appelle <code>tick</code> elle-même et lui passe les événements Qt convertis en événements SFML.</p>
+
+<h2>Ordre des systèmes</h2>
+<p>Le tri par priorité est stable : à priorité égale, l'ordre d'ajout compte. Systèmes présents par défaut dans un <code>Game</code> lancé par le player ou l'éditeur :</p>
+<table>
+  <tr><th>Priorité</th><th>Système</th><th>Module</th><th>Rôle</th></tr>
+  <tr><td>-1</td><td><code>CameraControlSystem</code></td><td>render2d</td><td>Pan / zoom de la caméra affichée</td></tr>
+  <tr><td>0</td><td><code>TileCollisionSystem</code></td><td>tilemap</td><td>Colliders statiques pour les tiles solides</td></tr>
+  <tr><td>0</td><td><code>PhysicsSystem</code></td><td>physics2d</td><td>Gravité, forces, drag, intégration</td></tr>
+  <tr><td>1</td><td><code>CollisionSystem</code></td><td>physics2d</td><td>Détection et résolution, sous-étapes anti-tunnel</td></tr>
+  <tr><td>1</td><td><code>InteractionSystem</code></td><td>gameplay</td><td>L'action « interagir » déclenche l'Interactable le plus proche</td></tr>
+  <tr><td>1</td><td><code>PickupSystem</code>, <code>ChestSystem</code>, <code>QuestSystem</code></td><td>gameplay</td><td>Ramassage, coffres, quêtes</td></tr>
+  <tr><td>1</td><td><code>SceneTransitionSystem</code></td><td>scene</td><td>Changement de map</td></tr>
+  <tr><td>2</td><td><code>ScriptSystem</code></td><td>core</td><td>Behaviors</td></tr>
+  <tr><td>3</td><td><code>InventoryLogSystem</code></td><td>gameplay</td><td>Debug : inventaire dans la console</td></tr>
+  <tr><td>3–5</td><td><code>SteeringSystem</code>, <code>SteeringSeekSystem</code>, <code>SteeringFleeSystem</code></td><td>ai</td><td>Steering</td></tr>
+  <tr><td>4–7</td><td><code>CameraFollowSystem</code>, <code>CameraBoundsSystem</code>, <code>CameraShakeSystem</code>, <code>CameraSystem</code></td><td>render2d</td><td>Caméra : suivi, limites, tremblement, vue finale</td></tr>
+  <tr><td>8</td><td><code>TilemapRenderSystem</code></td><td>render2d</td><td>Tilemaps</td></tr>
+  <tr><td>9</td><td><code>SpriteAnimationSystem</code>, <code>AudioSystem</code></td><td>render2d, audio</td><td>Animations, sons</td></tr>
+  <tr><td>10</td><td><code>RenderSystem</code></td><td>render2d</td><td>Entités triées, transparence devant le joueur</td></tr>
+  <tr><td>11</td><td><code>DayNightSystem</code></td><td>render2d</td><td>Teinte de l'heure</td></tr>
+  <tr><td>12–13</td><td><code>RenderCollisionSystem</code>, <code>ForceDebugSystem</code></td><td>render2d</td><td>Debug</td></tr>
+  <tr><td>13–14</td><td><code>SystemUI</code>, <code>DialogSystem</code></td><td>ui</td><td>Boutons, textes, dialogues</td></tr>
+</table>
+<p>Les systèmes de jeu (<code>REGISTER_SYSTEM</code>) s'insèrent avec leur propre priorité. Un système se désactive par son nom dans le <code>.angproj</code> ou dans <b>Exécuter &gt; Systèmes</b>. <code>ParticleSystem</code> (3) n'est pas ajouté par défaut.</p>
+
+<h2>Le rendu</h2>
+<div class="flow">
+  <div class="step"><b>TilemapRenderSystem</b><span>layers dessous, tiles triées → YSortQueue</span></div>
+  <div class="to">→</div>
+  <div class="step"><b>RenderSystem</b><span>entités + YSortQueue triées par calque puis Y, puis layers dessus</span></div>
+  <div class="to">→</div>
+  <div class="step"><b>Jour-nuit, debug, UI</b><span>par-dessus</span></div>
+  <div class="to">→</div>
+  <div class="step hi"><b>Post-process</b><span>RenderTexture → fenêtre</span></div>
+</div>
+<ul>
+  <li>Tout est dessiné dans une <code>RenderTexture</code>, jamais directement dans la fenêtre : le post-process s'applique à l'image entière, et l'éditeur peut afficher le jeu dans un widget.</li>
+  <li>La <code>YSortQueue</code> relie le rendu des tilemaps et celui des entités sans qu'ils se connaissent : une file par cible de rendu, remplie par l'un et vidée par l'autre.</li>
+  <li>Ce qui passe devant le joueur est dessiné avec <code>transparency.frag</code> pour rester transparent autour de lui.</li>
+  <li>Seul <code>render2d</code> dessine ; la physique et l'éditeur partagent <code>collider_shape.h</code> pour que ce qu'on voit soit ce qui collisionne.</li>
+</ul>
+
+<h2>Les systèmes entre eux</h2>
+<p>Les systèmes ne s'appellent pas directement : ils s'abonnent. <code>CollisionSystem</code> publie les contacts, <code>InteractionSystem</code> s'y abonne et publie à son tour « qui a interagi avec quoi », auquel s'abonnent coffres, quêtes, dialogues, portes et ramassage.</p>
+<div class="flow">
+  <div class="step"><b>CollisionSystem</b><span>onCollision · contacts</span></div>
+  <div class="to">→</div>
+  <div class="step"><b>InteractionSystem</b><span>addListener(who, target)</span></div>
+  <div class="to">→</div>
+  <div class="step"><b>Chest · Quest · Pickup · Dialog · SceneTransition</b><span>+ onInteract des behaviors</span></div>
+</div>
+<p>Les changements de scène sont différés à la frame suivante, pour ne jamais détruire d'entités pendant qu'un autre système les parcourt.</p>
+
+<h2>L'éditeur</h2>
+<p>Un objet central, <code>EditorContext</code>, tient la scène ouverte (un <code>Registry</code>), la tilemap active, la sélection et l'outil. Tous les panneaux lisent et modifient cet objet et se mettent à jour par ses signaux Qt : <b>aucun panneau ne parle à un autre</b>.</p>
+<div class="diagram">
+  <div class="layer"><span class="lbl">Panneaux</span><span class="box">Hierarchy</span><span class="box">Inspector</span><span class="box">Project</span><span class="box">Tile Palette</span><span class="box">Vue scène</span><span class="box">Vue jeu</span></div>
+  <div class="arrow">↕ modifient / signaux</div>
+  <div class="layer"><span class="lbl">État</span><span class="box hi">EditorContext</span><span class="box">Registry de la scène</span><span class="box">sélection · outil · historique</span></div>
+  <div class="arrow">↕ API publique</div>
+  <div class="layer"><span class="lbl">Moteur</span><span class="box">scene_io</span><span class="box">tilemap</span><span class="box">Game</span><span class="box">GameModule</span></div>
+</div>
+<ul>
+  <li><b>Inspecteur générique</b> : il ne connaît aucun composant, il affiche ce que la réflexion décrit.</li>
+  <li><b>Annuler / rétablir</b> par instantanés : après chaque modification, la scène en JSON, les cases des tilemaps et la sélection sont mémorisées. Les frappes rapprochées et un geste à la souris comptent pour une seule étape.</li>
+  <li><b>Vue de jeu</b> : un <code>Game</code> embarqué dans un widget SFML, détruit à l'arrêt.</li>
+  <li><b>Vue scène</b> : le même rendu que le jeu (tilemaps, entités), plus les outils, la grille et les poignées.</li>
+</ul>
+
+<h2>Rechargement à chaud</h2>
+<p><kbd>Ctrl</kbd>+<kbd>B</kbd> recompile le code du projet pendant que l'éditeur tourne :</p>
+<ol class="timeline">
+  <li>CMake compile <code>game.so</code>. Le module chargé est une copie (<code>.build/loaded/</code>), donc le fichier peut être remplacé.</li>
+  <li>L'éditeur prend un instantané de la scène.</li>
+  <li>Il vide tout ce qui vient du code du jeu : widgets, entités, pools du registre (<code>clearPools()</code>), descriptions des composants.</li>
+  <li>Les registres retirent les entrées du module, puis le module est déchargé et le nouveau chargé.</li>
+  <li>L'instantané est restauré. Si la compilation a échoué, les composants du jeu reviennent en « manquants », sans perte.</li>
+</ol>
+
+<h2>Choix de conception</h2>
+<table>
+  <tr><th>Choix</th><th>Pourquoi</th></tr>
+  <tr><td>ECS plutôt qu'héritage</td><td>Un objet se décrit par la liste de ses composants : un coffre-objectif-de-quête est un coffre + un objectif, sans nouvelle classe.</td></tr>
+  <tr><td>Données dans des fichiers</td><td>Une instance (PNJ, coffre, porte) se règle dans l'éditeur, jamais en code.</td></tr>
+  <tr><td>Réflexion</td><td>Un champ déclaré une fois est affiché, sauvegardé, copié et annulable.</td></tr>
+  <tr><td>Code de jeu en module</td><td>Le moteur reste générique, et le jeu se recompile sans relancer l'éditeur.</td></tr>
+  <tr><td><code>PersistentId</code></td><td>Les liens entre entités survivent à la sauvegarde, au copier-coller et aux prefabs.</td></tr>
+  <tr><td>JSON lisible et versionné</td><td>Fichiers relus et comparés dans git, champ <code>version</code> pour faire évoluer les formats.</td></tr>
+  <tr><td>Écriture atomique</td><td>Un crash pendant l'enregistrement ne laisse jamais un fichier à moitié écrit.</td></tr>
+</table>
+
+<footer>AngeVault · Architecture</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

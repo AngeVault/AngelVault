@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer et lancer — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Installer et lancer</h1>
+<p class="lead">Compiler le moteur et l'éditeur, lancer la démo, puis créer son propre projet.</p>
+
+<h2>Prérequis</h2>
+<table>
+  <tr><th>Outil</th><th>Version</th><th>Remarque</th></tr>
+  <tr><td>Compilateur C++</td><td>C++20</td><td>GCC / Clang sous Linux, MSVC (Visual Studio) ou MinGW sous Windows</td></tr>
+  <tr><td>CMake</td><td>3.28+</td><td>Presets dans <code>CMakePresets.json</code></td></tr>
+  <tr><td>Ninja</td><td>—</td><td>Générateur utilisé par tous les presets</td></tr>
+  <tr><td>Qt</td><td>6</td><td>Seulement pour l'éditeur. Détecté seul dans <code>~/Qt/6.x.y/gcc_64</code> ou <code>C:/Qt/6.x.y/msvc*_64</code></td></tr>
+</table>
+<p>SFML, glm, nlohmann_json, miniaudio et Qt Advanced Docking sont récupérés par <code>cmake/Dependencies.cmake</code>.</p>
+
+<h2>Compiler</h2>
+<h3>Linux / macOS</h3>
+<pre><code class="lang-sh">cmake --preset dev
+cmake --build out/build/dev</code></pre>
+<p>Les exécutables sont dans <code>out/build/dev/bin/</code> : <code>AngeVaultEditor</code>, <code>AngeVaultPlayer</code>, <code>Sandbox</code> et les tests.</p>
+
+<h3>Windows</h3>
+<table>
+  <tr><th>Preset</th><th>Usage</th></tr>
+  <tr><td><code>x64-debug</code> / <code>x64-release</code></td><td>MSVC avec le Ninja de Visual Studio (recommandé, y compris dans CLion)</td></tr>
+  <tr><td><code>x64-debug-no-editor</code></td><td>Sans éditeur ni Qt</td></tr>
+  <tr><td><code>mingw-debug</code> / <code>mingw-release</code></td><td>MinGW fourni avec Qt</td></tr>
+</table>
+
+<h3>Options CMake</h3>
+<table>
+  <tr><th>Option</th><th>Défaut</th><th>Effet</th></tr>
+  <tr><td><code>AV_BUILD_EDITOR</code></td><td>ON</td><td>Compile l'éditeur Qt</td></tr>
+  <tr><td><code>AV_BUILD_SANDBOX</code></td><td>ON</td><td>Compile le projet sandbox</td></tr>
+  <tr><td><code>AV_BUILD_TESTS</code></td><td>ON</td><td>Compile les tests</td></tr>
+</table>
+
+<h2>Lancer</h2>
+<h3>L'éditeur</h3>
+<pre><code class="lang-sh">out/build/dev/bin/AngeVaultEditor</code></pre>
+<p>Ouvrez <code>projects/rpg/rpg.angproj</code> (<kbd>Ctrl</kbd>+<kbd>O</kbd>). <kbd>Ctrl</kbd>+<kbd>B</kbd> compile le code du jeu et le recharge, <kbd>F5</kbd> lance le mode test dans l'éditeur, <kbd>Ctrl</kbd>+<kbd>F5</kbd> dans une fenêtre séparée.</p>
+
+<h3>Le player</h3>
+<pre><code class="lang-sh"># scène de départ du projet
+out/build/dev/bin/AngeVaultPlayer projects/rpg/rpg.angproj
+# ou une scène précise
+out/build/dev/bin/AngeVaultPlayer projects/rpg/rpg.angproj projects/rpg/scenes/donjon.scene</code></pre>
+<div class="note"><p>Si le projet a un <code>CMakeLists.txt</code>, le player exige son module <code>.build/game.so</code> (<code>game.dll</code> sous Windows), compilé contre <em>ce</em> moteur. Compilez-le d'abord depuis l'éditeur (<kbd>Ctrl</kbd>+<kbd>B</kbd>).</p></div>
+
+<h3>Les tests</h3>
+<pre><code class="lang-sh">ctest --test-dir out/build/dev</code></pre>
+
+<h2>Créer un projet</h2>
+<ol class="timeline">
+  <li>Dans l'éditeur : <b>Fichier &gt; Nouveau projet</b>. Le dossier reçoit <code>&lt;nom&gt;.angproj</code>, <code>assets/</code>, <code>scenes/</code> et une scène vide.</li>
+  <li><kbd>Ctrl</kbd>+<kbd>B</kbd> : l'éditeur compile le code du projet, recharge le module, et ouvre le dossier dans VS Code ou CLion avec l'autocomplétion.</li>
+  <li>Ajoutez vos composants, behaviors et systèmes dans <code>components/</code>, <code>behaviors/</code>, <code>systems/</code> (voir <a href="ecs.html#code-de-jeu">code de jeu</a>), puis recompilez : ils apparaissent dans l'inspecteur.</li>
+</ol>
+
+<h3>Structure d'un projet</h3>
+<pre><code>projects/rpg/
+├── rpg.angproj          projet : scènes, fenêtre, systèmes désactivés
+├── CMakeLists.txt       av_game_module(rpg)
+├── components/          composants de jeu   (REGISTER_COMPONENT)
+├── behaviors/           scripts d'entité    (REGISTER_BEHAVIOR)
+├── systems/             systèmes de jeu     (REGISTER_SYSTEM)
+├── scenes/*.scene       entités et composants
+├── maps/*.map           grilles de tiles
+├── prefab/*.prefab      entités réutilisables
+├── dialogs/*.dialog     répliques des PNJ
+├── assets/
+│   ├── input.cfg        actions d'entrée
+│   ├── settings.cfg     fenêtre, vsync, shader, police
+│   ├── sounds.json      banque de sons et bus
+│   ├── shaders/         post-process
+│   └── tilesets/        .tileset + images
+└── .build/game.so       module compilé (généré)</code></pre>
+
+<h3>Le CMakeLists du jeu</h3>
+<pre><code class="lang-cmake">cmake_minimum_required(VERSION 3.28)
+project(rpg CXX)
+if(NOT TARGET AngeVault::Engine)
+  find_package(AngeVault REQUIRED)
+endif()
+av_game_module(rpg)</code></pre>
+<p><code>av_game_module(nom)</code> ramasse tous les <code>.h</code> de <code>components/</code>, <code>behaviors/</code> et <code>systems/</code> (sous-dossiers compris), génère un fichier qui les inclut tous, et construit deux cibles :</p>
+<ul>
+  <li><code>&lt;nom&gt;_project</code> : bibliothèque d'en-têtes, utile pour les tests (<code>test_combat</code> l'utilise).</li>
+  <li><code>&lt;nom&gt;_game</code> : le module <code>game.so</code> chargé par l'éditeur et le player. À côté, <code>game.id</code> retient l'empreinte du moteur : un module compilé contre un autre moteur est refusé plutôt que de planter.</li>
+</ul>
+
+<h2>Faire une release</h2>
+<pre><code class="lang-sh">cmake --preset release
+cmake --build out/build/release
+cpack --config out/build/release/CPackConfig.cmake -B out/package</code></pre>
+<p>L'archive contient l'éditeur, le player, le SDK (<code>lib/</code>, <code>include/</code>, <code>lib/cmake/AngeVault</code>) et le projet d'exemple. Sous Windows (<code>mingw-release</code>), la chaîne de compilation est copiée dans <code>tools/</code> pour que le code des testeurs ait la même ABI. Détails : <code>docs/release.md</code>.</p>
+
+<footer>AngeVault · Installer et lancer</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

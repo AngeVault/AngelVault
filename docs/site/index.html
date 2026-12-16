@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue d'ensemble — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>AngeVault</h1>
+<p class="lead">Un moteur de jeu 2D modulaire en C++20, inspiré d'Unity : un ECS, un module par sous-système, un éditeur Qt, et des jeux décrits par des données (scènes, maps, prefabs) plutôt que par du code.</p>
+
+<div class="cards">
+  <a class="card" href="demarrage.html"><b>Installer et lancer</b><p>Compiler le moteur, ouvrir l'éditeur, créer un projet.</p></a>
+  <a class="card" href="architecture.html"><b>Architecture</b><p>Couches, registres, flux des données, frame, rendu, éditeur.</p></a>
+  <a class="card" href="ecs.html"><b>ECS et code de jeu</b><p>Entités, composants, systèmes, behaviors, et les macros <code>REGISTER_*</code>.</p></a>
+  <a class="card" href="modules.html"><b>Modules</b><p>Rendu, tilemap, physique, input, gameplay, scène, audio, IA, UI…</p></a>
+  <a class="card" href="composants.html"><b>Référence des composants</b><p>Tous les composants du moteur, leurs champs et leurs valeurs par défaut.</p></a>
+  <a class="card" href="formats.html"><b>Formats de fichiers</b><p><code>.angproj</code>, <code>.scene</code>, <code>.map</code>, <code>.tileset</code>, <code>.prefab</code>, configs.</p></a>
+  <a class="card" href="editeur.html"><b>Éditeur</b><p>Panneaux, outils de tilemap, mode test, compilation à chaud, raccourcis.</p></a>
+  <a class="card" href="recettes.html"><b>Recettes</b><p>Joueur, PNJ, coffre, porte, menu, et du code de jeu prêt à copier.</p></a>
+</div>
+
+<h2>Principes</h2>
+<ul>
+  <li><b>Moteur générique.</b> Ce qui est propre à un jeu vit dans <code>projects/&lt;jeu&gt;/</code>, jamais dans <code>engine/</code>.</li>
+  <li><b>Données séparées du code.</b> Une map, un PNJ, un coffre ou un ennemi se configure dans l'éditeur. Le code décrit des <em>comportements</em>, les fichiers décrivent les <em>instances</em>.</li>
+  <li><b>Mêmes données partout.</b> L'éditeur, le mode test (<kbd>F5</kbd>) et le player autonome lisent exactement les mêmes fichiers.</li>
+  <li><b>Réflexion.</b> Un composant déclare ses champs une fois : l'inspecteur, la sauvegarde et les prefabs s'en servent sans code en plus.</li>
+  <li><b>Le moteur ne dépend jamais de l'éditeur.</b> L'éditeur est un client du moteur parmi d'autres (player, tests, sandbox).</li>
+</ul>
+
+<h2>Le dépôt</h2>
+<p>Le moteur est compilé en une bibliothèque partagée, <code>libAngeVault</code>, dont dépendent l'éditeur, le player et le code des jeux. Le détail est dans <a href="architecture.html">Architecture</a>.</p>
+<table>
+  <tr><th>Dossier</th><th>Rôle</th></tr>
+  <tr><td><code>engine/</code></td><td>Le moteur : un dossier par module, chacun une cible CMake <code>AngeVault::&lt;Nom&gt;</code> avec <code>include/</code> et <code>src/</code>.</td></tr>
+  <tr><td><code>editor/</code></td><td>Éditeur Qt 6 : docks (hiérarchie, inspecteur, projet, palette, console), vue scène SFML embarquée, mode test.</td></tr>
+  <tr><td><code>player/</code></td><td><code>AngeVaultPlayer</code> : lance n'importe quel projet <code>.angproj</code> sans l'éditeur.</td></tr>
+  <tr><td><code>projects/</code></td><td>Les jeux : <code>rpg</code> (la démo), <code>sandbox</code>, <code>test</code>, <code>testSteering</code>.</td></tr>
+  <tr><td><code>tests/</code></td><td>Tests unitaires du moteur (ECS, tilemap, collisions de tiles, scène, transitions, gameplay, audio…).</td></tr>
+  <tr><td><code>cmake/</code></td><td>Dépendances, helpers (<code>av_module</code>, <code>av_game_module</code>) et SDK (<code>find_package(AngeVault)</code>).</td></tr>
+  <tr><td><code>legacy/</code></td><td>Ancien code RTS, gelé.</td></tr>
+</table>
+
+<h3>Dépendances</h3>
+<table>
+  <tr><th>Bibliothèque</th><th>Utilisée pour</th></tr>
+  <tr><td>SFML 3.1</td><td>Fenêtre, rendu 2D, textures, shaders, événements</td></tr>
+  <tr><td>miniaudio</td><td>Audio (mixage, bus, effets, son spatialisé), sans passer par SFML Audio</td></tr>
+  <tr><td>glm</td><td>Maths 3D (<code>Transform3D</code>, positions audio)</td></tr>
+  <tr><td>nlohmann_json</td><td>Tous les formats de fichiers JSON</td></tr>
+  <tr><td>Qt 6 Widgets + Qt Advanced Docking</td><td>Éditeur uniquement</td></tr>
+</table>
+
+<h2>Cycle de vie d'un projet</h2>
+<ol class="timeline">
+  <li>Le player (ou l'éditeur) lit le <code>.angproj</code>.</li>
+  <li>Il charge le module de jeu <code>.build/game.so</code> : ses <code>REGISTER_COMPONENT</code>, <code>REGISTER_BEHAVIOR</code> et <code>REGISTER_SYSTEM</code> remplissent les registres du moteur.</li>
+  <li>Il crée le <code>Game</code> avec les réglages de <code>assets/settings.cfg</code>, ajoute les systèmes, applique les systèmes désactivés du projet.</li>
+  <li>Il charge <code>assets/input.cfg</code>, <code>assets/sounds.json</code>, la police et le shader de post-process.</li>
+  <li>Il charge la scène de départ (<code>.scene</code>), puis les <code>.map</code> de ses entités <code>Tilemap</code>.</li>
+  <li><code>game.run()</code> : boucle jusqu'à la fermeture (ou <kbd>Échap</kbd>).</li>
+</ol>
+
+<footer>AngeVault · documentation générée à la main depuis le code de <code>engine/</code>. Pour mettre à jour la recherche après une modification : <code>python3 docs/site/build_index.py</code>.</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formats de fichiers — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Formats de fichiers</h1>
+<p class="lead">Tout ce qu'un jeu contient est décrit par des fichiers texte, écrits par l'éditeur et lus à l'identique par le jeu. Les formats JSON portent un <code>format</code> et une <code>version</code>.</p>
+
+<table>
+  <tr><th>Fichier</th><th>Format</th><th>Contenu</th></tr>
+  <tr><td><a href="#angproj"><code>.angproj</code></a></td><td>JSON <code>angeVault.project</code> v1</td><td>Le projet : nom, scènes, fenêtre, systèmes désactivés</td></tr>
+  <tr><td><a href="#scene"><code>.scene</code></a></td><td>JSON <code>angeVault.scene</code> v1</td><td>Entités et composants</td></tr>
+  <tr><td><a href="#prefab"><code>.prefab</code></a></td><td>JSON <code>angeVault.prefab</code> v1</td><td>Groupe d'entités réutilisable</td></tr>
+  <tr><td><a href="#map"><code>.map</code></a></td><td>JSON <code>angeVault.tilemap</code> v3</td><td>Grille, tilesets, layers</td></tr>
+  <tr><td><a href="#tileset"><code>.tileset</code></a></td><td>JSON <code>angeVault.tileset</code> v1</td><td>Découpe d'une image, autotile, animations</td></tr>
+  <tr><td><a href="#dialog"><code>.dialog</code></a></td><td>JSON <code>angeVault.dialog</code> v2</td><td>Répliques d'un PNJ</td></tr>
+  <tr><td><a href="#input-cfg"><code>input.cfg</code></a></td><td>texte</td><td>Actions d'entrée</td></tr>
+  <tr><td><a href="#settings-cfg"><code>settings.cfg</code></a></td><td>texte <code>clé = valeur</code></td><td>Fenêtre, rendu, post-process, police</td></tr>
+  <tr><td><a href="#sounds-json"><code>sounds.json</code></a></td><td>JSON</td><td>Banque de sons et bus</td></tr>
+  <tr><td><code>.frag</code></td><td>GLSL</td><td>Shader de post-process (voir <a href="modules.html#post-process">render2d</a>)</td></tr>
+</table>
+
+<div class="note"><p>Tous les chemins dans les fichiers sont <b>relatifs au dossier du <code>.angproj</code></b>. Les scènes, prefabs et le projet sont écrits de façon atomique : un fichier <code>.tmp</code> puis un renommage, jamais un fichier à moitié écrit.</p></div>
+
+<h2 id="angproj">.angproj</h2>
+<pre><code class="lang-json">{
+  "format": "angeVault.project",
+  "version": 1,
+  "name": "RPG",
+  "startScene": "scenes/menu.scene",
+  "scenes": [ "scenes/main.scene", "scenes/donjon.scene", "scenes/menu.scene" ],
+  "paths": {
+    "assets": "assets",
+    "input": "assets/input.cfg",
+    "settings": "assets/settings.cfg"
+  },
+  "window": { "title": "RPG", "size": [1920, 1080] },
+  "systems": {
+    "ForceDebugSystem": false,
+    "RenderCollisionSystem": false
+  }
+}</code></pre>
+<table>
+  <tr><th>Clé</th><th>Rôle</th></tr>
+  <tr><td><code>startScene</code></td><td>Scène ouverte par le player sans argument</td></tr>
+  <tr><td><code>scenes</code></td><td>Scènes connues du projet</td></tr>
+  <tr><td><code>window.size</code></td><td>Taille de la fenêtre, et taille de référence de la caméra dans l'éditeur</td></tr>
+  <tr><td><code>systems</code></td><td>Nom de classe → activé. Absent = activé</td></tr>
+</table>
+
+<h2 id="scene">.scene</h2>
+<pre><code class="lang-json">{
+  "format": "angeVault.scene",
+  "version": 1,
+  "name": "donjon",
+  "map": null,
+  "editor": { "categories": ["map", "autre"], "entityCategory": { "7001000000000000106": "autre" } },
+  "entities": [
+    {
+      "id": 7001000000000000106,
+      "components": {
+        "Name": { "name": "Coffre" },
+        "Transform2D": { "position": [440.2, 1141.1], "rotation": 0.0, "scale": [1.0, 1.0], "depth": 0.0 },
+        "Geometry": { "layer": 1, "shape": "Sprite", "texture": "assets/tilesets/fantasy_iso/chest_a.png", "rect": [0, 0, 102, 94], "tint": "#FFFFFFFF" },
+        "Collider2D": { "offset": [0.0, 20.0], "isTrigger": true, "shape": "Box", "halfSize": [44.0, 28.0] },
+        "Interactable": { "enabled": true },
+        "Chest": { "key": "cle", "opened": false, "openOffset": [0.0, 94.0], "openTime": 0.45 },
+        "QuestObjective": { "quest": "epee_perdue", "reward": "potion_soin", "rewardCount": 1 },
+        "Inventory": { "capacity": 20, "maxStack": 99, "stacks": [ { "item": "epee", "count": 1 } ] }
+      }
+    }
+  ]
+}</code></pre>
+<ul>
+  <li><code>id</code> est le <code>PersistentId</code> de l'entité. Un lien vers une autre entité (ex. <code>CameraFollow.target</code>) utilise cet id.</li>
+  <li><code>components</code> : une clé par composant, au nom donné dans le <code>SerializerRegistry</code> (voir la <a href="composants.html">référence</a>). Une clé inconnue est gardée telle quelle et réécrite à l'enregistrement.</li>
+  <li><code>editor</code> : réservé à l'éditeur (catégories de la hiérarchie), ignoré par le jeu.</li>
+  <li>Les maps ne sont pas dans la scène : une entité <code>Tilemap</code> pointe vers son fichier <code>.map</code>.</li>
+</ul>
+
+<h2 id="prefab">.prefab</h2>
+<pre><code class="lang-json">{
+  "format": "angeVault.prefab",
+  "version": 1,
+  "name": "Player",
+  "entities": [ { "id": 1, "components": { } } ]
+}</code></pre>
+<p>Même tableau <code>entities</code> qu'une scène. La première entité est la racine, placée à la position demandée à l'instanciation ; chaque instance reçoit de nouveaux ids.</p>
+
+<h2 id="map">.map</h2>
+<pre><code class="lang-json">{
+  "format": "angeVault.tilemap",
+  "version": 3,
+  "tileSize": [128.0, 64.0],
+  "size": [100, 100],
+  "orientation": "isometric",
+  "tilesets": [
+    "assets/tilesets/fantasy_iso/ground_d.tileset",
+    "assets/tilesets/fantasy_iso/wall_a.tileset"
+  ],
+  "layers": [
+    { "name": "fond", "mode": "below", "cells": [ "40*0:3 60*0", "100*0" ] },
+    { "name": "principal", "mode": "ysort", "cells": [ "12*0 1*1:7 87*0", "100*0" ] },
+    { "name": "toit", "mode": "above", "height": 96, "cells": [ "100*0" ] }
+  ]
+}</code></pre>
+<table>
+  <tr><th>Clé</th><th>Valeurs</th></tr>
+  <tr><td><code>orientation</code></td><td><code>orthogonal</code> ou <code>isometric</code></td></tr>
+  <tr><td><code>tileSize</code></td><td>Taille d'une case dans le monde</td></tr>
+  <tr><td><code>size</code></td><td>Largeur et hauteur en cases</td></tr>
+  <tr><td><code>tilesets</code></td><td>Fichiers <code>.tileset</code>, dans l'ordre d'empilement ; l'index dans cette liste est le <em>slot</em></td></tr>
+  <tr><td><code>layers[].mode</code></td><td><code>below</code>, <code>ysort</code> ou <code>above</code></td></tr>
+  <tr><td><code>layers[].height</code></td><td>Décalage vers le haut en unités monde (omis si 0)</td></tr>
+</table>
+
+<h3>Encodage des cases</h3>
+<p>Une chaîne par ligne de la grille, compressée par plages : des groupes <code>N*case</code> séparés par des espaces.</p>
+<table>
+  <tr><th>Case</th><th>Sens</th></tr>
+  <tr><td><code>0</code></td><td>Vide</td></tr>
+  <tr><td><code>slot:tile</code></td><td>Tile <code>tile</code> du tileset <code>slot</code> (ex. <code>1:7</code>)</td></tr>
+  <tr><td><code>slot:a</code></td><td>Autotile : la pièce est choisie selon les voisins</td></tr>
+</table>
+<p>Ainsi <code>"12*0 1*1:7 87*0"</code> = 12 cases vides, la tile 7 du tileset 1, puis 87 cases vides.</p>
+
+<h2 id="tileset">.tileset</h2>
+<pre><code class="lang-json">{
+  "format": "angeVault.tileset",
+  "version": 1,
+  "name": "Ground E",
+  "image": "assets/tilesets/fantasy_iso/ground_e.png",
+  "tileSize": [127, 65],
+  "margin": 0,
+  "spacing": 0,
+  "columns": 4,
+  "count": 60,
+  "anchor": [63.0, 33.0],
+  "autotile": "edges16",
+  "full": [0, 1, 2, 3],
+  "edge": [4, 5, 6, 7],
+  "corner": [8, 9, 10, 11],
+  "ring": [12, 13, 14, 15]
+}</code></pre>
+<table>
+  <tr><th>Clé</th><th>Rôle</th></tr>
+  <tr><td><code>image</code></td><td>Feuille PNG</td></tr>
+  <tr><td><code>tileSize</code>, <code>margin</code>, <code>spacing</code></td><td>Découpe de la feuille, en pixels</td></tr>
+  <tr><td><code>columns</code>, <code>count</code></td><td>Grille de la feuille (calculée à l'import)</td></tr>
+  <tr><td><code>anchor</code></td><td>Point de la tile posé au centre de la case ; absent = automatique (en ortho, la tile est étirée à la case)</td></tr>
+  <tr><td><code>scale</code></td><td>Échelle dans le monde</td></tr>
+  <tr><td><code>solid</code></td><td>Les cases de ce tileset bloquent le passage</td></tr>
+  <tr><td><code>ySort</code>, <code>sortOffset</code></td><td>Tiles triées avec les personnages (arbres, murs), décalage du point de tri</td></tr>
+  <tr><td><code>autotile</code></td><td><code>none</code>, <code>edges16</code> ou <code>corners16</code></td></tr>
+  <tr><td><code>full</code>, <code>edge</code>, <code>corner</code>, <code>ring</code>, <code>under</code></td><td>Edges16 : case pleine (variantes), 1 bord par direction, 2 bords adjacents, 4 bords, dessous</td></tr>
+  <tr><td><code>frameTime</code></td><td>Corners16 : &gt; 0, les lignes de la feuille sont les images d'une animation</td></tr>
+  <tr><td><code>animations</code></td><td><code>[{ "tile": 0, "frames": [0, 1, 2], "frameTime": 0.08 }]</code> : tiles animées</td></tr>
+</table>
+<p>Directions des bords : en isométrique 0 = NE, 1 = SE, 2 = SO, 3 = NO ; en orthogonal 0 = haut, 1 = droite, 2 = bas, 3 = gauche.</p>
+
+<h2 id="dialog">.dialog</h2>
+<pre><code class="lang-json">{
+  "format": "angeVault.dialog",
+  "version": 2,
+  "HUD": true,
+  "dialog": ["dans la grotte de la montagne", "il y a une épée", "va la chercher"]
+}</code></pre>
+<p>Lu par une entité qui a <code>Dialog</code>, <code>UIText</code> et <code>Transform2D</code>. <code>HUD</code> affiche le texte en bas de l'écran plutôt qu'au-dessus du PNJ. Chaque interaction du joueur passe à la réplique suivante, puis revient au texte par défaut.</p>
+
+<h2 id="input-cfg">input.cfg</h2>
+<pre><code class="lang-ini"># [Nom] button|axis deadzone=&lt;0..1&gt;
+#   key &lt;Touche&gt; [échelle] | mouse &lt;Left|Right|Middle|Extra1|Extra2&gt; [échelle] | wheel [échelle]
+#   joybutton &lt;manette&gt; &lt;bouton&gt; [échelle] | joyaxis &lt;manette&gt; &lt;X|Y|Z|R|U|V|PovX|PovY&gt; [échelle]
+
+[Horizontal] axis
+key Left -1
+key Right
+key Q -1
+key D
+joyaxis 0 X
+
+[ZoomWheel] axis
+wheel
+
+[interagir] button
+key E</code></pre>
+<p>Un bloc par action. L'échelle par défaut vaut 1 ; <code>-1</code> donne le sens négatif d'un axe. Les noms de touches sont ceux de <code>sf::Keyboard::Key</code>. Modifiable dans <b>Édition &gt; Input Manager</b>.</p>
+
+<h2 id="settings-cfg">settings.cfg</h2>
+<pre><code class="lang-ini">fullscreen = false
+vsync = true
+antialiasing = 0
+fpsLimit = 0
+shader = assets/shaders/postprocess.frag
+shader.contrast = 1.15
+shader.vignette = 0.55
+font = assets/fonts/BlackTakora-Regular.ttf</code></pre>
+<table>
+  <tr><th>Clé</th><th>Défaut</th><th>Rôle</th></tr>
+  <tr><td><code>fullscreen</code></td><td><code>false</code></td><td>Plein écran (player seulement)</td></tr>
+  <tr><td><code>vsync</code></td><td><code>true</code></td><td>Synchronisation verticale, l'emporte sur <code>fpsLimit</code></td></tr>
+  <tr><td><code>antialiasing</code></td><td><code>0</code></td><td>0, 2, 4, 8 ou 16</td></tr>
+  <tr><td><code>fpsLimit</code></td><td><code>0</code></td><td>0 = illimité</td></tr>
+  <tr><td><code>shader</code></td><td>vide</td><td>Post-process <code>.frag</code></td></tr>
+  <tr><td><code>shader.&lt;param&gt;</code></td><td>défaut du shader</td><td>Valeur d'un réglage <code>@param</code></td></tr>
+  <tr><td><code>font</code></td><td>vide</td><td>Police des textes</td></tr>
+</table>
+<p>Modifiable dans <b>Édition &gt; Paramètres du jeu</b>, avec un aperçu immédiat du shader.</p>
+
+<h2 id="sounds-json">sounds.json</h2>
+<pre><code class="lang-json">{
+  "unitsPerMeter": 64,
+  "flipY": true,
+  "buses": [
+    { "name": "music", "volume": 0.8 },
+    { "name": "world", "volume": 1.0 },
+    { "name": "sfx", "parent": "world", "volume": 1.0 }
+  ],
+  "sounds": {
+    "step": {
+      "files": ["assets/sounds/step_grass_1.wav", "assets/sounds/step_grass_2.wav"],
+      "bus": "sfx",
+      "volume": [0.20, 0.45],
+      "pitch": [0.92, 1.08],
+      "maxInstances": 2
+    },
+    "fire": {
+      "file": "assets/sounds/fire.ogg",
+      "bus": "sfx",
+      "loop": true,
+      "stream": true,
+      "spatial": { "attenuation": "linear", "minDistance": 96, "maxDistance": 900 }
+    }
+  }
+}</code></pre>
+<table>
+  <tr><th>Clé</th><th>Rôle</th></tr>
+  <tr><td><code>unitsPerMeter</code></td><td>Pixels par mètre pour le son spatialisé</td></tr>
+  <tr><td><code>flipY</code></td><td>Y vers le bas (2D)</td></tr>
+  <tr><td><code>buses</code></td><td>Arbre de bus sous <code>master</code>, un parent avant ses enfants</td></tr>
+  <tr><td><code>file</code> / <code>files</code></td><td>Un fichier, ou plusieurs tirés au hasard</td></tr>
+  <tr><td><code>volume</code>, <code>pitch</code></td><td>Valeur fixe ou plage <code>[min, max]</code> tirée à chaque lecture</td></tr>
+  <tr><td><code>loop</code>, <code>stream</code></td><td>Boucle ; lecture depuis le disque (musiques)</td></tr>
+  <tr><td><code>maxInstances</code></td><td>0 = sans limite, au-delà le plus ancien est coupé</td></tr>
+  <tr><td><code>cooldown</code></td><td>Secondes minimum entre deux lectures</td></tr>
+  <tr><td><code>spatial</code></td><td><code>attenuation</code> (<code>none</code>, <code>inverse</code>, <code>linear</code>, <code>exponential</code>), <code>minDistance</code>, <code>maxDistance</code>, <code>rolloff</code>, <code>doppler</code></td></tr>
+</table>
+
+<footer>AngeVault · Formats de fichiers</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

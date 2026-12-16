@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recettes — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Recettes</h1>
+<p class="lead">Les objets d'un RPG se montent en combinant des composants dans l'inspecteur. Voici les combinaisons courantes, puis quelques exemples de code de jeu.</p>
+
+<h2>Un joueur</h2>
+<table>
+  <tr><th>Composant</th><th>Réglage</th></tr>
+  <tr><td><code>Transform2D</code></td><td>Position de départ</td></tr>
+  <tr><td><code>Geometry</code></td><td>Sprite, calque des personnages</td></tr>
+  <tr><td><code>SpriteAnimator</code></td><td>Dossier des planches, <code>frames</code>, <code>directions</code></td></tr>
+  <tr><td><code>RigidBody2D</code></td><td><code>useGravity = false</code></td></tr>
+  <tr><td><code>Collider2D</code></td><td>Petite boîte ou capsule aux pieds</td></tr>
+  <tr><td><code>Interactor</code></td><td>Action <code>interagir</code></td></tr>
+  <tr><td><code>Inventory</code></td><td>Capacité</td></tr>
+  <tr><td><code>DontDestroy</code></td><td><code>key = "Player"</code> : gardé entre les maps, placé sur les spawns, visible à travers les murs</td></tr>
+  <tr><td><code>Script</code></td><td>Behavior de déplacement (ex. <code>PlayerBehavior</code> du projet rpg)</td></tr>
+</table>
+<p>Pour la caméra : une entité <code>Camera2d</code> + <code>CameraFollow</code> (cible : le joueur) + <code>DontDestroy</code> clé <code>"Camera"</code>. Enregistrez le tout en prefab : la caméra suit automatiquement chaque nouvelle instance du joueur.</p>
+
+<h2>Un PNJ qui parle et donne une quête</h2>
+<table>
+  <tr><th>Composant</th><th>Réglage</th></tr>
+  <tr><td><code>Transform2D</code>, <code>Geometry</code></td><td>Position, sprite</td></tr>
+  <tr><td><code>Collider2D</code></td><td><code>isTrigger = true</code>, un peu plus grand que le sprite : zone où le joueur peut lui parler</td></tr>
+  <tr><td><code>Interactable</code></td><td>Réagit à l'action du joueur</td></tr>
+  <tr><td><code>UIText</code> + <code>Dialog</code></td><td>Fichier <code>.dialog</code> des répliques</td></tr>
+  <tr><td><code>QuestGiver</code></td><td><code>quest = "epee_perdue"</code></td></tr>
+</table>
+
+<h2>Un coffre verrouillé qui accomplit la quête</h2>
+<table>
+  <tr><th>Composant</th><th>Réglage</th></tr>
+  <tr><td><code>Geometry</code></td><td>Planche du coffre, <code>rect</code> sur le coffre fermé</td></tr>
+  <tr><td><code>Collider2D</code></td><td>Déclencheur</td></tr>
+  <tr><td><code>Interactable</code></td><td></td></tr>
+  <tr><td><code>Chest</code></td><td><code>key = "cle"</code>, <code>openOffset</code> = décalage vers l'image ouverte dans la planche</td></tr>
+  <tr><td><code>Inventory</code></td><td>Contenu : <code>epee ×1</code>, <code>gold ×20</code></td></tr>
+  <tr><td><code>QuestObjective</code></td><td><code>quest = "epee_perdue"</code>, <code>reward = "potion_soin"</code></td></tr>
+</table>
+<p>Sans la clé, rien ne se passe. Avec, la clé est consommée, le coffre s'anime et s'ouvre, son contenu passe au joueur, la quête est accomplie et la récompense donnée.</p>
+
+<h2>Un objet à ramasser</h2>
+<p><code>Geometry</code> + <code>Collider2D</code> déclencheur + <code>Pickup</code> (<code>item = "cle"</code>). Ramassé au contact ; ajoutez <code>Interactable</code> pour qu'il faille appuyer sur l'action.</p>
+
+<h2>Une porte vers une autre map</h2>
+<ol>
+  <li>Dans la scène d'arrivée, créez une entité avec <code>SpawnPoint</code> (<code>name = "entree"</code>) là où le joueur doit apparaître.</li>
+  <li>Dans la scène de départ, une entité avec <code>Collider2D</code> déclencheur et <code>MapTransition</code> (<code>scene = "scenes/donjon.scene"</code>, <code>spawn = "entree"</code>).</li>
+  <li>Ajoutez <code>Interactable</code> à la porte pour qu'il faille appuyer sur l'action au lieu d'un simple contact.</li>
+</ol>
+<p>Pour le retour, même chose dans l'autre sens. Le joueur et la caméra (<code>DontDestroy</code>) passent d'une scène à l'autre ; ce qui a été ramassé ou ouvert le reste.</p>
+
+<h2>Un bouton de menu</h2>
+<p><code>Geometry</code> (forme ou sprite, <code>isHud</code>) + <code>UIButton</code> + <code>UIText</code> + <code>MapTransition</code> vers la première scène du jeu.</p>
+
+<h2>Une ambiance de grotte</h2>
+<p>Une entité <code>AudioZone</code> (<code>bus = "sfx"</code>, <code>reverb = 0.6</code>, <code>roomSize = 0.9</code>, <code>lowPass = 3000</code>) qui couvre la grotte, et une <code>AudioSource</code> (<code>sound = "goutte"</code>) près d'une flaque. En entrant, les bruits de pas prennent de l'écho, en fondu.</p>
+
+<h2>Un composant et un système de jeu</h2>
+<p>Exemple : des ennemis avec de la vie, qui disparaissent à 0.</p>
+<pre><code class="lang-cpp">// projects/monjeu/components/health.h
+#pragma once
+#include "ecs/game_components.h"
+
+struct Health {
+    float hp = 30.f;
+    float maxHp = 30.f;
+};
+REGISTER_COMPONENT(Health, FIELD(hp), FIELD(maxHp))</code></pre>
+<pre><code class="lang-cpp">// projects/monjeu/systems/death_system.h
+#pragma once
+#include "game_systems.h"
+#include "audio/sound.h"
+#include "components/transform2d.h"
+#include "utils/particle_manager.h"
+#include "../components/health.h"
+
+class DeathSystem : public ISystem {
+public:
+    DeathSystem() { priority = 3; }
+    void onUpdate(Registry&amp; registry, float) override {
+        registry.view&lt;Health, Transform2D&gt;([&amp;](Entity e, Health&amp; h, Transform2D&amp; t) {
+            if (h.hp &gt; 0.f) return;
+            sound::play("mort", { t.getPosition().x, t.getPosition().y, 0.f });
+            registry.destroyEntity(e);   // détruite en fin de frame
+        });
+    }
+};
+REGISTER_SYSTEM(DeathSystem)</code></pre>
+<p><kbd>Ctrl</kbd>+<kbd>B</kbd> : <code>Health</code> apparaît dans l'inspecteur et <code>DeathSystem</code> tourne au prochain <kbd>F5</kbd>.</p>
+
+<h2>Faire apparaître un prefab</h2>
+<p><code>instantiatePrefabFile</code> ne résout pas le chemin : donnez-lui un chemin complet, construit avec le dossier du projet. Un système de jeu qui prend <code>Game&amp;</code> dans son constructeur y a accès (c'est ce que fait <code>CombatSystem</code> du projet rpg).</p>
+<pre><code class="lang-cpp">// projects/monjeu/components/spawner.h
+struct Spawner {
+    std::string prefab = "prefab/slime.prefab";
+    float interval = 5.f;
+    float timer = 0.f;
+};
+REGISTER_COMPONENT(Spawner, FIELD(prefab), FIELD(interval))</code></pre>
+<pre><code class="lang-cpp">// projects/monjeu/systems/spawner_system.h
+class SpawnerSystem : public ISystem {
+public:
+    explicit SpawnerSystem(Game&amp; game) : m_game(game) { priority = 3; }
+    void onUpdate(Registry&amp; registry, float dt) override {
+        std::vector&lt;std::pair&lt;std::string, sf::Vector2f&gt;&gt; todo;   // on crée après la view
+        registry.view&lt;Spawner, Transform2D&gt;([&amp;](Entity, Spawner&amp; s, Transform2D&amp; t) {
+            s.timer += dt;
+            if (s.timer &lt; s.interval) return;
+            s.timer = 0.f;
+            todo.push_back({ m_game.assetDir() + "/" + s.prefab, t.getPosition() });
+        });
+        for (const auto&amp; [path, pos] : todo) instantiatePrefabFile(registry, path, pos);
+    }
+private:
+    Game&amp; m_game;
+};
+REGISTER_SYSTEM(SpawnerSystem)</code></pre>
+
+<h2>Réagir à une interaction dans un behavior</h2>
+<pre><code class="lang-cpp">class LeverBehavior : public IBehavior {
+public:
+    PROPERTY(bool, on, false)
+    void onUpdate(Entity, Registry&amp;, float) override {}
+    void onInteract(Entity self, Registry&amp; registry, Entity who) override {
+        on = !on;
+        sound::play("levier");
+        Camera::shake(registry, 0.2f);
+    }
+};
+REGISTER_BEHAVIOR(LeverBehavior)</code></pre>
+<p>L'entité doit avoir un <code>Collider2D</code> et un <code>Interactable</code>.</p>
+
+<h2>Ajouter un réglage au post-process</h2>
+<pre><code class="lang-glsl">uniform float saturation; // @param 1.0 0.0 2.0</code></pre>
+<p>Un curseur <code>saturation</code> apparaît dans <b>Paramètres du jeu</b> ; la valeur choisie est écrite dans <code>settings.cfg</code> (<code>shader.saturation = 0.8</code>) et appliquée sans recompiler le shader.</p>
+
+<footer>AngeVault · Recettes</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake",
+	"dir-cur-src" : "/home/ange/CLionProjects/AngelVault/projects/rpg",
+	"dir-top-bld" : "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake",
+	"dir-top-src" : "/home/ange/CLionProjects/AngelVault/projects/rpg",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/ange/CLionProjects/AngelVault/projects/rpg",
+		"generated",
+		"/home/ange/CLionProjects/AngelVault/engine/core/include",
+		"/home/ange/CLionProjects/AngelVault/engine/physics2d/include",
+		"/home/ange/CLionProjects/AngelVault/engine/particles/include",
+		"/home/ange/CLionProjects/AngelVault/engine/tilemap/include",
+		"/home/ange/CLionProjects/AngelVault/engine/input/include",
+		"/home/ange/CLionProjects/AngelVault/engine/gameplay/include",
+		"/home/ange/CLionProjects/AngelVault/engine/render2d/include",
+		"/home/ange/CLionProjects/AngelVault/engine/scene/include",
+		"/home/ange/CLionProjects/AngelVault/engine/ai/include",
+		"/home/ange/CLionProjects/AngelVault/engine/runtime/include",
+		"/home/ange/CLionProjects/AngelVault/engine/ui/include",
+		"/home/ange/CLionProjects/AngelVault/out/build/dev/_deps/sfml-src/include",
+		"/home/ange/CLionProjects/AngelVault/out/build/dev/_deps/glm-src",
+		"/home/ange/CLionProjects/AngelVault/out/build/dev/_deps/nlohmann_json-src/include"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : [],
+	"module-dir" : "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/rpg_game.dir",
+	"sources" : 
+	{
+		"CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/generated/rpg_game_module.cpp"
+		}
+	}
+}

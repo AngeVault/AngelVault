@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules — AngeVault</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><div class="content">
+
+<h1>Modules</h1>
+<p class="lead">Un dossier par sous-système dans <code>engine/</code>, chacun une cible CMake <code>AngeVault::&lt;Nom&gt;</code>. Tous sont liés dans la bibliothèque partagée <code>libAngeVault</code>.</p>
+
+<table>
+  <tr><th>Module</th><th>Contenu</th></tr>
+  <tr><td><a href="#core">core</a></td><td>ECS, réflexion, behaviors, composants de base, maths</td></tr>
+  <tr><td><a href="#render2d">render2d</a></td><td>Seul module qui dessine : entités, tilemaps, caméras, jour-nuit, post-process, debug</td></tr>
+  <tr><td><a href="#tilemap">tilemap</a></td><td>Données de map, tilesets, autotile, collisions de tiles</td></tr>
+  <tr><td><a href="#physics2d">physics2d</a></td><td>Corps rigides, colliders, détection et résolution</td></tr>
+  <tr><td><a href="#input">input</a></td><td>Actions nommées (clavier, souris, manette)</td></tr>
+  <tr><td><a href="#gameplay">gameplay</a></td><td>Interactions, ramassage, coffres, quêtes, inventaire</td></tr>
+  <tr><td><a href="#scene">scene</a></td><td>Sauvegarde : scènes, prefabs, projet, changement de map</td></tr>
+  <tr><td><a href="#audio">audio</a></td><td>miniaudio : bus, effets, son spatialisé, zones acoustiques</td></tr>
+  <tr><td><a href="#particles">particles</a></td><td>Émetteurs et particules en entités ECS</td></tr>
+  <tr><td><a href="#ai">ai</a></td><td>Steering <span class="tag wip">en cours</span></td></tr>
+  <tr><td><a href="#ui">ui</a></td><td>Textes, boutons, dialogues</td></tr>
+  <tr><td><a href="#runtime">runtime</a></td><td>Boucle de jeu (<code>Game</code>), réglages, module de jeu</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="core">core</h2>
+<p>La base dont dépend tout le reste : <code>ecs/</code> (voir <a href="ecs.html">ECS et code de jeu</a>), <code>components/</code> (Transform2D, Name, Script, PersistentId et les composants de gameplay) et <code>math/</code>.</p>
+
+<h3>Transform2D</h3>
+<p>Position, rotation (<code>sf::Angle</code>), échelle et une profondeur. La matrice locale est mise en cache et recalculée seulement après une modification.</p>
+<pre><code class="lang-cpp">auto&amp; t = registry.getComponent&lt;Transform2D&gt;(e);
+t.setPosition({ 100.f, 200.f });
+t.move({ 5.f, 0.f });
+t.rotate(sf::degrees(90.f));
+const sf::Transform&amp; m = t.getLocalMatrix();</code></pre>
+
+<h3>Interpolation (<code>math/interpolation.h</code>)</h3>
+<p>Fonctions sans état, pour <code>float</code> et <code>sf::Vector2f</code>, dans l'esprit de <code>Mathf</code> d'Unity.</p>
+<table>
+  <tr><th>Fonction</th><th>Usage</th></tr>
+  <tr><td><code>Math::lerp(a, b, t)</code> / <code>lerpUnclamped</code></td><td>Point à <code>t</code> entre a et b (borné ou non)</td></tr>
+  <tr><td><code>inverseLerp</code>, <code>remap</code></td><td>Position relative d'une valeur, changement de plage</td></tr>
+  <tr><td><code>moveTowards(cur, cible, vitesse * dt)</code></td><td>Vitesse constante, s'arrête pile sur la cible</td></tr>
+  <tr><td><code>damp(cur, cible, sharpness, dt)</code>, <code>dampHalfLife</code></td><td>« Lerp avec une vitesse », indépendant du framerate</td></tr>
+  <tr><td><code>smoothDamp(cur, cible, vel, smoothTime, dt)</code></td><td>Ressort amorti, sans dépassement (caméra)</td></tr>
+  <tr><td><code>deltaAngle</code>, <code>lerpAngle</code>, <code>moveTowardsAngle</code>, <code>dampAngle</code></td><td>Angles en degrés, par le plus court chemin</td></tr>
+  <tr><td><code>length</code>, <code>distance</code>, <code>normalize</code>, <code>clampLength</code></td><td>Vecteurs</td></tr>
+  <tr><td><code>angleOf</code>, <code>fromAngle</code>, <code>pingPong</code>, <code>repeat</code>, <code>approximately</code></td><td>Divers</td></tr>
+</table>
+
+<h3>Easing (<code>math/easing.h</code>)</h3>
+<p>Courbes qui déforment un <code>t</code> de 0 à 1 : <code>linear</code>, <code>smoothStep</code>, <code>smootherStep</code>, et les familles <code>Quad</code>, <code>Cubic</code>, <code>Sine</code>, <code>Expo</code>, <code>Back</code>, <code>Elastic</code>, <code>Bounce</code> en <code>in</code> / <code>out</code> / <code>inOut</code>.</p>
+<pre><code class="lang-cpp">float t = timer / duree;
+pos = Math::lerp(depart, arrivee, Ease::outBack(t));
+// ou par valeur, choisie dans une propriété
+pos = Ease::lerp(depart, arrivee, t, Ease::Type::OutBounce);</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="render2d">render2d</h2>
+<p>Le seul module qui dessine. Tous ses systèmes écrivent dans l'image du jeu (<code>Game::target()</code>), copiée ensuite à l'écran à travers le post-process.</p>
+
+<h3>Geometry et RenderSystem</h3>
+<p>Une entité visible a un <code>Transform2D</code> et un <code>Geometry</code> : un rectangle, un cercle, un polygone ou un sprite, avec un calque (<code>layer</code>). Le <code>RenderSystem</code> trie par calque puis par Y : sur un même calque, ce qui est plus bas à l'écran (les « pieds ») passe devant. Les entités hors du champ de la caméra sont ignorées. <code>isHUD</code> dessine l'entité en coordonnées d'écran.</p>
+<pre><code class="lang-cpp">auto&amp; g = registry.addComponent&lt;Geometry&gt;(e);
+g.data = Geometry::SpriteData{ "assets/characters/hero.png", sf::IntRect({ 0, 0 }, { 128, 128 }) };
+g.layer = 1;</code></pre>
+
+<h3>Transparence devant le joueur</h3>
+<p>Ce qui est dessiné devant le joueur (calque plus haut, ou même calque et plus bas à l'écran, et le layer supérieur des tilemaps) passe par <code>shaders/transparency.frag</code> : autour de la position du joueur, l'alpha est réduit, pour qu'il reste visible derrière un mur, un arbre ou un toit. Le joueur est l'entité <code>DontDestroy</code> de clé <code>"Player"</code>. Sans joueur ou sans shader, rien ne change.</p>
+
+<h3>Animation de sprites</h3>
+<p><code>SpriteAnimator</code> anime le sprite de <code>Geometry</code> : une planche par clip (<code>&lt;folder&gt;/&lt;clip&gt;.png</code>), une colonne par image, une ligne par direction. <code>facing</code> choisit la ligne la plus proche, à partir de <code>startAngle</code> et dans le sens horaire. Le <code>SpriteAnimationSystem</code> (priorité 9) choisit la case avant le rendu.</p>
+<pre><code class="lang-cpp">auto&amp; anim = registry.getComponent&lt;SpriteAnimator&gt;(player);
+anim.clip = moving ? "Run" : "Idle";
+anim.facing = { moveX, moveY };</code></pre>
+
+<h3>Caméras</h3>
+<p>Une caméra est une entité avec <code>Transform2D</code> et <code>Camera2d</code>. La caméra affichée est la caméra active de plus grande priorité ; quand elle change, un fondu de <code>blendTime</code> secondes est fait. Les comportements sont des composants séparés, chacun avec son système :</p>
+<table>
+  <tr><th>Composant</th><th>Système (priorité)</th><th>Effet</th></tr>
+  <tr><td><code>CameraControl</code></td><td>CameraControlSystem (-1)</td><td>Pan et zoom à la manette, au clavier, à la molette (actions de l'input)</td></tr>
+  <tr><td><code>CameraFollow</code></td><td>CameraFollowSystem (4)</td><td>Suit une entité : zone morte, look-ahead dans le sens de la vitesse, ressort amorti</td></tr>
+  <tr><td><code>CameraBounds</code></td><td>CameraBoundsSystem (5)</td><td>Garde la vue dans une zone, limite le dézoom</td></tr>
+  <tr><td><code>CameraShake</code></td><td>CameraShakeSystem (6)</td><td>Tremblement par bruit lissé, modèle « trauma »</td></tr>
+  <tr><td><code>Camera2d</code></td><td>CameraSystem (7)</td><td>Applique la vue finale et les effets de la frame</td></tr>
+</table>
+<pre><code class="lang-cpp">#include "utils/camera_utils.h"
+Camera::follow(registry, camera, player);      // ajoute CameraFollow si besoin
+Camera::shake(registry, 0.4f);                 // caméra affichée par défaut
+sf::Vector2f world = Camera::screenToWorld(Input::mousePosition());</code></pre>
+<p>L'éditeur fixe une taille de référence (<code>CameraSystem::setReferenceSize</code>) : en jeu, la caméra montre la même zone que son cadre dans la vue scène, avec des bandes si le format diffère.</p>
+
+<h3>Cycle jour-nuit</h3>
+<p>Posez un <code>DayNightCycle</code> sur une entité de la scène. Le <code>DayNightSystem</code> (priorité 11) avance l'heure et multiplie l'image par la couleur du moment, avec un vignettage la nuit (<code>shaders/daynight.frag</code>). Chaque couleur (aube, jour, soir, nuit) tient de son heure à la suivante, avec une transition de <code>transitionHours</code>.</p>
+<pre><code class="lang-cpp">registry.view&lt;DayNightCycle&gt;([&amp;](Entity, DayNightCycle&amp; c) {
+    if (c.isNight()) { /* faire sortir les monstres */ }
+});</code></pre>
+
+<h3>Post-process</h3>
+<p>Un shader <code>.frag</code> appliqué à toute l'image, choisi dans <code>assets/settings.cfg</code>. Il reçoit <code>frame</code> (l'image), <code>resolution</code> et <code>time</code>. Ses réglages se déclarent dans un commentaire <code>@param défaut min max</code> : l'éditeur en fait des curseurs et les valeurs sont enregistrées dans <code>settings.cfg</code> (<code>shader.&lt;nom&gt; = valeur</code>).</p>
+<pre><code class="lang-glsl">uniform sampler2D frame;
+uniform vec2 resolution;
+uniform float time;
+uniform float contrast; // @param 1.0 0.5 2.0
+
+void main() {
+    vec4 c = texture2D(frame, gl_TexCoord[0].xy);
+    gl_FragColor = vec4((c.rgb - 0.5) * contrast + 0.5, c.a);
+}</code></pre>
+
+<h3>Debug</h3>
+<ul>
+  <li><code>RenderCollisionSystem</code> (12) : contours des colliders tels que la physique les voit, rouge pour un solide, jaune pour un déclencheur.</li>
+  <li><code>ForceDebugSystem</code> (13) : flèches de vitesse (bleu), gravité (rouge) et forces (vert).</li>
+</ul>
+<p>Désactivez-les dans le <code>.angproj</code> pour la version finale.</p>
+
+<h3>Ressources</h3>
+<p><code>LooseFileLoader</code> charge les textures depuis des fichiers : un id de texture est un chemin relatif au projet (ou absolu), mis en cache. <code>TextureFactory</code> crée des textures de test (couleur unie, contour, damier). <code>ColliderFactory</code> génère un <code>Collider2D</code> depuis les pixels opaques d'une texture : boîte englobante, cercle, enveloppe convexe simplifiée (Graham + Ramer-Douglas-Peucker) ou contour exact.</p>
+
+<!-- ============================================================ -->
+<h2 id="tilemap">tilemap</h2>
+<p>Une map est une grille partagée par plusieurs layers. Elle vit dans un fichier <code>.map</code> ; la scène ne garde qu'un composant <code>Tilemap</code> avec le chemin de ce fichier.</p>
+
+<h3>TileMapData</h3>
+<table>
+  <tr><th>Élément</th><th>Détail</th></tr>
+  <tr><td><code>orientation</code></td><td><code>Orthogonal</code> ou <code>Isometric</code></td></tr>
+  <tr><td><code>tileSize</code></td><td>Taille d'une case dans le monde (32×32 en ortho, 128×64 en iso par défaut)</td></tr>
+  <tr><td><code>tilesets</code></td><td>Liste ordonnée : l'ordre donne l'empilement de l'autotile</td></tr>
+  <tr><td>layers</td><td>Du dessous vers le dessus, chacun avec un nom, un mode, une hauteur et ses cases</td></tr>
+</table>
+<p>Une case (<code>TileCell</code>, 32 bits) contient un emplacement de tileset et un index de tile : <code>makeCell(slot, tile)</code>, <code>cellSlot(c)</code>, <code>cellTile(c)</code>. 0 = vide. Un index <code>kAutoTile</code> demande à l'autotile de choisir la pièce.</p>
+<pre><code class="lang-cpp">map.set(layer, x, y, makeCell(0, 12));        // tile 12 du premier tileset
+map.set(layer, x, y, makeCell(1, kAutoTile)); // terrain autotile du deuxième
+sf::Vector2i cell = map.cellAt(localPos);
+sf::Vector2f center = map.cellCenter(cell.x, cell.y);</code></pre>
+
+<h3>Layers</h3>
+<p>Une nouvelle map (<code>makeTileMap</code>) a trois layers : <b>fond</b>, <b>principal</b> et <b>supérieur</b>. Le nombre n'est pas limité.</p>
+<table>
+  <tr><th>Mode</th><th>Dessin</th></tr>
+  <tr><td><code>Below</code></td><td>Sous les entités, dans l'ordre des layers</td></tr>
+  <tr><td><code>YSort</code></td><td>Mélangé aux entités selon le Y : le personnage passe devant ou derrière</td></tr>
+  <tr><td><code>Above</code></td><td>Par-dessus les entités (toits, feuillages), rendu transparent autour du joueur</td></tr>
+</table>
+<p><code>height</code> dessine le layer plus haut (relief, étages) tout en le triant selon sa case au sol. <code>hidden</code> le cache dans l'éditeur seulement.</p>
+
+<h3>Tilesets</h3>
+<p>Un tileset est une image découpée en grille, décrite par un fichier <code>.tileset</code> : taille des tiles, marge, espacement, ancre et échelle dans le monde, <code>solid</code>, <code>ySort</code> + <code>sortOffset</code>, autotile et animations.</p>
+<ul>
+  <li><b>Simple</b> (<code>None</code>) : on pose la tile choisie, ou un bloc de plusieurs tiles.</li>
+  <li><b>Edges16</b> : la case pleine a son image ; sur les cases voisines d'un tileset placé plus bas dans la liste, des pièces « 1 bord / 2 bords / 4 bords » font la transition. Format des packs isométriques. <code>applyStandardLayout()</code> remplit la disposition standard.</li>
+  <li><b>Corners16</b> : feuille « dual-grid » de 16 colonnes, une pièce par sommet selon les 4 cases autour (orthogonal). Les lignes sont des variantes, ou les images d'une animation si <code>frameTime &gt; 0</code>.</li>
+  <li><b>Tiles animées</b> : <code>animations</code> liste les images d'une tile et leur durée ; posée telle quelle, elle s'anime seule.</li>
+  <li><b>Tri en Y</b> : les tiles d'un tileset <code>ySort</code> (arbres, murs) partent dans la <code>YSortQueue</code> et sont triées avec les entités par le <code>RenderSystem</code>.</li>
+</ul>
+
+<h3>Rendu</h3>
+<p>Le <code>TilemapRenderSystem</code> (priorité 8) ne dessine que les cases visibles, regroupées en lots de triangles par texture. En isométrique, les cases sont dessinées de l'arrière vers l'avant.</p>
+
+<h3>Collisions de tiles</h3>
+<p>Les cases des tilesets <code>solid</code> deviennent des zones solides (<code>solidAreas()</code>). Le <code>TileCollisionSystem</code> (priorité 0) crée pour chacune une entité avec <code>Collider2D</code> (boîte, ou polygone en iso) et <code>RigidBody2D</code> statique, et les reconstruit dès que la map change (<code>version</code>) ou bouge.</p>
+
+<!-- ============================================================ -->
+<h2 id="physics2d">physics2d</h2>
+
+<h3>RigidBody2D et PhysicsSystem</h3>
+<p>Le <code>PhysicsSystem</code> (priorité 0) applique la gravité si <code>useGravity</code>, les forces accumulées et le drag (Euler semi-implicite), puis intègre la position. Un corps <code>isStatic</code> ne bouge jamais.</p>
+<pre><code class="lang-cpp">auto&amp; rb = registry.getComponent&lt;RigidBody2D&gt;(e);
+rb.applyForce({ 0.f, -500.f });
+rb.applyImpulse({ 200.f, 0.f });
+rb.velocity = dir * speed;   // contrôle direct, pour un personnage vu de dessus</code></pre>
+<div class="tip"><p>Pour un RPG vu de dessus, mettez <code>useGravity = false</code> et pilotez <code>velocity</code> depuis un behavior.</p></div>
+
+<h3>Collider2D</h3>
+<p>Formes : <code>Box</code> (demi-taille), <code>Circle</code>, <code>Ellipse</code>, <code>Capsule</code> (verticale) et <code>Polygon</code> (points relatifs au centre). Un <code>offset</code> décale la forme, et tourne avec l'entité. L'échelle du <code>Transform2D</code> n'est pas appliquée aux collisions.</p>
+<pre><code class="lang-cpp">registry.addComponent&lt;Collider2D&gt;(e, Collider2D::makeBox({ 16.f, 24.f }));
+registry.addComponent&lt;Collider2D&gt;(door, Collider2D::makeBox({ 32.f, 16.f }, true));   // déclencheur</code></pre>
+
+<h3>Règles de collision</h3>
+<ul>
+  <li>Un contact <b>bloque</b> seulement si les deux entités ont un <code>RigidBody2D</code> et qu'aucun collider n'est un déclencheur (<code>isTrigger</code>).</li>
+  <li>Si une seule a un <code>RigidBody2D</code>, le contact est détecté (<code>onCollision</code> avec <code>isTrigger = true</code>) mais personne n'est repoussé.</li>
+  <li>Deux entités sans <code>RigidBody2D</code>, ou deux corps statiques, ne sont jamais testées.</li>
+</ul>
+
+<h3>CollisionSystem</h3>
+<p>Priorité 1. Une grille spatiale limite les paires testées. Les rectangles alignés sur les axes passent par un test AABB, le reste par SAT (cercles exacts, courbes approchées par des polygones). Contre l'effet tunnel, le déplacement de la frame est rejoué en sous-étapes plus petites que la moitié de la forme la plus fine ; au-delà d'un seuil, c'est une téléportation (<code>forgetPositions()</code> après un changement de map). Une seule notification par paire et par frame.</p>
+<p>Toutes les formes passent par <code>utils/collider_shape.h</code>, utilisé à la fois par la physique, le debug et l'éditeur : ce qu'on voit est ce qui collisionne.</p>
+
+<!-- ============================================================ -->
+<h2 id="input">input</h2>
+<p>Le jeu ne lit pas des touches mais des <b>actions</b> nommées. Les liens action → touches sont des données (<code>assets/input.cfg</code>), modifiables dans l'éditeur (<b>Édition &gt; Input Manager</b>) sans recompiler.</p>
+<pre><code class="lang-cpp">#include "input/input.h"
+float x = Input::getAxis("Horizontal");     // -1..1 : flèches, QD/AD, stick gauche
+if (Input::getButtonDown("interagir")) ...  // vrai la frame de l'appui
+if (Input::getButton("courir")) ...         // maintenu
+float crans = Input::getAxis("ZoomWheel");  // molette de cette frame</code></pre>
+<table>
+  <tr><th>Type d'action</th><th>Valeur</th></tr>
+  <tr><td><code>Button</code></td><td>Enfoncé / relâché : <code>getButton</code>, <code>getButtonDown</code>, <code>getButtonUp</code></td></tr>
+  <tr><td><code>Axis</code></td><td>Somme des liens bornée à -1..1 (la molette donne des crans), zone morte pour les manettes</td></tr>
+</table>
+<p>Sources possibles : touche, bouton de souris, molette, bouton de manette, axe de manette, chacune avec une échelle (<code>-1</code> pour « gauche »). Lecture brute aussi disponible : <code>Input::getKey</code>, <code>getMouseButton</code>, <code>mousePosition</code>. Sans <code>Game</code> en cours (tests), tout renvoie 0.</p>
+<p>Actions utilisées par le moteur : <code>Horizontal</code>, <code>Vertical</code>, <code>Zoom</code>, <code>ZoomWheel</code>, <code>CameraX</code>, <code>CameraY</code>, <code>interagir</code>, <code>inventaire</code> (<code>InputManager::defaultInput</code>).</p>
+
+<!-- ============================================================ -->
+<h2 id="gameplay">gameplay</h2>
+<p>Les briques du RPG, toutes configurables dans l'inspecteur. Les composants sont dans <code>core/components/</code>, les systèmes dans <code>gameplay/</code>.</p>
+
+<h3>Interactions</h3>
+<p>Un <code>Interactor</code> (le joueur) qui appuie sur son action (<code>"interagir"</code> par défaut) déclenche l'<code>Interactable</code> le plus proche qu'il touche. L'<code>InteractionSystem</code> prévient alors ses abonnés (coffres, quêtes, dialogues, portes, ramassage) et appelle <code>onInteract</code> des behaviors de la cible. <code>enabled = false</code> verrouille l'objet.</p>
+
+<h3>Inventaire</h3>
+<p><code>Inventory</code> range des objets par cases (<code>ItemStack</code> : nom + quantité), avec une capacité et une pile maximale (0 = illimité).</p>
+<pre><code class="lang-cpp">auto&amp; inv = registry.getComponent&lt;Inventory&gt;(player);
+int reste = inv.add("potion", 3);   // renvoie ce qui n'a pas tenu
+inv.remove("cle", 1);
+if (inv.has("epee")) ...</code></pre>
+
+<h3>Ramassage</h3>
+<p>Un <code>Pickup</code> va dans l'<code>Inventory</code> qui le touche, ou seulement à l'action s'il est aussi <code>Interactable</code>. Un objet ramassé ne réapparaît pas quand on revient sur la map (suivi par <code>PersistentId</code>).</p>
+
+<h3>Coffres</h3>
+<p>Un <code>Chest</code> s'ouvre à l'interaction et vide son propre <code>Inventory</code> dans celui de l'interacteur. Avec <code>key</code>, il faut posséder l'objet, consommé à l'ouverture. L'ouverture s'anime (écrasement, changement de sprite par <code>openTexture</code> ou <code>openOffset</code>, rebond) pendant <code>openTime</code>. Un coffre ouvert le reste d'une map à l'autre.</p>
+
+<h3>Quêtes</h3>
+<p>Un <code>QuestGiver</code> donne sa quête à l'interaction (état <code>Active</code>). Un <code>QuestObjective</code> l'accomplit si elle est en cours (<code>Done</code>) et place la récompense dans l'inventaire de l'interacteur. Sur un coffre verrouillé, l'objectif attend que le coffre soit ouvert. L'état des quêtes est gardé d'une map à l'autre.</p>
+<pre><code class="lang-cpp">quests.addListener([](Registry&amp;, const std::string&amp; quest, QuestSystem::State s) {
+    if (s == QuestSystem::State::Done) sound::play("victoire");
+});</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="scene">scene</h2>
+<p>Tout ce qui touche aux fichiers : scènes, prefabs, projet, et le changement de map en jeu. Les formats sont décrits dans <a href="formats.html">Formats de fichiers</a>.</p>
+
+<h3>Scènes</h3>
+<pre><code class="lang-cpp">SceneMeta meta;
+SceneLoadResult r = loadScene(game.registry(), meta, "scenes/main.scene");
+for (const auto&amp; w : r.warnings) std::cerr &lt;&lt; w &lt;&lt; "\n";
+loadTilemaps(game.registry(), projectDir);   // charge les .map des entités Tilemap
+saveScene(registry, meta, "scenes/main.scene");</code></pre>
+<p>Le chargement se fait en deux passes : créer toutes les entités, puis lire les composants, pour que les liens entre entités (<code>PersistentId</code>) se résolvent. En cas d'erreur, rien n'est ajouté. Les fichiers sont écrits de façon atomique (fichier <code>.tmp</code> puis renommage).</p>
+
+<h3>Sérialisation</h3>
+<p>Le <code>SerializerRegistry</code> associe un nom de composant à une écriture et une lecture JSON. Les composants du moteur y sont déjà ; les composants de jeu (<code>REGISTER_COMPONENT</code>) s'y ajoutent seuls. Pour un composant moteur :</p>
+<pre><code class="lang-cpp">// tous les champs de reflectComponent&lt;T&gt;
+SerializerRegistry::get().addReflected&lt;MonComposant&gt;("MonComposant");
+// ou à la main
+SerializerRegistry::get().add&lt;MonComposant&gt;("MonComposant",
+    [](MonComposant&amp; c, const SaveContext&amp; ctx) { return Json{ { "cible", ctx.idOf(c.cible) } }; },
+    [](MonComposant&amp; c, const Json&amp; j, const LoadContext&amp; ctx) { c.cible = ctx.entityOf(j.value("cible", 0ull)); });</code></pre>
+<div class="warn"><p>Un champ <code>Entity</code> s'écrit toujours avec <code>ctx.idOf(e)</code> et se relit avec <code>ctx.entityOf(id)</code>.</p></div>
+
+<h3>Prefabs</h3>
+<pre><code class="lang-cpp">// éditeur : clic droit &gt; Créer un prefab, ou glisser l'entité dans le panneau Projet
+savePrefab(registry, prefabGroup(registry, player), "Player", "prefab/Player.prefab");
+// jeu : faire apparaître un ennemi (chemin complet, le chemin n'est pas résolu)
+auto r = instantiatePrefabFile(registry, game.assetDir() + "/prefab/Enemy.prefab", sf::Vector2f{ 400.f, 200.f });
+if (r.ok) Entity enemy = r.entities.front();</code></pre>
+<p>Chaque instance reçoit de nouveaux <code>PersistentId</code> ; les liens internes au prefab sont conservés (la caméra d'un prefab Player suit le nouveau Player).</p>
+
+<h3>Changement de map</h3>
+<p>Une entité avec <code>MapTransition</code> et un <code>Collider2D</code> déclencheur change de scène quand le joueur la touche, ou à l'action si elle est <code>Interactable</code>. <code>changeScene</code> :</p>
+<ol>
+  <li>détruit tout sauf les entités <code>DontDestroy</code> (joueur, caméra…) ;</li>
+  <li>charge la nouvelle scène et ses maps ;</li>
+  <li>place le joueur (<code>DontDestroy</code> de clé <code>"Player"</code>) sur le <code>SpawnPoint</code> du nom demandé, vitesse remise à zéro ;</li>
+  <li>recale les caméras qui suivent.</li>
+</ol>
+<p>Le changement est différé à la frame suivante pour ne pas détruire d'entités pendant les collisions.</p>
+
+<!-- ============================================================ -->
+<h2 id="audio">audio</h2>
+<p>Basé directement sur miniaudio. Trois niveaux : <code>AudioEngine</code> (bas niveau : fichiers, bus, effets), <code>SoundManager</code> (ids de la banque <code>assets/sounds.json</code>) et les composants ECS.</p>
+
+<h3>Depuis le code</h3>
+<pre><code class="lang-cpp">#include "audio/sound.h"
+sound::play("hit");
+sound::play("explosion", { pos.x, pos.y, 0.f });   // spatialisé
+sound::playMusic("village");                        // fondu croisé avec la précédente
+sound::setVolume("music", 0.5f);</code></pre>
+<p>Le code ne connaît que des ids : fichiers (tirés au hasard s'il y en a plusieurs), bus, plages de volume et de pitch, boucle, streaming, instances max et cooldown se règlent dans la banque.</p>
+
+<h3>Bus et effets</h3>
+<p>Les bus forment un arbre sous <code>master</code> (ex. <code>sfx</code> et <code>ambiance</code> sous <code>world</code>). Chaque bus a un volume, une pause et une chaîne d'effets : <code>LowPass</code>, <code>HighPass</code>, <code>Delay</code>, <code>Reverb</code>.</p>
+
+<h3>Composants</h3>
+<table>
+  <tr><th>Composant</th><th>Rôle</th></tr>
+  <tr><td><code>AudioSource</code></td><td>Son porté par une entité (torche, ambiance, musique d'une map), spatialisé ou non, <code>play()</code> / <code>stop()</code> depuis un script</td></tr>
+  <tr><td><code>AudioListener</code></td><td>On entend depuis cette entité ; sans lui, depuis le centre de la caméra</td></tr>
+  <tr><td><code>AudioZone</code></td><td>Acoustique d'un lieu (grotte, salle) : réverb et étouffement d'un bus quand l'écouteur est dedans, avec un fondu</td></tr>
+</table>
+<p>Les distances sont en pixels côté jeu, converties avec <code>unitsPerMeter</code> de la banque. Sans carte son, le moteur reste muet sans erreur.</p>
+
+<!-- ============================================================ -->
+<h2 id="particles">particles</h2>
+<p>Une particule est une entité ECS ordinaire (<code>Transform2D</code> + <code>Particle</code>). Un <code>ParticleEmitter</code> décrit l'émission : débit, salve, durée, forme (point, rectangle, cercle), angles, vitesses, accélération, durée de vie, rotation. L'état d'exécution est à part (<code>ParticleEmitterRuntime</code>).</p>
+<pre><code class="lang-cpp">#include "utils/particle_manager.h"
+ParticleEmitter fx;
+fx.burstCount = 40;
+fx.speedMin = 80.f; fx.speedMax = 200.f;
+ParticleManager::emitBurst(registry, pos, fx);           // supprimé quand tout est mort
+ParticleManager::attachEmitter(registry, torche, flamme); // suit l'entité</code></pre>
+<div class="warn"><p>Le <code>ParticleSystem</code> n'est pas dans les systèmes par défaut : ajoutez-le au <code>Game</code>.</p></div>
+
+<!-- ============================================================ -->
+<h2 id="ai">ai <span class="tag wip">en cours</span></h2>
+<p>Steering : un <code>SteeringComponent</code> porte une direction normalisée et une vitesse relative (<code>rapidite</code>, 0 à 1), que des comportements remplissent :</p>
+<ul>
+  <li><code>SteeringSeekComponent</code> : va vers <code>positionCible</code>, ralentit dans les 100 derniers pixels.</li>
+  <li><code>SteeringFleeComponent</code> : fuit une liste de cibles.</li>
+  <li><code>SteeringWanderComponent</code> : prévu.</li>
+</ul>
+<p>Prévu : wander, arrive, pursuit, obstacle avoidance, réglables dans l'inspecteur et compatibles avec les collisions.</p>
+
+<!-- ============================================================ -->
+<h2 id="ui">ui</h2>
+<table>
+  <tr><th>Élément</th><th>Rôle</th></tr>
+  <tr><td><code>UIText</code></td><td>Texte attaché à une entité, avec un décalage, dans le monde ou en HUD. Utilise la police de <code>settings.cfg</code></td></tr>
+  <tr><td><code>UIButton</code></td><td>Bouton cliquable sur la forme du <code>Geometry</code>, couleur au clic. Avec un <code>MapTransition</code>, change de scène (menus)</td></tr>
+  <tr><td><code>Dialog</code></td><td>Répliques d'un PNJ (fichier <code>.dialog</code>) affichées lettre par lettre ; chaque interaction passe à la réplique suivante</td></tr>
+</table>
+<p><code>SystemUI</code> (13) gère textes et boutons, <code>DialogSystem</code> (14) les dialogues ; tous deux dessinent après le jour-nuit, donc jamais assombris.</p>
+
+<!-- ============================================================ -->
+<h2 id="runtime">runtime</h2>
+
+<h3>Game</h3>
+<p><code>Game</code> réunit le registre, les systèmes, l'input, l'audio, le chargeur de textures et le post-process.</p>
+<table>
+  <tr><th>Mode</th><th>Usage</th></tr>
+  <tr><td>Autonome</td><td><code>Game game(size, title, settings); ... game.run();</code> ouvre sa fenêtre et boucle</td></tr>
+  <tr><td>Embarqué</td><td><code>Game game(fenetre);</code> puis <code>game.tick(dt)</code> à chaque frame ; l'hôte (l'éditeur) passe les événements à <code>game.input().handleEvent()</code></td></tr>
+</table>
+<pre><code class="lang-cpp">game.setAssetDir(project.directory());             // textures, shader, police, sons
+game.applySystemSettings(project.systems);         // systèmes désactivés
+game.applySettings(settings);                      // plein écran, vsync, AA, shader
+game.systems().addSystem&lt;MonSysteme&gt;();</code></pre>
+
+<h3>GameSettings</h3>
+<p>Lus depuis <code>assets/settings.cfg</code> : plein écran, vsync, antialiasing, limite de FPS, shader de post-process et ses paramètres, police. Voir <a href="formats.html#settings-cfg">le format</a>.</p>
+
+<footer>AngeVault · Modules</footer>
+</div></main>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

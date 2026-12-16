@@ -1,0 +1,10 @@
+# ninja log v7
+1	7	1797374932629359129	/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/cmake.verify_globs	382c5f6af85e3379
+7	170	1797164761795686601	CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o.ddi	e70fe4a80f8fab81
+170	176	1797164761958689368	CMakeFiles/rpg_game.dir/CXX.dd	d3abbacbd46052b8
+170	176	1797164761958689368	CMakeFiles/rpg_game.dir/CXXModules.json	d3abbacbd46052b8
+170	176	1797164761958689368	CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o.modmap	d3abbacbd46052b8
+13	3958	1797373824189220759	CMakeFiles/rpg_game.dir/generated/rpg_game_module.cpp.o	ae584924fd95055f
+8	132	1797374932636359250	/home/ange/CLionProjects/AngelVault/projects/rpg/.build/game.so	54afd890ee69ce4d
+1	8	1797407903909940288	/home/ange/CLionProjects/AngelVault/projects/rpg/.build/cmake/CMakeFiles/cmake.verify_globs	382c5f6af85e3379
+8	135	1797407903916940408	/home/ange/CLionProjects/AngelVault/projects/rpg/.build/game.so	54afd890ee69ce4d
