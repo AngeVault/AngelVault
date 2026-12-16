@@ -2,5 +2,5 @@
   "format": "angeVault.dialog",
   "version": 2,
   "HUD": false,
-  "dialog": ["dans la grote dans la montagne", "il y a une epee", "va la chercher"]
+  "dialog": ["Bonjour aventurier", "un villain garnement m'a voler mon epee", "il est partie se cacher dans la montagne", "je vous prie d'aller le chercher"]
 }
