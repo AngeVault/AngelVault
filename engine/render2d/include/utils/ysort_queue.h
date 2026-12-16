@@ -11,6 +11,7 @@
 // sur la même cible se retrouvent sans rien brancher. Si aucun RenderSystem ne dessine sur cette cible,
 // la tilemap dessine ses tiles tout de suite (hasConsumer == false).
 #include <SFML/Graphics/RenderTarget.hpp>
+#include <SFML/Graphics/Shader.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 
 #include <functional>
@@ -25,7 +26,7 @@ struct YSortQueue {
         sf::Sprite sprite;
     };
     std::vector<Item> items;
-    std::vector<std::function<void()>> overlays;   // layers dessinés par-dessus les entités
+    std::vector<std::function<void(const sf::Shader*)>> overlays;   // layers dessinés par-dessus les entités, avec le shader de transparence éventuel
     int consumers = 0;        // RenderSystem qui vident cette file
     bool hasConsumer() const { return consumers > 0; }
 
