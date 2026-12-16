@@ -4,6 +4,7 @@
 #include "ecs/behavior.h"
 #include "ecs/registry.h"
 #include "components/rigid_body2d.h"
+#include "components/collider2d.h"
 #include "input/input.h"
 #include "audio/sound.h"
 #include "ecs/behavior_factory.h"
@@ -94,6 +95,21 @@ public:
             }
 
             if (Input::getButtonDown("saute")) Camera::shake(registry, shakeOnJump);   // démo CameraShake
+
+            if(Input::getButtonDown("noclip")) {
+                if (!isNoclip) {
+                    registry.removeComponent<Collider2D>(self);
+                    speed = 1000;
+                    isNoclip = true;
+                }
+                else {
+                    registry.addComponent<Collider2D>(self)
+                    speed = lastSpeed;
+                    isNoclip = false;
+
+                }
+            }
+
         }
     }
 
@@ -122,6 +138,9 @@ private:
     Action action;
     float savedFps = 12.f;
     sf::Vector2f facing{ 0.f, 1.f };
+    sf
+    bool isNoclip = false;
+    float lastSpeed = speed;
 };
 
 // Nom utilisé dans les fichiers .scene ("behavior": "PlayerBehavior")
