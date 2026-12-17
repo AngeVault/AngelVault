@@ -45,8 +45,7 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
             else if (auto data = std::get_if<Geometry::CircleData>(&geo.data))
                 ui.defaultColor = data->style.fillColor;
             ui.colorLoaded = true;
-        }if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left))
-            std::cout << "oui" << std::endl;
+        }
                if (auto data = std::get_if<Geometry::BoxData>(&geo.data)) {
                    if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) && (ui.isTrigered || mousePos.x < buttonPos.x + data->halfSize.x*2 && mousePos.y < buttonPos.y + data->halfSize.y*2 && mousePos.x+data->halfSize.x*2 > buttonPos.x && mousePos.y+data->halfSize.y*2 > buttonPos.y)) {
                        ui.isTrigered = true;
@@ -104,19 +103,18 @@ void SystemUI::onUpdate(Registry &registry, float dt) {
     }
 
     registry.view<UIText, Transform2D>([&](Entity e, UIText& ui, Transform2D& transform) {
-
-        if (ui.isHUD)m_renderTarget.setView(m_renderTarget.getDefaultView());
         m_text->setString(ui.text);
         if (ui.drawAsHUD) {
-            m_renderTarget.setView(worldView);
+            m_renderTarget.setView(m_renderTarget.getDefaultView());
             if (!ui.isHUD)
             {
-                m_text->setPosition({static_cast<float>(worldView.getCenter().x-ui.HUDOffset*static_cast<float>(m_text->getCharacterSize())*0.15), 900});
+                m_text->setPosition({static_cast<float>(m_renderTarget.getDefaultView().getCenter().x-ui.HUDOffset*static_cast<float>(m_text->getCharacterSize())*0.15), 900});
                 m_renderTarget.draw(*m_text);
+                std::cout << m_text->getGlobalBounds().position.x << ", " << m_text->getGlobalBounds().position.y << std::endl;
                 m_text->setPosition({0,0});
                 ui.drawAsHUD = ui.isHUD;
-                return;
             }
+            return;
         }
         transform.setPosition({transform.getPosition().x+ui.offset.x-(m_text->getGlobalBounds().size.x/2*!ui.drawAsHUD), transform.getPosition().y+ui.offset.y});
         m_renderTarget.draw(*m_text, transform.getLocalMatrix());

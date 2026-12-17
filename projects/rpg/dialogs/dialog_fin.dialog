@@ -1,0 +1,17 @@
+{
+  "format": "angeVault.dialog",
+  "version": 2,
+  "HUD": false,
+  "dialog": [
+    "Tu veux l'epee Albertha ?",
+    "Tu n'as pas l'âme pour la manier.",
+    "Mais peu importe.",
+    "Le tresor de la grotte t'attend.",
+    "Cependant...",
+    "La clef sacree est ici.",
+    "Dans ce donjon.",
+    "Trouve-la.",
+    "Le coffre est quelque part dans ces murs.",
+    "Ou tu pourris avec les autres."
+  ]
+}

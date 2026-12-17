@@ -3,7 +3,7 @@
 #include <vector>
 #include <variant>
 
-struct Collider2D {
+    struct Collider2D {
 
     // types de formes
     enum class ShapeType { Box, Circle, Ellipse, Capsule, Polygon };

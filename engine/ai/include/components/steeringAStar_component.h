@@ -37,6 +37,7 @@ struct SteeringAStarComponent
     };
     bool isActif = true;
     sf::Vector2f m_destination = {0.f,0.f};
+    sf::Vector2i m_currentTarget = {-1, -1};
     std::unordered_map<sf::Vector2i, CaseCalcul, Vector2iHash> m_parcoureMap;
     std::priority_queue<CaseCalcul,std::vector<CaseCalcul>, CompareCase> m_priorityQueue;
 };

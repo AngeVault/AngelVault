@@ -22,14 +22,16 @@ void SteeringSystem::onUpdate(Registry& registry, float dt)
     {
         if (registry.hasComponent<Transform2D>(e))
         {
-            if ((steeringComponent.direction.x * steeringComponent.direction.x)+
-                (steeringComponent.direction.y * steeringComponent.direction.y) == 1.f ||
-                (steeringComponent.direction.x == 0.f && steeringComponent.direction.y == 0.f))
+            float len2 = steeringComponent.direction.x * steeringComponent.direction.x + steeringComponent.direction.y * steeringComponent.direction.y;
+
+            if (std::abs(len2 - 1.f) < 0.01f || (len2 < 0.001f))
             {
                 steeringComponent.direction = {0.f, 0.f};
+                steeringComponent.rapidite = 0.f;
             } else {
                 steeringComponent.direction = {0.f, 0.f};
-                // std::cerr << "[Steering] le composent steering a une valeur de invalides dans direction" << std::endl;
+                steeringComponent.rapidite = 0.f;
+                std::cerr << "[Steering] le composent steering a une valeur de invalides dans direction" << std::endl;
             }
         }else
         {

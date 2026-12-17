@@ -12,7 +12,7 @@
         },
         "Transform2D": {
           "position": [
-            0.0,
+            3.8292083740234375,
             0.0
           ],
           "rotation": 0.0,
@@ -153,7 +153,7 @@
         },
         "Transform2D": {
           "position": [
-            -796.13134765625,
+            -744.013671875,
             -533.528564453125
           ],
           "rotation": 0.0,
@@ -164,7 +164,7 @@
           "depth": 0.0
         },
         "UIText": {
-          "text": "L'ui marche pas",
+          "text": "Axel's cult of the sun",
           "HUD": false,
           "offset": [
             0.0,
@@ -183,9 +183,9 @@
       "Play"
     ],
     "categoryParent": {
+      "background": "menu",
       "bouton": "menu",
-      "Play": "bouton",
-      "background": "menu"
+      "Play": "bouton"
     },
     "entityCategory": {
       "17048811644190208951": "background",

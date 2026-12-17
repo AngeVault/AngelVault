@@ -30,32 +30,37 @@ void SteeringSeekSystem::onUpdate(Registry& registry, float dt)
                     auto& steeringCoponent = registry.getComponent<SteeringComponent>(e);
                     pos.x = steeringSeekComponent.positionCible.x - pos.x;
                     pos.y = steeringSeekComponent.positionCible.y - pos.y;
-                    float norme = pos.x*pos.x + pos.y*pos.y;
-
+                    float norme = pos.x * pos.x + pos.y * pos.y;
 
                     if (pos.x != 0 || pos.y != 0)
                     {
-                        norme = sqrt(norme);
-                        if (norme > 100.f)
-                        {
-                            steeringCoponent.rapidite = 1.f;
-                        }else{
-                            steeringCoponent.rapidite = norme/100.f;
-                        }
+                        norme = std::sqrt(norme);
                         pos.x /= norme;
                         pos.y /= norme;
                     }
 
                     steeringCoponent.direction.x = pos.x;
                     steeringCoponent.direction.y = pos.y;
-                    if (registry.hasComponent<SteeringAStarComponent>(e)) {
-                        auto& steeringAStarCoponent = registry.getComponent<SteeringAStarComponent>(e);
-                        if (steeringAStarCoponent.isActif)
-                        {
-                            if (norme < 70.f) steeringSeekComponent.isActif = false;
-                        }
+
+                    bool aStarActif = false;
+                    if (registry.hasComponent<SteeringAStarComponent>(e))
+                        aStarActif = registry.getComponent<SteeringAStarComponent>(e).isActif;
+
+                    if (aStarActif)
+                    {
+                        steeringCoponent.rapidite = 1.f;  // ← toujours à pleine vitesse
                     }
-                    if (norme < 30.f) steeringSeekComponent.isActif = false;
+                    else
+                    {
+                        if (norme > 100.f)
+                            steeringCoponent.rapidite = 1.f;
+                        else
+                            steeringCoponent.rapidite = norme / 100.f;
+                    }
+
+                    // Désactivation
+                    if (!aStarActif && norme < 30.f)
+                        steeringSeekComponent.isActif = false;
                 }
             }else
             {
