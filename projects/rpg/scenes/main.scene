@@ -318,6 +318,11 @@
               }
             }
           ]
+        },
+        "Life": {
+          "actualLife": 100.0,
+          "maxLife": 100.0,
+          "regenlLife": 2.0
         }
       }
     },
