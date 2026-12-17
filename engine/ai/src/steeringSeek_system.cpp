@@ -34,7 +34,7 @@ void SteeringSeekSystem::onUpdate(Registry& registry, float dt)
 
                     if (pos.x != 0 || pos.y != 0)
                     {
-                        norme = std::sqrtf(norme);
+                        norme = std::sqrt(norme);
                         pos.x /= norme;
                         pos.y /= norme;
                     }

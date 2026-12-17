@@ -19,7 +19,7 @@ float GetDistance(sf::Vector2f a, sf::Vector2f b)
 {
     float distanceX = abs(a.x - b.x);
     float distanceY = abs(a.y - b.y);
-    return std::sqrtf((distanceX * distanceX)+(distanceY * distanceY));
+    return std::sqrt((distanceX * distanceX)+(distanceY * distanceY));
 }
 float GetDistance(sf::Vector2i a, sf::Vector2i b)
 {
