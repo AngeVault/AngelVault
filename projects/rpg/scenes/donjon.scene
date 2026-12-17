@@ -5,293 +5,6 @@
   "map": null,
   "entities": [
     {
-      "id": 464593280822282587,
-      "components": {
-        "Name": {
-          "name": "tilemap_iso_4"
-        },
-        "Transform2D": {
-          "position": [
-            0.0,
-            0.0
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Tilemap": {
-          "file": "maps/tilemap_iso_4.map",
-          "visible": true
-        },
-        "TableauDeplacement": {
-          "Taille": [
-            32.0,
-            32.0
-          ],
-          "TailleTile": [
-            128.0,
-            64.0
-          ]
-        }
-      }
-    },
-    {
-      "id": 7001000000000000104,
-      "components": {
-        "Name": {
-          "name": "Entree"
-        },
-        "Transform2D": {
-          "position": [
-            -860.916259765625,
-            1432.6044921875
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "SpawnPoint": {
-          "name": "entree"
-        }
-      }
-    },
-    {
-      "id": 988864687314316360,
-      "components": {
-        "Name": {
-          "name": "sortie2"
-        },
-        "Transform2D": {
-          "position": [
-            915.657958984375,
-            438.4840393066406
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Collider2D": {
-          "offset": [
-            0.0,
-            0.0
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            16.0,
-            16.0
-          ]
-        },
-        "MapTransition": {
-          "scene": "scenes/main.scene",
-          "spawn": ""
-        }
-      }
-    },
-    {
-      "id": 16513199250676078716,
-      "components": {
-        "Name": {
-          "name": "Acoustique donjon"
-        },
-        "Transform2D": {
-          "position": [
-            0.0,
-            0.0
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "AudioZone": {
-          "bus": "world",
-          "global": true,
-          "halfSize": [
-            256.0,
-            256.0
-          ],
-          "reverb": 0.44999998807907104,
-          "roomSize": 0.8500000238418579,
-          "damping": 0.6000000238418579,
-          "lowPass": 0.0,
-          "fade": 1.0
-        }
-      }
-    },
-    {
-      "id": 15883652415776455692,
-      "components": {
-        "Name": {
-          "name": "ZoneEnnemy"
-        },
-        "Transform2D": {
-          "position": [
-            -574.6777954101563,
-            1311.4288330078125
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Collider2D": {
-          "offset": [
-            478.98052978515625,
-            -167.04318237304688
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            466.6867980957031,
-            367.1564636230469
-          ]
-        },
-        "wanderZone": {
-          "x": true
-        }
-      }
-    },
-    {
-      "id": 7209161683049817819,
-      "components": {
-        "Name": {
-          "name": "pnj"
-        },
-        "Transform2D": {
-          "position": [
-            913.084716796875,
-            836.9852905273438
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets/characters/NPC1/Idle.png",
-          "rect": [
-            0,
-            0,
-            126,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "Collider2D": {
-          "offset": [
-            -0.928558349609375,
-            4.25469970703125
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            119.75308227539063,
-            96.53982543945313
-          ]
-        },
-        "Interactable": {
-          "enabled": true
-        },
-        "SpriteAnimator": {
-          "folder": "assets/characters/NPC1",
-          "clip": "Idle",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 12.0,
-          "loop": true,
-          "facing": [
-            1.0,
-            0.0
-          ]
-        },
-        "QuestObjective": {
-          "quest": "epee_perdue",
-          "reward": "epee",
-          "rewardCount": 1
-        },
-        "UIText": {
-          "text": "!",
-          "HUD": false,
-          "offset": [
-            0.0,
-            -80.0
-          ]
-        },
-        "Dialog": {
-          "json": "/dialogs/dialog_fin.dialog",
-          "speed": 0.03999999910593033
-        }
-      }
-    },
-    {
-      "id": 7001000000000000105,
-      "components": {
-        "Name": {
-          "name": "Sortie"
-        },
-        "Transform2D": {
-          "position": [
-            -1018.8889770507813,
-            1498.2464599609375
-          ],
-          "rotation": 26.999984741210938,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Collider2D": {
-          "offset": [
-            10.188934326171875,
-            -8.4072265625
-          ],
-          "isTrigger": true,
-          "restitution": 0.0,
-          "friction": 0.0,
-          "shape": "Box",
-          "halfSize": [
-            73.89407348632813,
-            47.5185546875
-          ]
-        },
-        "MapTransition": {
-          "scene": "scenes/main.scene",
-          "spawn": "sortie_donjon"
-        }
-      }
-    },
-    {
       "id": 7001000000000000106,
       "components": {
         "Name": {
@@ -482,47 +195,6 @@
           "sagesse": 1.0,
           "Volonte": 1.0,
           "charisme": 1.0
-        }
-      }
-    },
-    {
-      "id": 18199081050082221378,
-      "components": {
-        "Name": {
-          "name": "Nouvelle entité"
-        },
-        "Transform2D": {
-          "position": [
-            0.0,
-            1196.287353515625
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Camera2d": {
-          "zoom": 1.0,
-          "minZoom": 0.25,
-          "maxZoom": 4.0,
-          "rotation": 0.0,
-          "priority": 0,
-          "active": true,
-          "blendTime": 0.0
-        },
-        "CameraControl": {
-          "actionX": "CameraX",
-          "actionY": "CameraY",
-          "actionZoom": "Zoom",
-          "actionZoomWheel": "ZoomWheel",
-          "panEnabled": true,
-          "zoomEnabled": true,
-          "panSpeed": 800.0,
-          "zoomSpeed": 1.5,
-          "wheelStep": 0.15000000596046448,
-          "zoomSharpness": 12.0
         }
       }
     },
@@ -887,6 +559,44 @@
       }
     },
     {
+      "id": 7001000000000000105,
+      "components": {
+        "Name": {
+          "name": "Sortie"
+        },
+        "Transform2D": {
+          "position": [
+            -1018.8889770507813,
+            1498.2464599609375
+          ],
+          "rotation": 26.999984741210938,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            10.188934326171875,
+            -8.4072265625
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Box",
+          "halfSize": [
+            73.89407348632813,
+            47.5185546875
+          ]
+        },
+        "MapTransition": {
+          "scene": "scenes/main.scene",
+          "spawn": "sortie_donjon"
+        }
+      }
+    },
+    {
       "id": 6324784354190569893,
       "components": {
         "Name": {
@@ -1003,6 +713,255 @@
           "sagesse": 1.0,
           "Volonte": 1.0,
           "charisme": 1.0
+        }
+      }
+    },
+    {
+      "id": 464593280822282587,
+      "components": {
+        "Name": {
+          "name": "tilemap_iso_4"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Tilemap": {
+          "file": "maps/tilemap_iso_4.map",
+          "visible": true
+        },
+        "TableauDeplacement": {
+          "Taille": [
+            32.0,
+            32.0
+          ],
+          "TailleTile": [
+            128.0,
+            64.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 988864687314316360,
+      "components": {
+        "Name": {
+          "name": "sortie2"
+        },
+        "Transform2D": {
+          "position": [
+            915.657958984375,
+            438.4840393066406
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            16.0,
+            16.0
+          ]
+        },
+        "MapTransition": {
+          "scene": "scenes/main.scene",
+          "spawn": ""
+        }
+      }
+    },
+    {
+      "id": 7001000000000000104,
+      "components": {
+        "Name": {
+          "name": "Entree"
+        },
+        "Transform2D": {
+          "position": [
+            -860.916259765625,
+            1432.6044921875
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "SpawnPoint": {
+          "name": "entree"
+        }
+      }
+    },
+    {
+      "id": 16513199250676078716,
+      "components": {
+        "Name": {
+          "name": "Acoustique donjon"
+        },
+        "Transform2D": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioZone": {
+          "bus": "world",
+          "global": true,
+          "halfSize": [
+            256.0,
+            256.0
+          ],
+          "reverb": 0.44999998807907104,
+          "roomSize": 0.8500000238418579,
+          "damping": 0.6000000238418579,
+          "lowPass": 0.0,
+          "fade": 1.0
+        }
+      }
+    },
+    {
+      "id": 15883652415776455692,
+      "components": {
+        "Name": {
+          "name": "ZoneEnnemy"
+        },
+        "Transform2D": {
+          "position": [
+            -574.6777954101563,
+            1311.4288330078125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Collider2D": {
+          "offset": [
+            478.98052978515625,
+            -167.04318237304688
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            466.6867980957031,
+            367.1564636230469
+          ]
+        },
+        "wanderZone": {
+          "x": true
+        }
+      }
+    },
+    {
+      "id": 7209161683049817819,
+      "components": {
+        "Name": {
+          "name": "pnj"
+        },
+        "Transform2D": {
+          "position": [
+            -955.8942260742188,
+            1359.0260009765625
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Sprite",
+          "texture": "assets/characters/NPC1/Idle.png",
+          "rect": [
+            0,
+            0,
+            126,
+            128
+          ],
+          "tint": "#FFFFFFFF"
+        },
+        "Collider2D": {
+          "offset": [
+            -0.928558349609375,
+            4.25469970703125
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            119.75308227539063,
+            96.53982543945313
+          ]
+        },
+        "Interactable": {
+          "enabled": true
+        },
+        "SpriteAnimator": {
+          "folder": "assets/characters/NPC1",
+          "clip": "Idle",
+          "frameSize": [
+            128.0,
+            128.0
+          ],
+          "frames": 15,
+          "directions": 8,
+          "startAngle": 0.0,
+          "fps": 12.0,
+          "loop": true,
+          "facing": [
+            1.0,
+            0.0
+          ]
+        },
+        "QuestObjective": {
+          "quest": "epee_perdue",
+          "reward": "epee",
+          "rewardCount": 1
+        },
+        "UIText": {
+          "text": "!",
+          "HUD": false,
+          "offset": [
+            0.0,
+            -80.0
+          ]
+        },
+        "Dialog": {
+          "json": "/dialogs/dialog_fin.dialog",
+          "speed": 0.03999999910593033
         }
       }
     },
@@ -1125,20 +1084,141 @@
           "charisme": 1.0
         }
       }
+    },
+    {
+      "id": 13736999716536960734,
+      "components": {
+        "Name": {
+          "name": "Cle donjon"
+        },
+        "Transform2D": {
+          "position": [
+            34.848506927490234,
+            311.3751220703125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Polygon",
+          "points": [
+            [
+              -4.37113897078234e-07,
+              -6.0
+            ],
+            [
+              8.660253524780273,
+              -3.0
+            ],
+            [
+              8.660253524780273,
+              3.0
+            ],
+            [
+              -4.37113897078234e-07,
+              6.0
+            ],
+            [
+              -8.660253524780273,
+              3.000000476837158
+            ],
+            [
+              -8.660252571105957,
+              -3.0000009536743164
+            ]
+          ],
+          "style": {
+            "fill": "#E8C547FF",
+            "outline": "#6B4F1DFF",
+            "outlineThickness": 2.0
+          }
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Box",
+          "halfSize": [
+            18.0,
+            18.0
+          ]
+        },
+        "Pickup": {
+          "item": "cle",
+          "count": 1
+        },
+        "Spin": {
+          "degreesPerSecond": 90.0,
+          "clockwise": true
+        }
+      }
+    },
+    {
+      "id": 10475303004626409188,
+      "components": {
+        "Name": {
+          "name": "cave"
+        },
+        "Transform2D": {
+          "position": [
+            -109.6163330078125,
+            986.547607421875
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioSource": {
+          "sound": "cave",
+          "playOnStart": true,
+          "spatial": false,
+          "volume": 1.0
+        }
+      }
     }
   ],
   "editor": {
     "categories": [
       "map",
-      "autre"
+      "autre",
+      "ennemies",
+      "quete",
+      "PNJ",
+      "sound"
     ],
-    "categoryParent": {},
+    "categoryParent": {
+      "PNJ": "quete"
+    },
     "entityCategory": {
-      "464593280822282587": "map",
-      "7001000000000000104": "autre",
-      "988864687314316360": "autre",
+      "7001000000000000106": "quete",
+      "11821323500980191229": "ennemies",
+      "15284035841682081608": "ennemies",
+      "17138395574701508261": "ennemies",
+      "14247944867954548317": "ennemies",
       "7001000000000000105": "autre",
-      "7001000000000000106": "autre"
+      "6324784354190569893": "ennemies",
+      "464593280822282587": "map",
+      "988864687314316360": "autre",
+      "7001000000000000104": "autre",
+      "16513199250676078716": "sound",
+      "15883652415776455692": "ennemies",
+      "7209161683049817819": "PNJ",
+      "13729812806838424196": "ennemies",
+      "13736999716536960734": "quete",
+      "10475303004626409188": "sound"
     }
   }
 }

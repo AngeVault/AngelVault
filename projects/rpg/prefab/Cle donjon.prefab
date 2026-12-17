@@ -1,0 +1,85 @@
+{
+  "format": "angeVault.prefab",
+  "version": 1,
+  "name": "Cle donjon",
+  "entities": [
+    {
+      "id": 7001000000000000003,
+      "components": {
+        "Name": {
+          "name": "Cle donjon"
+        },
+        "Transform2D": {
+          "position": [
+            375.5285339355469,
+            1081.86669921875
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Polygon",
+          "points": [
+            [
+              -4.37113897078234e-07,
+              -6.0
+            ],
+            [
+              8.660253524780273,
+              -3.0
+            ],
+            [
+              8.660253524780273,
+              3.0
+            ],
+            [
+              -4.37113897078234e-07,
+              6.0
+            ],
+            [
+              -8.660253524780273,
+              3.000000476837158
+            ],
+            [
+              -8.660252571105957,
+              -3.0000009536743164
+            ]
+          ],
+          "style": {
+            "fill": "#E8C547FF",
+            "outline": "#6B4F1DFF",
+            "outlineThickness": 2.0
+          }
+        },
+        "Collider2D": {
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "restitution": 0.0,
+          "friction": 0.0,
+          "shape": "Box",
+          "halfSize": [
+            18.0,
+            18.0
+          ]
+        },
+        "Pickup": {
+          "item": "cle",
+          "count": 1
+        },
+        "Spin": {
+          "degreesPerSecond": 90.0,
+          "clockwise": true
+        }
+      }
+    }
+  ]
+}

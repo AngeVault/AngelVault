@@ -1,6 +1,27 @@
-{
+﻿{
   "format": "angeVault.dialog",
   "version": 2,
   "HUD": false,
-  "dialog": ["Bonjour aventurier", "un villain garnement m'a voler mon epee", "il est partie se cacher dans la montagne", "je vous prie d'aller le chercher"]
+  "dialog": [
+    "Enfin...",
+    "Tu reponds.",
+    "Vermine.",
+    "Le Seigneur Axel t'a offert une vie.",
+    "Miserable.",
+    "Mais elle a un prix.",
+    "Ta loyaute.",
+    "Ou ta mort.",
+    "Je suis Titus.",
+    "Dragon Noir.",
+    "Souffle de la Nuit Eternelle.",
+    "Le Seigneur Axel est le Dieu de l'Univers.",
+    "Le Dieu du Soleil.",
+    "Il decide qui vit.",
+    "Et qui meurt.",
+    "Tu dois trouver Albertha.",
+    "L'epee maudite.",
+    "Suis les chemins de pierre.",
+    "Puis les squelettes.",
+    "Ils te meneront a elle."
+  ]
 }

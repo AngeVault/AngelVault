@@ -1,0 +1,19 @@
+{
+  "format": "angeVault.tileset",
+  "version": 1,
+  "name": "Violet_Hibiscus_01_Body_000",
+  "image": "assets/tilesets/vege/Hibiscus/Violet_Hibiscus_01/Violet_Hibiscus_01_Body_000.png",
+  "tileSize": [
+    128,
+    128
+  ],
+  "margin": 0,
+  "spacing": 0,
+  "columns": 4,
+  "count": 16,
+  "anchor": [
+    64.0,
+    90.0
+  ],
+  "autotile": "none"
+}

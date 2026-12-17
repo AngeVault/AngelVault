@@ -5,323 +5,6 @@
   "map": null,
   "entities": [
     {
-      "id": 7001000000000000002,
-      "components": {
-        "Name": {
-          "name": "Sortie donjon"
-        },
-        "Transform2D": {
-          "position": [
-            -1172.48974609375,
-            1048.1258544921875
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "SpawnPoint": {
-          "name": "sortie_donjon"
-        }
-      }
-    },
-    {
-      "id": 7001000000000000003,
-      "components": {
-        "Name": {
-          "name": "Cle donjon"
-        },
-        "Transform2D": {
-          "position": [
-            898.368896484375,
-            991.08349609375
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Polygon",
-          "points": [
-            [
-              -4.37113897078234e-07,
-              -6.0
-            ],
-            [
-              8.660253524780273,
-              -3.0
-            ],
-            [
-              8.660253524780273,
-              3.0
-            ],
-            [
-              -4.37113897078234e-07,
-              6.0
-            ],
-            [
-              -8.660253524780273,
-              3.000000476837158
-            ],
-            [
-              -8.660252571105957,
-              -3.0000009536743164
-            ]
-          ],
-          "style": {
-            "fill": "#E8C547FF",
-            "outline": "#6B4F1DFF",
-            "outlineThickness": 2.0
-          }
-        },
-        "Collider2D": {
-          "offset": [
-            0.0,
-            0.0
-          ],
-          "isTrigger": true,
-          "restitution": 0.0,
-          "friction": 0.0,
-          "shape": "Box",
-          "halfSize": [
-            18.0,
-            18.0
-          ]
-        },
-        "Pickup": {
-          "item": "cle",
-          "count": 1
-        },
-        "Spin": {
-          "degreesPerSecond": 90.0,
-          "clockwise": true
-        }
-      }
-    },
-    {
-      "id": 3642113923053432003,
-      "components": {
-        "Name": {
-          "name": "pnj"
-        },
-        "Transform2D": {
-          "position": [
-            -543.3250122070313,
-            1206.9072265625
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.5,
-            1.5
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets/characters/NPC1/Idle.png",
-          "rect": [
-            0,
-            0,
-            126,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "Collider2D": {
-          "offset": [
-            -0.928558349609375,
-            4.25469970703125
-          ],
-          "isTrigger": true,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            119.75308227539063,
-            96.53982543945313
-          ]
-        },
-        "Interactable": {
-          "enabled": true
-        },
-        "SpriteAnimator": {
-          "folder": "assets/characters/NPC1",
-          "clip": "Idle",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 12.0,
-          "loop": true,
-          "facing": [
-            1.0,
-            1.0
-          ]
-        },
-        "QuestGiver": {
-          "quest": "epee_perdue"
-        },
-        "UIText": {
-          "text": "?",
-          "HUD": false,
-          "offset": [
-            0.0,
-            -80.0
-          ]
-        },
-        "Dialog": {
-          "json": "/dialogs/dialog.dialog",
-          "speed": 0.03999999910593033
-        }
-      }
-    },
-    {
-      "id": 4389005839651108933,
-      "components": {
-        "Name": {
-          "name": "Feu de camp"
-        },
-        "Transform2D": {
-          "position": [
-            639.30126953125,
-            922.4105224609375
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.0,
-            1.0
-          ],
-          "depth": 0.0
-        },
-        "AudioSource": {
-          "sound": "fire",
-          "playOnStart": true,
-          "spatial": true,
-          "volume": 1.0
-        }
-      }
-    },
-    {
-      "id": 18092514487157541069,
-      "components": {
-        "Name": {
-          "name": "Player"
-        },
-        "Transform2D": {
-          "position": [
-            -304.6915283203125,
-            1157.6361083984375
-          ],
-          "rotation": 0.0,
-          "scale": [
-            1.5,
-            1.5
-          ],
-          "depth": 0.0
-        },
-        "Geometry": {
-          "layer": 1,
-          "isHud": false,
-          "shape": "Sprite",
-          "texture": "assets/characters/body/Idle.png",
-          "rect": [
-            0,
-            256,
-            128,
-            128
-          ],
-          "tint": "#FFFFFFFF"
-        },
-        "RigidBody2D": {
-          "mass": 1.0,
-          "linearDrag": 0.05000000074505806,
-          "friction": 0.4000000059604645,
-          "isStatic": false,
-          "useGravity": false,
-          "inertia": 0.0,
-          "fixedRotation": false
-        },
-        "Collider2D": {
-          "offset": [
-            -1.657318115234375,
-            16.92523193359375
-          ],
-          "isTrigger": false,
-          "restitution": 0.20000000298023224,
-          "friction": 0.4000000059604645,
-          "shape": "Box",
-          "halfSize": [
-            8.807952880859375,
-            9.92523193359375
-          ]
-        },
-        "DontDestroy": {
-          "key": "Player"
-        },
-        "Interactor": {
-          "action": "interagir"
-        },
-        "SpriteAnimator": {
-          "folder": "assets/characters/body",
-          "clip": "Idle",
-          "frameSize": [
-            128.0,
-            128.0
-          ],
-          "frames": 15,
-          "directions": 8,
-          "startAngle": 0.0,
-          "fps": 15.0,
-          "loop": true,
-          "facing": [
-            0.0,
-            1.0
-          ]
-        },
-        "Inventory": {
-          "capacity": 20,
-          "maxStack": 99,
-          "stacks": []
-        },
-        "Script": {
-          "behaviors": [
-            {
-              "name": "PlayerBehavior",
-              "properties": {
-                "speed": 120.0,
-                "shakeOnJump": 0.4000000059604645,
-                "idleClip": "Idle",
-                "moveClip": "Run",
-                "attackPrefab": "prefab/attacks/slash.prefab",
-                "attackClip": "Attack1",
-                "attackSound": "punch",
-                "attackDuration": 0.5,
-                "attackHitTime": 0.20000000298023224,
-                "magicPrefab": "prefab/attacks/fireball.prefab",
-                "magicClip": "Special1",
-                "magicDuration": 0.6000000238418579,
-                "magicHitTime": 0.3499999940395355,
-                "stepSound": "step",
-                "stepInterval": 0.3199999928474426
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
       "id": 901886561833534410,
       "components": {
         "Name": {
@@ -329,8 +12,8 @@
         },
         "Transform2D": {
           "position": [
-            -304.6915283203125,
-            1157.6361083984375
+            539.2111206054688,
+            907.8934936523438
           ],
           "rotation": 0.0,
           "scale": [
@@ -479,6 +162,271 @@
           "enabled": true
         }
       }
+    },
+    {
+      "id": 7001000000000000002,
+      "components": {
+        "Name": {
+          "name": "Sortie donjon"
+        },
+        "Transform2D": {
+          "position": [
+            -2809.65625,
+            1836.7872314453125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "SpawnPoint": {
+          "name": "sortie_donjon"
+        }
+      }
+    },
+    {
+      "id": 3064720253970788253,
+      "components": {
+        "Name": {
+          "name": "village"
+        },
+        "Transform2D": {
+          "position": [
+            -1196.3740234375,
+            1710.5181884765625
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioSource": {
+          "sound": "village",
+          "playOnStart": true,
+          "spatial": false,
+          "volume": 1.0
+        }
+      }
+    },
+    {
+      "id": 3642113923053432003,
+      "components": {
+        "Name": {
+          "name": "pnj"
+        },
+        "Transform2D": {
+          "position": [
+            765.0125732421875,
+            920.3339233398438
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.399999976158142,
+            1.399999976158142
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Sprite",
+          "texture": "assets/characters/NPC1/Idle.png",
+          "rect": [
+            0,
+            620,
+            126,
+            128
+          ],
+          "tint": "#FFFFFFFF"
+        },
+        "Collider2D": {
+          "offset": [
+            -0.928558349609375,
+            4.25469970703125
+          ],
+          "isTrigger": true,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            119.75308227539063,
+            96.53982543945313
+          ]
+        },
+        "Interactable": {
+          "enabled": true
+        },
+        "SpriteAnimator": {
+          "folder": "assets/characters/NPC1",
+          "clip": "Idle",
+          "frameSize": [
+            128.0,
+            128.0
+          ],
+          "frames": 15,
+          "directions": 8,
+          "startAngle": 0.0,
+          "fps": 12.0,
+          "loop": true,
+          "facing": [
+            -1.0,
+            -1.0
+          ]
+        },
+        "QuestGiver": {
+          "quest": "epee_perdue"
+        },
+        "UIText": {
+          "text": "?",
+          "HUD": false,
+          "offset": [
+            -25.0,
+            -80.0
+          ]
+        },
+        "Dialog": {
+          "json": "/dialogs/dialog.dialog",
+          "speed": 0.03999999910593033
+        }
+      }
+    },
+    {
+      "id": 4389005839651108933,
+      "components": {
+        "Name": {
+          "name": "Feu de camp"
+        },
+        "Transform2D": {
+          "position": [
+            639.30126953125,
+            922.4105224609375
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "depth": 0.0
+        },
+        "AudioSource": {
+          "sound": "fire",
+          "playOnStart": true,
+          "spatial": true,
+          "volume": 1.0
+        }
+      }
+    },
+    {
+      "id": 18092514487157541069,
+      "components": {
+        "Name": {
+          "name": "Player"
+        },
+        "Transform2D": {
+          "position": [
+            539.2111206054688,
+            907.8934936523438
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.5,
+            1.5
+          ],
+          "depth": 0.0
+        },
+        "Geometry": {
+          "layer": 1,
+          "isHud": false,
+          "shape": "Sprite",
+          "texture": "assets/characters/body/Idle.png",
+          "rect": [
+            0,
+            256,
+            128,
+            128
+          ],
+          "tint": "#FFFFFFFF"
+        },
+        "RigidBody2D": {
+          "mass": 1.0,
+          "linearDrag": 0.05000000074505806,
+          "friction": 0.4000000059604645,
+          "isStatic": false,
+          "useGravity": false,
+          "inertia": 0.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "offset": [
+            -1.657318115234375,
+            16.92523193359375
+          ],
+          "isTrigger": false,
+          "restitution": 0.20000000298023224,
+          "friction": 0.4000000059604645,
+          "shape": "Box",
+          "halfSize": [
+            8.807952880859375,
+            9.92523193359375
+          ]
+        },
+        "DontDestroy": {
+          "key": "Player"
+        },
+        "Interactor": {
+          "action": "interagir"
+        },
+        "SpriteAnimator": {
+          "folder": "assets/characters/body",
+          "clip": "Idle",
+          "frameSize": [
+            128.0,
+            128.0
+          ],
+          "frames": 15,
+          "directions": 8,
+          "startAngle": 0.0,
+          "fps": 15.0,
+          "loop": true,
+          "facing": [
+            0.0,
+            1.0
+          ]
+        },
+        "Inventory": {
+          "capacity": 20,
+          "maxStack": 99,
+          "stacks": []
+        },
+        "Script": {
+          "behaviors": [
+            {
+              "name": "PlayerBehavior",
+              "properties": {
+                "speed": 120.0,
+                "shakeOnJump": 0.4000000059604645,
+                "idleClip": "Idle",
+                "moveClip": "Run",
+                "attackPrefab": "prefab/attacks/slash.prefab",
+                "attackClip": "Attack1",
+                "attackSound": "punch",
+                "attackDuration": 0.5,
+                "attackHitTime": 0.20000000298023224,
+                "magicPrefab": "prefab/attacks/fireball.prefab",
+                "magicClip": "Special1",
+                "magicDuration": 0.6000000238418579,
+                "magicHitTime": 0.3499999940395355,
+                "stepSound": "step",
+                "stepInterval": 0.3199999928474426
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "editor": {
@@ -497,14 +445,14 @@
       "pnj": "histoir"
     },
     "entityCategory": {
-      "7001000000000000002": "transi",
-      "7001000000000000003": "colectible",
-      "3642113923053432003": "pnj",
-      "4389005839651108933": "sound",
-      "18092514487157541069": "Personnages",
       "10968357490128802466": "map",
       "9932720423414607161": "jours nuit",
-      "7001000000000000001": "transi"
+      "7001000000000000001": "transi",
+      "7001000000000000002": "transi",
+      "3064720253970788253": "sound",
+      "3642113923053432003": "pnj",
+      "4389005839651108933": "sound",
+      "18092514487157541069": "Personnages"
     }
   }
 }

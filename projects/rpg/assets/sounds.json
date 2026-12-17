@@ -18,7 +18,7 @@
     "step": {
       "files": ["assets/sounds/step_grass_1.wav", "assets/sounds/step_grass_2.wav"],
       "bus": "sfx",
-      "volume": [0.20, 0.45],
+      "volume": [0.10, 0.35],
       "pitch": [0.92, 1.08],
       "maxInstances": 2
     },
@@ -29,6 +29,23 @@
       "stream": true,
       "volume": 1.5,
       "spatial": { "attenuation": "linear", "minDistance": 96, "maxDistance": 900 }
+    },
+    "cave" : {
+      "file" : "assets/sounds/cave.ogg",
+      "bus": "ambiance",
+      "loop": true,
+      "stream": true,
+      "volume": 1.0,
+      "spatial": { "attenuation": "linear", "minDistance": 96, "maxDistance": 10000 }
+    },
+    "village" : {
+
+      "file" : "assets/sounds/village.ogg",
+      "bus" : "ambiance",
+      "loop": true,
+      "stream": true,
+      "volume": 10.0,
+      "spatial": { "attenuation": "linear", "minDistance": 96, "maxDistance": 1000 }
     }
   }
 }
