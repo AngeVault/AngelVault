@@ -50,6 +50,23 @@
         <file>icons/buttons/brush_square@2x.png</file>
         <file>icons/buttons/brush_circle.png</file>
         <file>icons/buttons/brush_circle@2x.png</file>
+        <!-- barres flottantes de la scène : icônes blanches, teintées selon le thème (qproperty-iconColor) -->
+        <file>icons/tools/select.png</file>
+        <file>icons/tools/paint.png</file>
+        <file>icons/tools/erase.png</file>
+        <file>icons/tools/fill.png</file>
+        <file>icons/tools/pick.png</file>
+        <file>icons/tools/resize.png</file>
+        <file>icons/tools/play.png</file>
+        <file>icons/tools/pause.png</file>
+        <file>icons/tools/stop.png</file>
+        <file>icons/tools/grid.png</file>
+        <file>icons/tools/colliders.png</file>
+        <file>icons/tools/brush_square.png</file>
+        <file>icons/tools/brush_circle.png</file>
+        <file>icons/tools/resize_both.png</file>
+        <file>icons/tools/resize_shape.png</file>
+        <file>icons/tools/resize_collider.png</file>
         <!-- tilemaps et layers dans la hierarchy -->
         <file>icons/layers/grid.png</file>
         <file>icons/layers/grid@2x.png</file>

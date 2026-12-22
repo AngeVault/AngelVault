@@ -183,9 +183,9 @@
       "Play"
     ],
     "categoryParent": {
+      "background": "menu",
       "bouton": "menu",
-      "Play": "bouton",
-      "background": "menu"
+      "Play": "bouton"
     },
     "entityCategory": {
       "17048811644190208951": "background",

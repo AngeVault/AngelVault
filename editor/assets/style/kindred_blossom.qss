@@ -397,3 +397,16 @@ ads--CFloatingWidgetTitleBar QLabel { color: #ebe4fb; }
 
 /* ----- Panneau composants ----- */
 ComponentLibraryPanel, ComponentDropZone { qproperty-accentColor: #a8457f; }
+
+/* barres flottantes de la scène : fenêtres natives, fond opaque obligatoire */
+QFrame#sceneFloatingBar {
+    background: #2c2552;
+    border: 1px solid #a99ae6;
+    border-radius: 8px;
+    qproperty-iconColor: #ebe4fb;
+    qproperty-checkedIconColor: #ffffff;
+}
+QFrame#sceneFloatingBar QToolButton#paletteTool { padding: 3px; min-height: 0px; }
+QFrame#sceneFloatingBar QToolButton#paletteTool:!checked { background: transparent; border-color: transparent; }
+QFrame#sceneFloatingBar QToolButton#paletteTool:!checked:hover { border-color: #e87bb8; }
+QFrame#sceneToolbarSeparator { border: none; border-left: 1px solid #a99ae6; margin: 4px 4px; }

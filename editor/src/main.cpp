@@ -78,21 +78,21 @@ QString projectDir() {
     return QDir::cleanPath(QCoreApplication::applicationDirPath() + "/../projects/rpg");
 }
 
-// Panneau détachable (Qt Advanced Docking System) : on le glisse par son onglet, on le dépose sur un
-// repère (bord, centre = en onglet), on le fait flotter, on l'épingle sur le côté ou on le ferme.
+// panneau ADS : glissé par son onglet, flottant, épinglé sur le côté ou fermé
 ads::CDockWidget* makeDock(ads::CDockManager* manager, const QString& title, const QString& id, QWidget* content) {
     auto* dock = new ads::CDockWidget(manager, title);
-    dock->setObjectName(id);   // indispensable pour mémoriser la disposition
-    content->setAttribute(Qt::WA_StyledBackground);   // sinon le QSS ne dessine pas le fond
+    // indispensable pour mémoriser la disposition
+    dock->setObjectName(id);
+    // sinon le QSS ne dessine pas le fond
+    content->setAttribute(Qt::WA_StyledBackground);
     dock->setWidget(content);
-    dock->setMinimumSizeHintMode(ads::CDockWidget::MinimumSizeHintFromDockWidget);   // se réduit sans bloquer
+    // le panneau se réduit sans bloquer
+    dock->setMinimumSizeHintMode(ads::CDockWidget::MinimumSizeHintFromDockWidget);
     dock->setMinimumSize(120, 80);
     return dock;
 }
 
-// Icônes des petits boutons des panneaux (fermer, punaise, menu des onglets, réduire, détacher) :
-// PNG de assets/icons/dock/ (gris moyen, lisible sur les thèmes clairs comme sombres).
-// La version @2x de chaque fichier est chargée toute seule pour les écrans haute densité.
+// PNG gris moyen de assets/icons/dock/, lisibles sur tous les thèmes, le @2x est chargé tout seul
 QIcon dockIcon(ads::eIcon id) {
     const char* name = nullptr;
     switch (id) {
@@ -107,7 +107,7 @@ QIcon dockIcon(ads::eIcon id) {
     return QIcon(QStringLiteral(":/resources/icons/dock/%1.png").arg(QLatin1String(name)));
 }
 
-// Projets récents (Fichier > Récents), du plus récent au plus ancien
+// Fichier > Récents, du plus récent au plus ancien
 QStringList recentProjects() {
     QStringList list = QSettings().value("recentProjects").toStringList();
     list.erase(std::remove_if(list.begin(), list.end(), [](const QString& p) { return !QFileInfo::exists(p); }), list.end());
@@ -122,7 +122,7 @@ void addRecentProject(const QString& path) {
     QSettings().setValue("recentProjects", list);
 }
 
-// Laisse fermer la fenêtre seulement si canClose() le permet (modifications non enregistrées)
+// bloque la fermeture si canClose() refuse (modifications non enregistrées)
 class CloseGuard : public QObject {
 public:
     CloseGuard(QObject* parent, std::function<bool()> canClose) : QObject(parent), m_canClose(std::move(canClose)) {}
@@ -141,7 +141,7 @@ auto addLink = [](QMenu* menu, const QString& text, const QString& url) {
 
 int main(int argc, char** argv) {
 #ifdef __linux__
-    // sfml ne s'intègre que dans une fenêtre x11, donc xwayland sous wayland
+    // SFML ne s'intègre que dans une fenêtre X11, donc XWayland sous Wayland
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "xcb");
 #endif
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
@@ -150,24 +150,26 @@ int main(int argc, char** argv) {
     QStringList args = QCoreApplication::arguments();
     for (int i = 1; i < args.size(); ++i) args[i] = QFileInfo(args[i]).absoluteFilePath();
     QDir::setCurrent(QCoreApplication::applicationDirPath());
-    LogCapture::instance().install();                   // std::cout / std::cerr / sf::err() -> panneau Console
-    QApplication::setOrganizationName("AngeVault");   // pour QSettings (thème, etc.)
+    // std::cout / std::cerr / sf::err() -> panneau Console
+    LogCapture::instance().install();
+    // pour QSettings (thème, etc.)
+    QApplication::setOrganizationName("AngeVault");
     QApplication::setApplicationName("AngeVault Editor");
     app.setStyle(QStyleFactory::create("Fusion"));
     app.setFont(QFont("Segoe UI", 9));
 
-    // Scène éditée : état partagé par tous les panneaux (déclaré avant la fenêtre : il lui survit)
+    // partagé par tous les panneaux, déclaré avant la fenêtre pour lui survivre
     EditorContext ctx;
 
-    // Ouvre un .angproj et sa scène de départ
+    // ouvre aussi la scène de départ du projet
     auto openProjectFile = [&](const QString& path, QString* error) -> bool {
         if (!ctx.openProject(path, error)) return false;
         addRecentProject(path);
         return true;
     };
 
-    // AngeVaultEditor [projet.angproj] [scène]
-    {   // Projet ouvert au démarrage : celui passé en argument, le dernier ouvert (Fichier > Récents), sinon le RPG
+    // AngeVaultEditor [projet.angproj] [scène], sinon le dernier projet ouvert, sinon le RPG
+    {
         const QString rpgProject = projectDir() + "/rpg.angproj";
         QStringList candidates = recentProjects();
         candidates.append(rpgProject);
@@ -178,15 +180,16 @@ int main(int argc, char** argv) {
             std::cerr << "[Projet] " << err.toStdString() << std::endl;
         }
     }
-    if (args.size() > 2 && ctx.hasProject()) {   // scène demandée en argument
+    // scène demandée en argument
+    if (args.size() > 2 && ctx.hasProject()) {
         QString err;
         if (!ctx.openScene(args[2], &err)) std::cerr << "[Scene] " << err.toStdString() << std::endl;
     }
 
     CustomWindow window;
     ThemeManager themes(&window);
-    themes.restoreSaved();                              // dernier thème choisi
-    // Titre : projet — scène (* = modifications non enregistrées)
+    themes.restoreSaved();
+    // titre : projet — scène (* = modifications non enregistrées)
     auto updateTitle = [&] {
         const QString project = ctx.hasProject() ? QString::fromStdString(ctx.project().name) + "  —  " : QString();
         window.setWindowTitle(QString("%1%2%3  —  AngeVault Editor").arg(project, ctx.sceneName(), ctx.isDirty() ? " *" : ""));
@@ -197,10 +200,11 @@ int main(int argc, char** argv) {
     window.setWindowIcon(QIcon(":/resources/icons/icon.png"));
     window.setMinimumSize(640, 400);
 
-    // --- Menus de la barre de titre :
+    // menus dans la barre de titre
     QMenu* file = window.addMenu("&Fichier");
     QAction* newProjectAction = addAction(file, "Nouveau projet...");
-    QAction* openAction = addAction(file, "Ouvrir...", QKeySequence::Open);   // .angproj ou .scene
+    // .angproj ou .scene
+    QAction* openAction = addAction(file, "Ouvrir...", QKeySequence::Open);
     QMenu* recent = file->addMenu("Récents");
     file->addSeparator();
     QAction* newSceneAction = addAction(file, "Nouvelle scène", QKeySequence::New);
@@ -213,7 +217,8 @@ int main(int argc, char** argv) {
     QMenu* edit = window.addMenu("&Édition");
     QAction* undoAction = addAction(edit, "Annuler", QKeySequence::Undo);
     QAction* redoAction = addAction(edit, "Rétablir", QKeySequence::Redo);
-    {   // Ctrl+Y et Ctrl+Maj+Z partout (sans doublon : Windows a déjà Ctrl+Y)
+    // Ctrl+Y et Ctrl+Maj+Z partout, sans doublon car Windows a déjà Ctrl+Y
+    {
         QList<QKeySequence> keys = QKeySequence::keyBindings(QKeySequence::Redo);
         for (const QKeySequence& k : { QKeySequence(Qt::CTRL | Qt::Key_Y), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z) })
             if (!keys.contains(k)) keys << k;
@@ -233,9 +238,11 @@ int main(int argc, char** argv) {
     QObject::connect(addAction(edit, "Coller", QKeySequence::Paste), &QAction::triggered, &ctx, &EditorContext::paste);
     edit->addSeparator();
     addAction(edit, "Préférences...", QKeySequence(Qt::CTRL | Qt::Key_Comma));
-    QAction* inputSettings = addAction(edit, "Input Manager...");   // actions d'entrée du projet (assets/input.cfg)
-    QAction* gameSettings = addAction(edit, "Paramètres du jeu...");   // assets/settings.cfg du projet
-    edit->addMenu(themes.createMenu(edit));             // Sombre / Néon rose / fichier .qss
+    // actions d'entrée du projet (assets/input.cfg)
+    QAction* inputSettings = addAction(edit, "Input Manager...");
+    // assets/settings.cfg du projet
+    QAction* gameSettings = addAction(edit, "Paramètres du jeu...");
+    edit->addMenu(themes.createMenu(edit));
 
     QMenu* view = window.addMenu("&Affichage");
     QAction* grid = addAction(view, "Grille", QKeySequence(Qt::CTRL | Qt::Key_G));
@@ -251,27 +258,31 @@ int main(int argc, char** argv) {
     });
 
     view->addSeparator();
-    QMenu* windowsMenu = view->addMenu("Fenêtres");   // rempli plus bas, une fois les panneaux créés
+    // rempli plus bas, une fois les panneaux créés
+    QMenu* windowsMenu = view->addMenu("Fenêtres");
 
     QMenu* help = window.addMenu("&Aide");
-    addLink(help, "À propos d'AngeVault", "https://angevault.netlify.app/accueil");
-    addLink(help, "Documentation", "https://angevault.netlify.app/docs");
+    addLink(help, "À propos d'AngeVault", "https://ange-vault.netlify.app/");
+    addLink(help, "Documentation", "https://ange-vault.netlify.app/modules.html");
     addLink(help, "Signaler un bug", "https://github.com/AngeVault/angelVault/issues");
 
-    // --- Vue centrale : tilemap + entités ---
-    // La vue de jeu s'empile par-dessus pendant que l'on joue.
-    // Au-dessus : la barre des outils d'entités (Sélection, Taille), cachée pendant que l'on joue.
+    // Vue centrale : tilemap + entités 
+    // La vue de jeu s'empile par-dessus pendant que l'on joue. https://pokebonk.com/coop/8YJM
     auto* central = new QWidget;
     central->setObjectName("sceneCentral");
     central->setAttribute(Qt::WA_StyledBackground);
     auto* centralLayout = new QVBoxLayout(central);
     centralLayout->setContentsMargins(0, 0, 0, 0);
     centralLayout->setSpacing(0);
-    auto* sceneToolbar = new SceneToolbar(ctx);
-    window.addActions(sceneToolbar->toolActions());   // R partout dans la fenêtre
-    centralLayout->addWidget(sceneToolbar);
     auto* tilemapView = new TilemapView(ctx);
     centralLayout->addWidget(tilemapView, 1);
+    // barres flottantes par-dessus la vue, raccourcis valables dans toute la fenêtre
+    auto* sceneToolbar = new SceneToolbar(ctx, central);
+    window.addActions(sceneToolbar->toolActions());
+    grid->setToolTip("grille");
+    colliders->setToolTip("collisions");
+    sceneToolbar->addViewAction(grid, "grid");
+    sceneToolbar->addViewAction(colliders, "colliders");
 
     // contenu du dock Game : la GameView y est ajoutée pendant le jeu (F5)
     auto* gameHost = new QWidget;
@@ -295,23 +306,26 @@ int main(int argc, char** argv) {
     });
     window.statusBar()->showMessage("Molette : zoom  —  clic droit / molette + glisser : déplacer  —  F5 : jouer");
 
-    // --- Panneaux : Hierarchy / Inspector / Project / Console / Tile Palette ---
-    // Qt Advanced Docking System : glisser un onglet affiche des repères (comme Visual Studio) ;
-    // centre = empiler en onglet, flèches = coller sur ce bord. Double-clic sur l'onglet = flottant.
-    // Les options globales se règlent AVANT de créer le gestionnaire.
+    // options globales d'ADS : à régler avant de créer le gestionnaire
     using ads::CDockManager;
-    CDockManager::setConfigFlags(CDockManager::DefaultNonOpaqueConfig);   // aperçu pendant le glisser (la vue SFML ne bouge pas)
-    CDockManager::setConfigFlag(CDockManager::FocusHighlighting, true);              // onglet du panneau actif souligné
+    // aperçu pendant le glisser, la vue SFML ne bouge pas
+    CDockManager::setConfigFlags(CDockManager::DefaultNonOpaqueConfig);
+    // onglet du panneau actif souligné
+    CDockManager::setConfigFlag(CDockManager::FocusHighlighting, true);
     CDockManager::setConfigFlag(CDockManager::EqualSplitOnInsertion, true);
-    CDockManager::setConfigFlag(CDockManager::DockAreaHasUndockButton, false);       // double-clic ou glisser suffit
+    // double-clic ou glisser suffit pour détacher
+    CDockManager::setConfigFlag(CDockManager::DockAreaHasUndockButton, false);
     CDockManager::setConfigFlag(CDockManager::DockAreaDynamicTabsMenuButtonVisibility, true);
     CDockManager::setConfigFlag(CDockManager::MiddleMouseButtonClosesTab, true);
-    CDockManager::setAutoHideConfigFlags(CDockManager::DefaultAutoHideConfig);   // épingler sur le côté (comme VS)
+    // épingler sur le côté (comme VS)
+    CDockManager::setAutoHideConfigFlags(CDockManager::DefaultAutoHideConfig);
     for (ads::eIcon id : { ads::TabCloseIcon, ads::AutoHideIcon, ads::DockAreaMenuIcon, ads::DockAreaUndockIcon,
                            ads::DockAreaCloseIcon, ads::DockAreaMinimizeIcon })
         CDockManager::iconProvider().registerCustomIcon(id, dockIcon(id));
-    auto* docks = new CDockManager(&window);   // devient la zone centrale de la fenêtre
-    docks->setStyleSheet(QString());           // le style vient des thèmes (QSS de l'application)
+    // devient la zone centrale de la fenêtre
+    auto* docks = new CDockManager(&window);
+    // le style vient des thèmes (QSS de l'application)
+    docks->setStyleSheet(QString());
 
     // la scène : un dock comme les autres (onglet, flottant), mais jamais fermée
     ads::CDockWidget* sceneDock = makeDock(docks, "Scène", "dockScene", central);
@@ -321,7 +335,8 @@ int main(int argc, char** argv) {
     ads::CDockWidget* gameDock = makeDock(docks, "Game", "dockGame", gameHost);
     gameDock->setFeature(ads::CDockWidget::DockWidgetClosable, false);
     gameDock->setFeature(ads::CDockWidget::DockWidgetPinnable, false);
-    docks->addDockWidget(ads::CenterDockWidgetArea, gameDock, sceneArea);   // en onglet avec la scène
+    // en onglet avec la scène
+    docks->addDockWidget(ads::CenterDockWidgetArea, gameDock, sceneArea);
     sceneDock->setAsCurrentTab();
 
     auto* palettePanel = new TilePalettePanel(ctx);
@@ -340,12 +355,12 @@ int main(int argc, char** argv) {
         if (libraryDock->isAutoHide() && libraryDock->autoHideDockContainer()) libraryDock->autoHideDockContainer()->collapseView(false);
         else libraryDock->setAsCurrentTab();
         if (QWidget* top = libraryDock->window()) { top->raise(); top->activateWindow(); }
-        QTimer::singleShot(0, libraryPanel, &ComponentLibraryPanel::reveal);   // une fois le dock affiché et à sa taille
+        // une fois le dock affiché et à sa taille
+        QTimer::singleShot(0, libraryPanel, &ComponentLibraryPanel::reveal);
     });
     ads::CDockWidget* paletteDock   = makeDock(docks, "Tile Palette", "dockTilePalette", palettePanel);
-    window.addActions(palettePanel->toolActions());   // V / B / E / G / I et taille du pinceau partout dans la fenêtre
 
-    // Disposition par défaut : Hierarchy + Tile Palette à gauche, Inspector à droite, Project + Console en bas
+    // disposition par défaut : Hierarchy + Tile Palette à gauche, Inspector à droite, Project + Console en bas
     ads::CDockAreaWidget* leftArea   = docks->addDockWidget(ads::LeftDockWidgetArea, hierarchyDock);
     docks->addDockWidget(ads::BottomDockWidgetArea, paletteDock, leftArea);
     docks->addDockWidget(ads::RightDockWidgetArea, inspectorDock);
@@ -371,11 +386,12 @@ int main(int argc, char** argv) {
     });
     QAction* resetLayout = windowsMenu->addAction("Réinitialiser la disposition");
 
-    // Mémorise la disposition (après l'affichage, quand les tailles sont connues)
-    constexpr int kLayoutVersion = 7;   // 7 : dock composants
+    // version 7 : dock composants
+    constexpr int kLayoutVersion = 7;
     QByteArray defaultLayout;
+    // disposition mémorisée après l'affichage, quand les tailles sont connues
     QTimer::singleShot(0, &window, [&] {
-        // Tailles de départ : le séparateur qui contient `area` dans ce sens (si le nombre de parts correspond)
+        // tailles de départ du séparateur qui contient `area` dans ce sens, si le nombre de parts correspond
         const auto sizeSplitter = [](QWidget* area, Qt::Orientation orientation, QList<int> sizes) {
             for (QWidget* w = area; w; w = w->parentWidget()) {
                 auto* splitter = qobject_cast<QSplitter*>(w->parentWidget());
@@ -385,15 +401,19 @@ int main(int argc, char** argv) {
                     for (int i = 0; i < splitter->count(); ++i) total += splitter->sizes().at(i);
                     int fixed = 0;
                     for (int v : sizes) fixed += std::max(0, v);
-                    for (int& v : sizes) if (v < 0) v = std::max(100, total - fixed);   // -1 = le reste
+                    // -1 = le reste
+                    for (int& v : sizes) if (v < 0) v = std::max(100, total - fixed);
                     splitter->setSizes(sizes);
                     return;
                 }
             }
         };
-        sizeSplitter(leftArea, Qt::Horizontal, { 380, -1, 320 });     // gauche | scène | droite
-        sizeSplitter(leftArea, Qt::Vertical, { 230, 520 });           // Hierarchy / Tile Palette
-        sizeSplitter(bottomArea, Qt::Vertical, { -1, 220 });          // scène / Project + Console
+        // gauche | scène | droite
+        sizeSplitter(leftArea, Qt::Horizontal, { 380, -1, 320 });
+        // Hierarchy / Tile Palette
+        sizeSplitter(leftArea, Qt::Vertical, { 230, 520 });
+        // scène / Project + Console
+        sizeSplitter(bottomArea, Qt::Vertical, { -1, 220 });
         defaultLayout = docks->saveState(kLayoutVersion);
         const QByteArray saved = QSettings().value("ui/adsLayout").toByteArray();
         if (!saved.isEmpty()) docks->restoreState(saved, kLayoutVersion);
@@ -415,30 +435,36 @@ int main(int argc, char** argv) {
 
     std::cout << "[Editeur] Scene chargee : " << ctx.entities().size() << " entites" << std::endl;
 
-    // --- Exécuter ---
-    //  F5       : jouer dans l'éditeur (la scène du RPG remplace la vue tilemap)
-    //  F6       : pause / reprise
-    //  Maj+F5   : arrêter et revenir à la tilemap
-    //  Ctrl+F5  : lancer le player dans sa propre fenêtre
+    // F5 jouer dans l'éditeur, F6 pause, Maj+F5 retour à la tilemap, Ctrl+F5 player dans sa fenêtre
     QMenu* run = window.addMenu("E&xécuter");
-    window.menuBar()->insertMenu(help->menuAction(), run);   // placé avant « Aide »
+    // placé avant « Aide »
+    window.menuBar()->insertMenu(help->menuAction(), run);
     QAction* play  = addAction(run, "Jouer", QKeySequence(Qt::Key_F5));
     QAction* pause = addAction(run, "Pause", QKeySequence(Qt::Key_F6));
     QAction* stop  = addAction(run, "Arrêter", QKeySequence(Qt::SHIFT | Qt::Key_F5));
     run->addSeparator();
     QAction* playExternal = addAction(run, "Lancer (fenêtre séparée)", QKeySequence(Qt::CTRL | Qt::Key_F5));
     run->addSeparator();
-    QAction* buildAction = addAction(run, "Compiler", QKeySequence(Qt::CTRL | Qt::Key_B));   // code du projet, puis rechargé
+    // compile le code du projet puis le recharge
+    QAction* buildAction = addAction(run, "Compiler", QKeySequence(Qt::CTRL | Qt::Key_B));
     run->addSeparator();
     QAction* systemsAction = addAction(run, "Systèmes...", QKeySequence());
     pause->setCheckable(true);
     pause->setEnabled(false);
     stop->setEnabled(false);
+    play->setToolTip("jouer (F5)");
+    pause->setToolTip("pause (F6)");
+    stop->setToolTip("arrêter");
+    sceneToolbar->addPlayAction(play, "play");
+    sceneToolbar->addPlayAction(pause, "pause");
+    sceneToolbar->addPlayAction(stop, "stop");
+    sceneToolbar->addPlayBarTo(gameHost);
 
     GameView* gameView = nullptr;
     ProjectBuild build;
     QProcess gameProcess;
-    gameProcess.setWorkingDirectory(QCoreApplication::applicationDirPath());   // pour trouver assets/
+    // pour trouver assets/
+    gameProcess.setWorkingDirectory(QCoreApplication::applicationDirPath());
 
     auto inputPath = [&]() -> QString {
         if (!ctx.hasProject()) return projectDir() + "/assets/input.cfg";
@@ -511,7 +537,8 @@ int main(int argc, char** argv) {
         };
         if (gameView && gameView->game()) collect(*gameView->game());
         else if (sf::RenderWindow* target = tilemapView->window()) {
-            Game probe(*target);               // un Game vide, juste pour lister ses systèmes
+            // un Game vide, juste pour lister ses systèmes
+            Game probe(*target);
             GameSystemRegistry::registerSystems(probe);
             collect(probe);
         }
@@ -528,7 +555,8 @@ int main(int argc, char** argv) {
     auto updatePlayState = [&] {
         const bool inEditor = gameView != nullptr;
         const bool external = gameProcess.state() != QProcess::NotRunning;
-        const bool building = build.isRunning();   // la relance fermerait le jeu
+        // la relance fermerait le jeu
+        const bool building = build.isRunning();
         play->setEnabled(!inEditor && !building);
         pause->setEnabled(inEditor);
         stop->setEnabled(inEditor || external);
@@ -544,21 +572,25 @@ int main(int argc, char** argv) {
 
     QObject::connect(play, &QAction::triggered, [&] {
         if (gameView) return;
-        GameView::MapCopies maps;   // tilemaps telles qu'elles sont dans l'éditeur (même non enregistrées)
+        // tilemaps telles qu'elles sont dans l'éditeur, même non enregistrées
+        GameView::MapCopies maps;
         ctx.scene().view<Tilemap>([&](Entity, Tilemap& tm) {
             if (!tm.data) return;
             auto copy = std::make_shared<TileMapData>(*tm.data);
-            for (int l = 0; l < copy->layerCount(); ++l) copy->layer(l)->hidden = false;   // caché dans l'éditeur seulement
+            // caché dans l'éditeur seulement
+            for (int l = 0; l < copy->layerCount(); ++l) copy->layer(l)->hidden = false;
             maps[tm.file] = std::move(copy);
         });
+        // le jeu tourne sur une copie de la scène
         gameView = new GameView(ctx.sceneSnapshot(), inputPath(), ctx.projectDir(), std::move(maps), ctx.project().systems,
-                                ctx.gameScreenSize());   // une COPIE de la scène
+                                ctx.gameScreenSize());
         GameSettings settings;
         if (QFile f(settingsPath()); f.open(QIODevice::ReadOnly)) settings.loadFromString(f.readAll().toStdString());
         gameView->applySettings(settings);
         gameLayout->addWidget(gameView);
         gameDock->toggleView(true);
-        gameDock->setAsCurrentTab();   // devant la scène si elles partagent un onglet
+        // devant la scène si elles partagent un onglet
+        gameDock->setAsCurrentTab();
         gameView->setFocus();
         pause->setChecked(false);
         updatePlayState();
@@ -571,13 +603,15 @@ int main(int argc, char** argv) {
     QObject::connect(stop, &QAction::triggered, [&] {
         if (gameView) {
             if (gameDock->dockAreaWidget() == sceneDock->dockAreaWidget()) sceneDock->setAsCurrentTab();
-            delete gameView;                      // arrête le jeu (onStop des systèmes), le retire du dock
+            // arrête le jeu (onStop des systèmes) et le retire du dock
+            delete gameView;
             gameView = nullptr;
             pause->setChecked(false);
             window.statusBar()->showMessage("Jeu arrêté.", 3000);
         }
         if (gameProcess.state() != QProcess::NotRunning) {
-            gameProcess.terminate();                  // demande la fermeture de la fenêtre
+            // demande la fermeture de la fenêtre
+            gameProcess.terminate();
             if (!gameProcess.waitForFinished(1500)) gameProcess.kill();
         }
         updatePlayState();
@@ -597,7 +631,8 @@ int main(int argc, char** argv) {
             QString err;
             if (!ctx.saveScene(&err)) { QMessageBox::warning(&window, "Enregistrement impossible", err); return; }
         }
-        QStringList args{ ctx.projectFile() };   // AngeVaultPlayer <projet.angproj> <scène>
+        // AngeVaultPlayer <projet.angproj> <scène>
+        QStringList args{ ctx.projectFile() };
         if (!ctx.scenePath().isEmpty()) args << ctx.scenePath();
         gameProcess.start(exe, args);
     });
@@ -613,7 +648,6 @@ int main(int argc, char** argv) {
             window.statusBar()->showMessage("Impossible de lancer le jeu : " + gameProcess.errorString(), 5000);
     });
 
-    // --- Fichier : ouvrir / enregistrer ---------------------------------------------------------
     std::function<bool()> saveSceneAs = [&]() -> bool {
         const QString dir = ctx.hasProject() ? ctx.projectDir() + "/scenes" : QDir::homePath();
         const QString suggested = ctx.scenePath().isEmpty() ? dir + "/nouvelle.scene" : ctx.scenePath();
@@ -632,7 +666,7 @@ int main(int argc, char** argv) {
         window.statusBar()->showMessage("Scène enregistrée : " + QDir::toNativeSeparators(ctx.scenePath()), 4000);
         return true;
     };
-    // Avant de quitter / ouvrir autre chose : proposer d'enregistrer. false = annuler.
+    // avant de quitter ou d'ouvrir autre chose, false = annuler
     auto maybeSave = [&]() -> bool {
         if (!ctx.isDirty()) return true;
         const auto answer = QMessageBox::question(&window, "Modifications non enregistrées",
@@ -657,7 +691,7 @@ int main(int argc, char** argv) {
         if (ok && isProject) compileIfStale();
     };
 
-    // bouton façon unreal en bas à droite : même chose que Ctrl+B
+    // bouton façon Unreal en bas à droite, comme Ctrl+B
     auto* compileButton = new CompileButton;
     window.statusBar()->addPermanentWidget(compileButton);
     QObject::connect(compileButton, &QToolButton::clicked, buildAction, &QAction::trigger);
@@ -707,11 +741,13 @@ int main(int argc, char** argv) {
             QMessageBox::warning(&window, "Création impossible", QString::fromUtf8(err.c_str()));
             return;
         }
-        QString codeErr;   // de quoi écrire du c++ tout de suite (Ctrl+B)
+        // de quoi écrire du C++ tout de suite (Ctrl+B)
+        QString codeErr;
         if (!ProjectBuild::createCode(dir, name, &codeErr)) QMessageBox::warning(&window, "Création impossible", codeErr);
         openFile(QString::fromStdString(created.filePath));
     });
-    QObject::connect(recent, &QMenu::aboutToShow, [&] {   // liste à jour à chaque ouverture du menu
+    // liste à jour à chaque ouverture du menu
+    QObject::connect(recent, &QMenu::aboutToShow, [&] {
         recent->clear();
         const QStringList list = recentProjects();
         if (list.isEmpty()) recent->addAction("(aucun)")->setEnabled(false);
@@ -721,7 +757,7 @@ int main(int argc, char** argv) {
         }
     });
     QObject::connect(projectPanel, &ProjectPanel::sceneOpenRequested, [&](const QString& path) { openFile(path); });
-    // Entités glissées de la Hierarchy vers le panneau Project : un prefab par entité, dans ce dossier
+    // entités glissées de la Hierarchy vers le panneau Project : un prefab par entité, dans ce dossier
     QObject::connect(projectPanel, &ProjectPanel::entitiesDropped, [&](const QByteArray& data, const QString& dir) {
         for (Entity e : ctx.entitiesFromMime(data)) {
             QString err;
@@ -737,14 +773,17 @@ int main(int argc, char** argv) {
     QObject::connect(&ctx, &EditorContext::documentChanged, projectPanel, [&] {
         if (ctx.hasProject()) projectPanel->setRootDir(ctx.projectDir());
     });
-    window.installEventFilter(new CloseGuard(&window, maybeSave));   // quitter : enregistrer ?
+    // quitter : proposer d'enregistrer
+    window.installEventFilter(new CloseGuard(&window, maybeSave));
 
     window.resize(1280, 780);
     window.show();
     compileIfStale();
     const int result = app.exec();
-    delete gameView;                                // arrête proprement le jeu en cours
-    if (gameProcess.state() != QProcess::NotRunning) {   // on ferme aussi le jeu lancé
+    // arrête proprement le jeu en cours
+    delete gameView;
+    // ferme aussi le jeu lancé à part
+    if (gameProcess.state() != QProcess::NotRunning) {
         gameProcess.terminate();
         if (!gameProcess.waitForFinished(1500)) gameProcess.kill();
     }

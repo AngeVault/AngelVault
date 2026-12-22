@@ -42,14 +42,14 @@ constexpr int kIcon = 24;
 QString qs(const std::string& s) { return QString::fromUtf8(s.data(), qsizetype(s.size())); }
 std::string utf8(const QString& s) { return s.toUtf8().toStdString(); }
 
-// Aperçu d'un tileset : sa tile « représentative » (case pleine pour un autotile)
+// aperçu : la tile représentative (case pleine pour un autotile)
 QIcon tilesetIcon(const TileMapData& map, const Tileset& ts) {
     QPixmap pix(kIcon, kIcon);
     pix.fill(Qt::transparent);
     if (ts.missing || ts.count <= 0) return QIcon(pix);
     const QString path = qs(map.resolve(ts.image));
     const sf::IntRect r = ts.rect(ts.previewTile());
-    // Cache : la palette est refaite souvent (Ctrl+Z, sélection), l'image ne change presque jamais
+    // cache car la palette est refaite souvent (Ctrl+Z, sélection) mais l'image presque jamais
     static QHash<QString, QIcon> cache;
     const QString key = QString("%1|%2,%3,%4,%5|%6").arg(path).arg(r.position.x).arg(r.position.y)
                             .arg(r.size.x).arg(r.size.y).arg(QFileInfo(path).lastModified().toMSecsSinceEpoch());
@@ -89,117 +89,6 @@ TilePalettePanel::TilePalettePanel(EditorContext& context, QWidget* parent) : QW
     layout->setContentsMargins(6, 6, 6, 6);
     layout->setSpacing(6);
 
-    // ---------------- Outils ----------------
-    auto* toolsRow = new QHBoxLayout;
-    toolsRow->setSpacing(3);
-    m_tools = new QButtonGroup(this);
-    m_tools->setExclusive(true);
-    struct ToolDef { EditorTool tool; QString text; QString tip; QKeySequence key; };
-    const ToolDef defs[] = {
-        { EditorTool::Select, tr("Sélection"), tr("Sélectionner et déplacer des entités (V)"),               QKeySequence(Qt::Key_V) },
-        { EditorTool::Paint,  tr("Pinceau"),   tr("Peindre (B)\nMaj + clic : ligne droite   Alt + clic : pipette"), QKeySequence(Qt::Key_B) },
-        { EditorTool::Erase,  tr("Gomme"),     tr("Effacer (E)"),                                             QKeySequence(Qt::Key_E) },
-        { EditorTool::Fill,   tr("Remplir"),   tr("Remplir une zone de cases identiques (G)"),               QKeySequence(Qt::Key_G) },
-        { EditorTool::Pick,   tr("Pipette"),   tr("Prendre la tile d'une case (I, ou Alt + clic)"),          QKeySequence(Qt::Key_I) },
-    };
-    for (const ToolDef& d : defs) {
-        auto* b = new QToolButton;
-        b->setObjectName("paletteTool");
-        b->setText(d.text);
-        b->setToolTip(d.tip);
-        b->setCheckable(true);
-        b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        m_tools->addButton(b, int(d.tool));
-        toolsRow->addWidget(b);
-
-        // Raccourci (un champ texte qui a le focus garde ses lettres)
-        auto* shortcut = new QAction(d.text, this);
-        shortcut->setShortcut(d.key);
-        shortcut->setShortcutContext(Qt::WindowShortcut);
-        const EditorTool tool = d.tool;
-        connect(shortcut, &QAction::triggered, this, [this, tool] { m_ctx.setTool(tool); });
-        m_toolActions.push_back(shortcut);
-    }
-    layout->addLayout(toolsRow);
-    connect(m_tools, &QButtonGroup::idClicked, this, [this](int id) { m_ctx.setTool(EditorTool(id)); });
-
-    // ---------------- Pinceau ----------------
-    m_brushBox = new QWidget;
-    auto* bv = new QVBoxLayout(m_brushBox);
-    bv->setContentsMargins(0, 0, 0, 0);
-    bv->setSpacing(4);
-    auto* quickRow = new QHBoxLayout;
-    quickRow->setSpacing(3);
-    auto* sizeTitle = new QLabel(tr("Pinceau"));
-    sizeTitle->setObjectName("paletteSectionTitle");
-    quickRow->addWidget(sizeTitle);
-    m_quickSizes = new QButtonGroup(this);
-    m_quickSizes->setExclusive(false);   // aucune coché si la taille n'est pas une des tailles rapides
-    for (int s : { 1, 2, 3, 5, 9 }) {
-        auto* b = new QToolButton;
-        b->setObjectName("paletteTool");
-        b->setText(QString::number(s));
-        b->setToolTip(tr("Pinceau de %1 x %1 case(s)").arg(s));
-        b->setCheckable(true);
-        b->setFixedWidth(30);
-        m_quickSizes->addButton(b, s);
-        quickRow->addWidget(b);
-    }
-    quickRow->addStretch(1);
-    m_square = new QToolButton;
-    m_circle = new QToolButton;
-    m_square->setIcon(QIcon(":/resources/icons/buttons/brush_square.png"));
-    m_circle->setIcon(QIcon(":/resources/icons/buttons/brush_circle.png"));
-    m_square->setToolTip(tr("Pinceau carré"));
-    m_circle->setToolTip(tr("Pinceau rond"));
-    auto* shapes = new QButtonGroup(this);
-    for (QToolButton* b : { m_square, m_circle }) {
-        b->setObjectName("paletteTool");
-        b->setCheckable(true);
-        b->setFixedWidth(30);
-        shapes->addButton(b);
-        quickRow->addWidget(b);
-    }
-    bv->addLayout(quickRow);
-
-    auto* sliderRow = new QHBoxLayout;
-    m_brushSlider = new QSlider(Qt::Horizontal);
-    m_brushSlider->setRange(1, EditorContext::kMaxBrushSize);
-    m_brushSlider->setPageStep(2);
-    m_brushSpin = new QSpinBox;
-    m_brushSpin->setRange(1, EditorContext::kMaxBrushSize);
-    m_brushSpin->setSuffix(tr(" case(s)"));
-    m_brushSpin->setToolTip(tr("Côté du pinceau, en cases"));
-    sliderRow->addWidget(m_brushSlider, 1);
-    sliderRow->addWidget(m_brushSpin);
-    bv->addLayout(sliderRow);
-    auto* brushHelp = new QLabel(tr("Ctrl+molette ou [ ] : taille · Maj+clic : ligne · Alt+clic : pipette"));
-    brushHelp->setObjectName("paletteHelp");
-    brushHelp->setWordWrap(true);
-    bv->addWidget(brushHelp);
-    layout->addWidget(m_brushBox);
-
-    connect(m_quickSizes, &QButtonGroup::idClicked, &m_ctx, &EditorContext::setBrushSize);
-    connect(m_brushSlider, &QSlider::valueChanged, &m_ctx, &EditorContext::setBrushSize);
-    connect(m_brushSpin, &QSpinBox::valueChanged, &m_ctx, &EditorContext::setBrushSize);
-    connect(m_square, &QToolButton::clicked, this, [this] { m_ctx.setBrushShape(BrushShape::Square); });
-    connect(m_circle, &QToolButton::clicked, this, [this] { m_ctx.setBrushShape(BrushShape::Circle); });
-
-    // Raccourcis de taille : [ ] (QWERTY) et - + (AZERTY : touches sans AltGr)
-    struct SizeKey { QKeySequence key; int delta; };
-    const SizeKey sizeKeys[] = { { QKeySequence(Qt::Key_BracketLeft), -1 }, { QKeySequence(Qt::Key_BracketRight), +1 },
-                                 { QKeySequence(Qt::Key_Minus), -1 },       { QKeySequence(Qt::Key_Plus), +1 },
-                                 { QKeySequence(Qt::Key_Equal), +1 } };
-    for (const SizeKey& k : sizeKeys) {
-        auto* a = new QAction(k.delta < 0 ? tr("Pinceau plus petit") : tr("Pinceau plus grand"), this);
-        a->setShortcut(k.key);
-        a->setShortcutContext(Qt::WindowShortcut);
-        const int delta = k.delta;
-        connect(a, &QAction::triggered, this, [this, delta] { m_ctx.setBrushSize(m_ctx.brushSize() + delta); });
-        m_toolActions.push_back(a);
-    }
-
-    // ---------------- Tilesets ----------------
     auto* title = new QLabel(tr("Tilesets"));
     title->setObjectName("paletteSectionTitle");
     layout->addWidget(title);
@@ -265,7 +154,8 @@ TilePalettePanel::TilePalettePanel(EditorContext& context, QWidget* parent) : QW
         TileBrush b = m_ctx.brush();
         if (!b.valid()) return;
         b.autotile = on;
-        if (!on) {   // retour à la tile choisie dans la grille
+        // décoché : retour à la tile choisie dans la grille
+        if (!on) {
             const QRect sel = m_view->selection();
             if (const Tileset* ts = m_ctx.activeMap() ? m_ctx.activeMap()->tileset(b.slot) : nullptr; ts && sel.isValid()) {
                 b.tile = std::max(0, ts->tileIndex(sel.left(), sel.top()));
@@ -302,16 +192,8 @@ TilePalettePanel::TilePalettePanel(EditorContext& context, QWidget* parent) : QW
     layout->addWidget(m_mapInfo);
 
     connect(&m_ctx, &EditorContext::tilemapChanged, this, &TilePalettePanel::buildTilesets);
-    connect(&m_ctx, &EditorContext::toolChanged, this, &TilePalettePanel::syncTool);
     connect(&m_ctx, &EditorContext::brushChanged, this, &TilePalettePanel::syncBrush);
-    connect(&m_ctx, &EditorContext::brushSizeChanged, this, &TilePalettePanel::syncBrushSize);
-    connect(&m_ctx, &EditorContext::brushShapeChanged, this, [this](BrushShape s) {
-        (s == BrushShape::Circle ? m_circle : m_square)->setChecked(true);
-    });
-    (m_ctx.brushShape() == BrushShape::Circle ? m_circle : m_square)->setChecked(true);
-    syncBrushSize(m_ctx.brushSize());
     buildTilesets();
-    syncTool(m_ctx.tool());
 }
 
 QString TilePalettePanel::projectDir() const { return m_ctx.projectDir(); }
@@ -322,13 +204,11 @@ int TilePalettePanel::currentSlot() const {
 }
 
 bool TilePalettePanel::eventFilter(QObject* watched, QEvent* event) {
-    // La grille tient en largeur tant que l'utilisateur n'a pas zoomé lui-même (Ctrl + molette)
+    // la grille tient en largeur tant que l'utilisateur n'a pas zoomé (Ctrl + molette)
     if (watched == m_scroll->viewport() && event->type() == QEvent::Resize && !m_view->userZoomed())
         m_view->fitWidth(m_scroll->viewport()->width());
     return QWidget::eventFilter(watched, event);
 }
-
-// ---- Liste des tilesets ----------------------------------------------------------------------------
 
 void TilePalettePanel::buildTilesets() {
     TileMapData* map = m_ctx.activeMap();
@@ -368,7 +248,7 @@ void TilePalettePanel::buildTilesets() {
                                                    "images séparées ou fichier .tileset).")));
     }
 
-    // Le pinceau garde son tileset s'il existe encore, sinon le premier
+    // le pinceau garde son tileset s'il existe encore, sinon le premier
     TileBrush b = m_ctx.brush();
     if (!any) {
         if (b.valid()) m_ctx.setBrush(TileBrush{});
@@ -385,7 +265,8 @@ void TilePalettePanel::buildTilesets() {
         b.width = b.height = 1;
         m_ctx.setBrush(b);
     }
-    m_shownSlot = -2;   // la grille est redessinée (le tileset a pu changer)
+    // force le redessin de la grille, le tileset a pu changer
+    m_shownSlot = -2;
     syncBrush(m_ctx.brush());
 }
 
@@ -456,23 +337,6 @@ void TilePalettePanel::syncBrush(const TileBrush& b) {
     else m_selectionInfo->setText(tr("%1 : tile %2").arg(qs(ts->name)).arg(b.tile));
 }
 
-void TilePalettePanel::syncTool(EditorTool tool) {
-    if (QAbstractButton* b = m_tools->button(int(tool))) { b->setChecked(true); return; }
-    // Outil de la barre de la scène (Taille) : aucun outil de la palette coché
-    m_tools->setExclusive(false);
-    for (QAbstractButton* other : m_tools->buttons()) other->setChecked(false);
-    m_tools->setExclusive(true);
-}
-
-void TilePalettePanel::syncBrushSize(int size) {
-    QSignalBlocker a(m_brushSlider), b(m_brushSpin);
-    m_brushSlider->setValue(size);
-    m_brushSpin->setValue(size);
-    for (QAbstractButton* q : m_quickSizes->buttons()) q->setChecked(m_quickSizes->id(q) == size);
-}
-
-// ---- Création / modification -------------------------------------------------------------------
-
 bool TilePalettePanel::runTilesetDialog(const Tileset& start, bool isNew, int slot) {
     TileMapData* map = m_ctx.activeMap();
     if (!map) return false;
@@ -487,7 +351,8 @@ bool TilePalettePanel::runTilesetDialog(const Tileset& start, bool isNew, int sl
     if (isNew) {
         auto ts = std::make_shared<Tileset>(result);
         int s = map->tilesetSlot(result.file);
-        if (s >= 0) *map->tilesets[std::size_t(s)] = result;   // ce fichier était déjà dans la carte : remplacé
+        // fichier déjà dans la carte : on le remplace
+        if (s >= 0) *map->tilesets[std::size_t(s)] = result;
         else s = map->addTileset(ts);
         m_ctx.notifyTilesChanged();
         m_ctx.notifyTilesetSaved(map->tilesets[std::size_t(s)]);
@@ -512,7 +377,7 @@ void TilePalettePanel::newTilesetFromSheet() {
     const QString rel = QDir(projectDir()).relativeFilePath(file);
     start.image = utf8(rel.startsWith("..") ? file : rel);
     start.name = utf8(QFileInfo(file).completeBaseName());
-    // Taille de départ : la case de la carte si elle tombe juste, sinon 32 (ajustable dans la fenêtre)
+    // taille de départ : la case de la carte si elle tombe juste, sinon 32
     const QSize size = QImageReader(file).size();
     const int w = int(map->tileSize.x), h = map->orientation == TileMapOrientation::Isometric ? int(map->tileSize.x) : int(map->tileSize.y);
     if (size.isValid() && w > 0 && h > 0 && size.width() % w == 0 && size.height() % h == 0) start.tileSize = { w, h };
@@ -528,7 +393,6 @@ void TilePalettePanel::newTilesetFromImages() {
     if (files.isEmpty()) return;
     const QSize first = QImageReader(files.front()).size();
 
-    // Options d'assemblage
     QDialog options(this);
     options.setWindowTitle(tr("Images → tileset"));
     options.setObjectName("tileDefDialog");
@@ -583,7 +447,7 @@ void TilePalettePanel::newTilesetFromImages() {
     start.tileSize = { sheet.tileSize.width(), sheet.tileSize.height() };
     start.columns = sheet.columns;
     start.count = sheet.count;
-    // L'ancre suit le rognage. « Centre » des images d'origine = centre de l'ancienne image, pas de la tile rognée.
+    // l'ancre suit le rognage, le centre est celui de l'image d'origine et pas de la tile rognée
     const QPointF anchor = autoAnchor->isChecked() ? QPointF(sheet.sourceSize.width() * 0.5, sheet.sourceSize.height() * 0.5)
                                                    : QPointF(ax->value(), ay->value());
     if (trim->isChecked() || !autoAnchor->isChecked())
@@ -597,7 +461,8 @@ void TilePalettePanel::newTilesetFromImages() {
         for (int i = 0; i < int(files.size()) && i < sheet.count; ++i) anim.frames.push_back(i);
         start.animations.push_back(std::move(anim));
     }
-    if (!runTilesetDialog(start, true, -1)) QFile::remove(png);   // annulé : la feuille créée est retirée
+    // annulé : on retire la feuille créée
+    if (!runTilesetDialog(start, true, -1)) QFile::remove(png);
 }
 
 void TilePalettePanel::addExistingTileset() {
@@ -606,7 +471,8 @@ void TilePalettePanel::addExistingTileset() {
     const QStringList files = QFileDialog::getOpenFileNames(this, tr("Ajouter des tilesets"), projectDir() + "/assets",
                                                             tr("Tileset (*.tileset)"));
     if (files.isEmpty()) return;
-    m_ctx.dropFiles(files, NULL_ENTITY);   // même chemin que le glisser-déposer
+    // même chemin que le glisser-déposer
+    m_ctx.dropFiles(files, NULL_ENTITY);
 }
 
 void TilePalettePanel::editTileset() {
