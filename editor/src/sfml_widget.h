@@ -1,8 +1,13 @@
 #pragma once
 #include <QColor>
+#include <QElapsedTimer>
+#include <QImage>
+#include <QList>
+#include <QRect>
 #include <QTimer>
 #include <QWidget>
 #include <QString>
+#include <SFML/Graphics/RenderTexture.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <functional>
@@ -29,6 +34,9 @@ public:
     std::function<void(sf::RenderWindow&)> onInit;
     // Appelée ~60 fois par seconde : dessinez dans la fenêtre. clear() et display() sont faits pour vous.
     std::function<void(sf::RenderWindow&)> onFrame;
+    // zones de la vue à recopier pour les barres posées dessus, une image vide = zone ignorée
+    std::function<QList<QRect>()> backdropAreas;
+    std::function<void(const QList<QImage>&)> onBackdrop;
     sf::RenderWindow* window() { return m_window ? &*m_window : nullptr; }
 
     QColor clearColor() const { return m_clearColor; }
@@ -52,6 +60,10 @@ private:
     std::optional<sf::RenderWindow> m_window;
     QTimer m_timer;
     void drawBackground();
+    void captureBackdrop();
+    QElapsedTimer m_backdropClock;
+    sf::Texture m_backdropFrame;
+    sf::RenderTexture m_backdropAtlas;
     QColor m_clearColor{ 27, 28, 31 };
     QString m_backgroundPath;
     qreal m_backgroundOpacity = 1.0;

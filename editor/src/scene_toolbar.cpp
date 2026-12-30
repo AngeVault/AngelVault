@@ -1,4 +1,5 @@
 #include "scene_toolbar.h"
+#include "sfml_widget.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -9,6 +10,7 @@
 #include <QPainter>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QStyleOption>
 #include <QTimer>
 #include <QToolButton>
 #include <QWindow>
@@ -20,7 +22,7 @@ constexpr int kMargin = 12;
 constexpr int kMinIcon = 12;
 constexpr int kMaxIcon = 18;
 
-// les png font 40 px : nets jusqu'en haute densité
+// png de 72 px ou plus : nets jusqu'en haute densité
 QPixmap tinted(const QString& name, const QColor& color) {
     QImage image(QString(":/resources/icons/tools/%1.png").arg(name));
     if (image.isNull()) return {};
@@ -104,6 +106,29 @@ void FloatingBar::setCheckedIconColor(const QColor& color) {
     if (!color.isValid() || color == m_checkedIconColor) return;
     m_checkedIconColor = color;
     retint();
+}
+
+void FloatingBar::setBarOpacity(qreal opacity) {
+    m_barOpacity = std::clamp(opacity, 0.0, 1.0);
+    update();
+}
+
+void FloatingBar::setBackdrop(const QImage& image) {
+    // vue immobile : rien à repeindre
+    if (image == m_backdrop) return;
+    m_backdrop = image;
+    update();
+}
+
+void FloatingBar::paintEvent(QPaintEvent* event) {
+    if (m_backdrop.isNull()) return QFrame::paintEvent(event);
+    // une fenêtre native ne se mélange pas avec la vue : on peint sa copie, puis le fond du thème par-dessus
+    QPainter p(this);
+    p.drawImage(rect(), m_backdrop);
+    p.setOpacity(m_barOpacity);
+    QStyleOption option;
+    option.initFrom(this);
+    style()->drawPrimitive(QStyle::PE_Widget, &option, &p, this);
 }
 
 void FloatingBar::retint() {
@@ -242,6 +267,18 @@ void SceneToolbar::addPlayBarTo(QWidget* host) {
     auto* bar = new FloatingBar(host);
     for (const auto& [action, icon] : m_playActions) bar->addAction(action, icon);
     watchHost(host, { bar });
+}
+
+void SceneToolbar::setBackdropView(SfmlWidget* view) {
+    view->backdropAreas = [this, view] {
+        QList<QRect> areas;
+        for (FloatingBar* bar : m_hosts.value(m_host)) areas.push_back(bar->isVisible() ? QRect(view->mapFrom(m_host, bar->pos()), bar->size()) : QRect());
+        return areas;
+    };
+    view->onBackdrop = [this](const QList<QImage>& images) {
+        const QList<FloatingBar*> bars = m_hosts.value(m_host);
+        for (qsizetype i = 0; i < std::min(bars.size(), images.size()); ++i) bars[i]->setBackdrop(images[i]);
+    };
 }
 
 void SceneToolbar::watchHost(QWidget* host, const QList<FloatingBar*>& bars) {

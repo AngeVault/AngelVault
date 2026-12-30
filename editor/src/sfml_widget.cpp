@@ -151,9 +151,62 @@ void SfmlWidget::renderFrame() {
     drawBackground();
 
     if (onFrame) onFrame(*m_window);
+    captureBackdrop();
 
     m_window->display();
 }
+
+void SfmlWidget::captureBackdrop() {
+    // dix fois par seconde suffit, relire la carte graphique à chaque image coûterait trop
+    if (!backdropAreas || !onBackdrop || (m_backdropClock.isValid() && m_backdropClock.elapsed() < 100)) return;
+    m_backdropClock.start();
+
+    const qreal dpr = devicePixelRatioF();
+    const sf::Vector2u frame = m_window->getSize();
+    const QRect bounds(0, 0, int(frame.x), int(frame.y));
+    QList<QRect> areas;
+    QSize atlas(0, 0);
+    for (const QRect& area : backdropAreas()) {
+        const QRect px = QRectF(area.x() * dpr, area.y() * dpr, area.width() * dpr, area.height() * dpr).toRect() & bounds;
+        areas.push_back(px);
+        if (px.isEmpty()) continue;
+        atlas = QSize(std::max(atlas.width(), px.width()), atlas.height() + px.height());
+    }
+    if (atlas.isEmpty()) return;
+
+    if (m_backdropFrame.getSize() != frame && !m_backdropFrame.resize(frame)) return;
+    const sf::Vector2u atlasSize(unsigned(atlas.width()), unsigned(atlas.height()));
+    if (m_backdropAtlas.getSize() != atlasSize && !m_backdropAtlas.resize(atlasSize)) return;
+    m_backdropFrame.update(*m_window);
+
+    // seules les petites zones reviennent en mémoire, pas toute la vue
+    m_backdropAtlas.setView(sf::View(sf::FloatRect({ 0.f, 0.f }, sf::Vector2f(atlasSize))));
+    m_backdropAtlas.clear();
+    int y = 0;
+    for (const QRect& px : areas) {
+        if (px.isEmpty()) continue;
+        sf::Sprite sprite(m_backdropFrame, sf::IntRect({ px.x(), px.y() }, { px.width(), px.height() }));
+        sprite.setPosition({ 0.f, float(y) });
+        m_backdropAtlas.draw(sprite, sf::BlendNone);
+        y += px.height();
+    }
+    m_backdropAtlas.display();
+    const sf::Image pixels = m_backdropAtlas.getTexture().copyToImage();
+    const QImage all(pixels.getPixelsPtr(), atlas.width(), atlas.height(), QImage::Format_RGBX8888);
+
+    QList<QImage> images;
+    y = 0;
+    for (const QRect& px : areas) {
+        if (px.isEmpty()) {
+            images.push_back({});
+            continue;
+        }
+        images.push_back(all.copy(0, y, px.width(), px.height()));
+        y += px.height();
+    }
+    onBackdrop(images);
+}
+
 std::optional<sf::Texture> loadTexture(const QString& path, bool smooth) {
     const QImage image = QImage(path).convertToFormat(QImage::Format_RGBA8888);
     if (image.isNull()) return std::nullopt;

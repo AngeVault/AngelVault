@@ -278,6 +278,7 @@ int main(int argc, char** argv) {
     centralLayout->addWidget(tilemapView, 1);
     // barres flottantes par-dessus la vue, raccourcis valables dans toute la fenêtre
     auto* sceneToolbar = new SceneToolbar(ctx, central);
+    sceneToolbar->setBackdropView(tilemapView);
     window.addActions(sceneToolbar->toolActions());
     grid->setToolTip("grille");
     colliders->setToolTip("collisions");
