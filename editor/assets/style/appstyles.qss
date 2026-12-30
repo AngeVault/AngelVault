@@ -454,7 +454,7 @@ ComponentLibraryPanel, ComponentDropZone { qproperty-accentColor: #2f6feb; }
 /* barres flottantes de la scène : fenêtres natives, fond opaque obligatoire */
 QFrame#sceneFloatingBar {
     background: #262626;
-    border: 1px solid #323232;
+    border: 1px solid #2c2c2c;
     border-radius: 8px;
     qproperty-iconColor: #dcdcdc;
     qproperty-checkedIconColor: #ffffff;
@@ -462,4 +462,4 @@ QFrame#sceneFloatingBar {
 QFrame#sceneFloatingBar QToolButton#paletteTool { padding: 3px; min-height: 0px; }
 QFrame#sceneFloatingBar QToolButton#paletteTool:!checked { background: transparent; border-color: transparent; }
 QFrame#sceneFloatingBar QToolButton#paletteTool:!checked:hover { border-color: #2f6feb; }
-QFrame#sceneToolbarSeparator { border: none; border-left: 1px solid #323232; margin: 4px 4px; }
+QFrame#sceneToolbarSeparator { border: none; border-left: 1px solid #2c2c2c; margin: 4px 4px; }
