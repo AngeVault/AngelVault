@@ -142,7 +142,7 @@ SceneToolbar::SceneToolbar(EditorContext& context, QWidget* host) : QObject(host
     struct ToolDef { EditorTool tool; QString text; QString tip; QKeySequence key; const char* icon; };
     const ToolDef defs[] = {
         { EditorTool::Select, tr("Sélection"), tr("sélection (V)"), QKeySequence(Qt::Key_V), "select" },
-        { EditorTool::Paint, tr("Pinceau"), tr("pinceau (B)"), QKeySequence(Qt::Key_B), "paint" },
+        { EditorTool::Paint, tr("Pinceau"), tr("pinceau (B)"), QKeySequence(Qt::Key_B), "edit" },
         { EditorTool::Erase, tr("Gomme"), tr("gomme (E)"), QKeySequence(Qt::Key_E), "erase" },
         { EditorTool::Fill, tr("Remplir"), tr("remplir (G)"), QKeySequence(Qt::Key_G), "fill" },
         { EditorTool::Pick, tr("Pipette"), tr("pipette (I)"), QKeySequence(Qt::Key_I), "pick" },

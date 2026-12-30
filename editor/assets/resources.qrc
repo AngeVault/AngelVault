@@ -52,7 +52,7 @@
         <file>icons/buttons/brush_circle@2x.png</file>
         <!-- barres flottantes de la scène : icônes blanches, teintées selon le thème (qproperty-iconColor) -->
         <file>icons/tools/select.png</file>
-        <file>icons/tools/paint.png</file>
+        <file>icons/tools/edit.png</file>
         <file>icons/tools/erase.png</file>
         <file>icons/tools/fill.png</file>
         <file>icons/tools/pick.png</file>
